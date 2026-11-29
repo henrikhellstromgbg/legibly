@@ -117,3 +117,20 @@ Fresh real local evidence: registration/sitecreation/selected-page updates, owne
 Known launch gaps: actual persistent-host/SQLite runtime support and restore drill; Docker/host egress isolation; hosted scheduled execution and email provider acceptance/idempotency/opt-out; password recovery and team membership; approved interaction recipes; complete English private-workspace UI. Both domains still need DNS/TLS configuration. Pilot proposal assumes temporary agency allowances and a four-week evaluation period provisioned server-side; the current self-service local preview is14days/one site, so do not promise the full pilot offer before provisioning it. None of these gaps is hidden behind a personal review promise.
 
 Final local usability check: homepage, signed-out workspace, guides and contrast tool each passed supported axe rules at390px with visible keyboard focus and zero viewport overflow. Host-based Swedish/English metadata/canonicals and preview noindex were verified with independent HTTP connections. Fixed a loopback hostname/origin mismatch found by real API checks; the same-origin guard now uses the actual Host without trusting forwarding headers. All five initial reviewer findings were independently rechecked and approved after fixes.
+
+### Milestone 4 billing preparation, deliberately not activated
+
+Disabled-by-default Stripe REST adapters now cover server-owned Checkout/portal settings, raw-body signature/timestamp checks, duplicate-event claims, retry release, current-subscription reconciliation, customer/account association and cancellation/failed-payment entitlement decisions.9 injected-transport tests pass. They send no requests to Stripe. Durable atomic webhook/event storage and per-subscription reconciliation serialization are specified but not wired; there are no checkout/webhook routes or payment buttons. Missing actual provider setup/test-mode evidence and hosted monitoring gates prevent activation. Self-service cancellation is prepared through the provider portal adapter, not claimed operational. See docs/billing-readiness.md for exact remaining work.
+
+## Current review checkpoint
+
+| Area | Evidence/status | Remaining gate |
+|---|---|---|
+| Plan, pricing, costs, acquisition/ads | Written before implementation, sources verified, scenarios explicitly hypothetical | Pilot recruitment/contact not authorised; measure real costs and willingness to pay |
+| Accurate reports | Real Chrome fixtures, scoped evidence/review/pass/failed outcomes, JSON; M1 committed | No legal certification or full WCAG coverage |
+| Multi-page engine | Bounded discovery/selection, two viewports, real gateway/browser adversarial fixtures | Approved state recipes and host/container isolation execution |
+| Monitoring | Real local API/account/queue/worker/report flow and privacy/lease/history fixtures; M3 committed | Persistent host, backup restore, operated scheduling, delivery and account recovery |
+| Billing |9 isolated adapter tests, disabled preparation only | Durable provider event adapter + serialization + actual provider test-mode flows |
+| Domains/languages | Swedish/English public surfaces and host metadata verified locally, noindex default | Current parking/TLS configuration needs external changes before launch |
+
+Final combined local suite:100 tests passed with real Chrome engine/gateway cases; fresh production build and TypeScript passed; lint passed without warnings. Mobile390px checks on homepage, workspace, guide and contrast tool found zero supported axe violations, no viewport overflow and visible keyboard focus. These are scoped local checks, not a guarantee of accessibility or hosted safety. Docker compose syntax checked; Docker daemon/hosted topology was unavailable. Node SQLite's experimental/version-sensitive runtime warning remains documented. No production deploy/merge, external email, payment, advertising activation, prospect contact or partner agreement occurred. Original unrelated changes remain excluded from implementation commits.
