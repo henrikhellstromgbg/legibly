@@ -4,6 +4,8 @@ import { useContext, useEffect, useRef, useState, useSyncExternalStore, useMemo,
 import ReportView from '@/components/ReportView'
 import dynamic from 'next/dynamic'
 import AuditToolPicker from './AuditToolPicker'
+import { trackMetric } from '@/lib/analytics'
+import { findTool } from '@/lib/tool-registry'
 import { canonicalTextLanguage, textLanguageInfo, textLanguageOptions } from '@/lib/text-languages'
 
 import type { ScanReport, ViewportName } from '@/lib/scan-types'
@@ -69,15 +71,22 @@ export default function WebsiteTool({ slug: initialSlug, lang }: { slug: string;
   const capturedLinks = inspection ? [...new Map(inspection.links.filter(link => selectableLink(link.href)).map(link => { const target = new URL(link.href); target.hash = ''; return [target.href, { ...link, href: target.href }] })).values()] : []
   const busyMessage = pending ? progress === 'links' ? (sv ? 'Kontrollerar valda länkar…' : 'Checking selected links…') : progress === 'queued' ? t.queued : t.running : ''
 
-  function setCompletedReport(value: ScanReport) { setReport(value); setText(value.pages[0]?.inspection?.mainText.slice(0,50000) || ''); setSelected([]); setChecks(null); setReading(null) }
+  function setCompletedReport(value: ScanReport) {
+    setReport(value); setText(value.pages[0]?.inspection?.mainText.slice(0,50000) || ''); setSelected([]); setChecks(null); setReading(null)
+    const result = value.pages[0], toolId = findTool(initialSlug)?.id || 22
+    if (result?.status === 'completed') trackMetric({ event: 'tool_success', locale: lang, toolId })
+    else trackMetric({ event: 'tool_error', locale: lang, toolId, code: result?.status === 'timeout' ? 'timeout' : result?.status === 'blocked' ? 'blocked' : 'unavailable' })
+  }
   async function scan(event: FormEvent) {
     event.preventDefault(); controller.current?.abort(); const current = new AbortController(); controller.current = current
     setAuditView('accessibility-scan'); setError(''); setPending(true); setProgress('queued'); setChecks(null); setReport(null); setCapability(null); setReading(null); setSelected([])
+    let validated = false
     let target = url.trim()
     if (!/^[a-z][a-z\d+.-]*:/i.test(target)) target = `https://${target}`
     try {
       const parsed = new URL(target)
       if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || target.length > 2048) throw new Error(sv ? 'Ange en giltig offentlig webbadress.' : 'Enter a valid public website URL.')
+      validated = true
       const signal = AbortSignal.any([current.signal, AbortSignal.timeout(300000)])
       const queued = await data(await fetch('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: parsed.href, viewport }), signal }))
       if (queued.schemaVersion === 1 && Array.isArray(queued.pages)) { setCompletedReport(queued); setCapability(null); return }
@@ -90,7 +99,7 @@ export default function WebsiteTool({ slug: initialSlug, lang }: { slug: string;
         if (state.status === 'failed') throw new Error(state.error || t.error)
         setProgress(state.status)
       }
-    } catch (failure) { if (!current.signal.aborted) setError(failure instanceof Error ? failure.message : t.error) }
+    } catch (failure) { if (!current.signal.aborted) { setError(failure instanceof Error ? failure.message : t.error); trackMetric({ event: 'tool_error', locale: lang, toolId: findTool(initialSlug)?.id || 22, code: !validated ? 'invalid_input' : failure instanceof DOMException && failure.name === 'TimeoutError' ? 'timeout' : 'unavailable' }) } }
     finally { if (!current.signal.aborted) setPending(false) }
   }
   async function checkSelectedLinks() {
@@ -110,7 +119,7 @@ export default function WebsiteTool({ slug: initialSlug, lang }: { slug: string;
       const analysis = engine.analyzeText(text, textLanguage)
       const info = textLanguageInfo(textLanguage)
       const readability = info.readability === 'lix' ? engine.lix(text) : info.readability === 'english' ? engine.englishReadability(text) : {}
-      setReading({ ...analysis, ...readability, language: info.canonical, effectiveSegmentation: info.segmentation.locale, fallback: info.fallback })
+      setReading({ ...analysis, ...readability, language: info.canonical, effectiveSegmentation: info.segmentation.locale, fallback: info.fallback }); trackMetric({ event: 'tool_success', locale: lang, toolId: 28 })
     } catch (failure) { setError(failure instanceof Error ? failure.message : t.error) }
   }
   function nameSource(value: string) { return value === 'browser' ? t.browser : value === 'not exposed' ? t.unexposed : t.estimate }
@@ -128,7 +137,7 @@ export default function WebsiteTool({ slug: initialSlug, lang }: { slug: string;
     {error && <p role="alert" className="scan-form-error">{error}</p>}
     {!report && !pending && <p style={panel}>{t.idle}</p>}
     {report && page && <section aria-label={t.results} style={panel}>
-      {auditWorkspace && page.status === 'completed' && <AuditToolPicker value={slug} onChange={setAuditView} lang={lang} />}
+      {auditWorkspace && page.status === 'completed' && <AuditToolPicker value={slug} onChange={value => { setAuditView(value); const tool = findTool(value); if (tool) trackMetric({ event: 'tool_open', locale: lang, toolId: tool.id }) }} lang={lang} />}
       <h2>{t.scope}</h2><dl className="report-metadata"><div><dt>URL</dt><dd style={{ overflowWrap: 'anywhere' }}>{page.url}</dd></div><div><dt>{t.final}</dt><dd style={{ overflowWrap: 'anywhere' }}>{page.finalUrl || t.unknown}</dd></div><div><dt>{t.date}</dt><dd>{new Date(page.scannedAt).toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB')}</dd></div><div><dt>{t.viewport}</dt><dd>{page.viewport.width} × {page.viewport.height} · {page.state === 'initial page state' ? t.initial : page.state}</dd></div><div><dt>Engine</dt><dd>{page.engine.name} {page.engine.version}</dd></div></dl>
       <p className="tool-muted">{t.stale}</p>
       <div className="tool-buttons" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}><button type="button" className="legibly-button legibly-button-secondary" onClick={() => download(report)}>{t.download}</button>{workspace && capability && <button type="button" className="legibly-button legibly-button-secondary" onClick={() => workspace.remember({ ...capability, report })}>{t.remember}</button>}{workspace?.saved && <button type="button" className="legibly-button legibly-button-secondary" onClick={() => workspace.remember(null)}>{t.forget}</button>}</div>

@@ -1,9 +1,11 @@
 'use client'
-import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { analyzeText, wordTokens, lix, englishReadability, readingTime, textQuality, phraseFrequency, getDefaultStopwords, convertCase, cleanText, inspectInvisibles, removeDuplicateLines, sortLines, extractPlainText, TEXT_LIMIT } from '@/lib/text'
 import type { CaseMode, CleanOptions, TextLocale } from '@/lib/text'
 import { canonicalTextLanguage, textLanguageInfo, textLanguageOptions } from '@/lib/text-languages'
 import { diffText } from '@/lib/text-diff'
+import { trackMetric } from '@/lib/analytics'
+import { findTool } from '@/lib/tool-registry'
 import { useTextWorkspace } from './TextWorkspace'
 
 const area = { width: '100%', minHeight: 210, padding: 14, border: '1px solid #aaa', borderRadius: 8, color: '#171717', background: '#fff', font: 'inherit', resize: 'vertical' } as const
@@ -77,6 +79,13 @@ export default function TextTool({ slug, lang }: { slug: string; lang: 'sv' | 'e
     return ''
   }, [slug, debounced, caseMode, locale, preserveAcronyms, cleanOptions, caseSensitive, trimLines, keepEmpty, descending, emptyLines, format])
   const invisible = useMemo(() => slug === 'text-cleaner' ? inspectInvisibles(debounced) : [], [slug, debounced])
+  const measuredTool = useRef<string | null>(null)
+  useEffect(() => {
+    if (!debounced.trim() || measuredTool.current === slug || slug === 'compare' && (!debouncedOther.trim() || comparison.error) || slug === 'text-quality' && !languageInfo.styleSupported || slug === 'lix' && languageInfo.readability !== 'lix' || slug === 'readability' && languageInfo.readability !== 'english' || ['reading-time', 'speaking-time'].includes(slug) && !(Number(pace) >= 40 && Number(pace) <= 1000)) return
+    const tool = findTool(slug)
+    if (tool && trackMetric({ event: 'tool_success', locale: lang, toolId: tool.id })) measuredTool.current = slug
+  }, [debounced, debouncedOther, comparison.error, languageInfo, pace, slug, lang])
+
   const number = (value: number | null, digits = 1) => value === null ? '—' : new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(value)
   function update(value: string) {
     if (value.length > TEXT_LIMIT) { setStatus(sv ? 'Texten är för stor. Högst 50 000 UTF-16-kodenheter; ingen del av din befintliga text ändrades.' : 'Text is too large. Maximum 50,000 UTF-16 code units; your existing text was not changed.'); return }

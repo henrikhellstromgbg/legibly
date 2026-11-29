@@ -1,9 +1,25 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "buildCommand": "npm run build",
   "installCommand": "npm ci --ignore-scripts",
-  "functions": { "app/api/**/*.ts": { "maxDuration": 180 } },
-  "git": { "deploymentEnabled": { "main": false } }
+  "functions": {
+    "app/api/**/*.ts": {
+      "maxDuration": 180
+    }
+  },
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/internal/worker",
+      "schedule": "* * * * *"
+    }
+  ]
 }

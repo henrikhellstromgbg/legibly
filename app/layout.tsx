@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { localeForHeaders, indexableHost, publicDomainsReady, siteOrigin } from '@/lib/site'
 import './globals.css'
+import Analytics from '@/components/Analytics'
+import { ANALYTICS_CONSENT_COOKIE, analyticsEnabled, readAnalyticsConsent } from '@/lib/analytics'
+import { publishedArticles, articlePath } from '@/lib/articles'
 import {TextWorkspaceProvider} from '@/components/tools/TextWorkspace'
 import {WebsiteWorkspaceProvider} from '@/components/tools/WebsiteWorkspace'
 
@@ -13,12 +16,18 @@ export async function generateMetadata(): Promise<Metadata> {
     title: lang === 'sv' ? 'Legibly – verktyg för tydligare text och bättre webbplatser' : 'Legibly – tools for clearer writing and better websites',
     description: lang === 'sv' ? 'Gratis verktyg för tillgänglighet, kontrast och tydlig text. Förbättra din text och hitta färger som fungerar tillsammans.' : 'Free tools for accessibility, contrast and clear writing. Check a page, improve your text or find colours that work together.',
     metadataBase: new URL(siteOrigin(lang)),
+    referrer: 'strict-origin',
     verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined, other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined },
     alternates: { canonical: siteOrigin(lang), languages: Object.fromEntries(publicDomainsReady().map(locale=>[locale,siteOrigin(locale)])) },
     robots: { index: index, follow: index },
   }
 }
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = localeForHeaders(await headers())
-  return <html lang={lang}><body><TextWorkspaceProvider><WebsiteWorkspaceProvider>{children}</WebsiteWorkspaceProvider></TextWorkspaceProvider></body></html>
+  const requestHeaders = await headers()
+  const lang = localeForHeaders(requestHeaders)
+  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || null
+  const enabled = analyticsEnabled(requestHeaders.get('host') || '', measurementId, process.env)
+  const initialConsent = readAnalyticsConsent((await cookies()).get(ANALYTICS_CONSENT_COOKIE)?.value)
+  const articles = (['sv', 'en'] as const).flatMap(locale => publishedArticles(locale).map(article => ({ path: articlePath(article), title: article.title, locale, id: article.id })))
+  return <html lang={lang}><body><TextWorkspaceProvider><WebsiteWorkspaceProvider>{children}</WebsiteWorkspaceProvider></TextWorkspaceProvider><Analytics measurementId={measurementId} enabled={enabled} initialConsent={initialConsent} articles={articles} lang={lang}/></body></html>
 }
