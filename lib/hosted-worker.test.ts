@@ -36,7 +36,8 @@ function fixture(overrides: Partial<Job> = {}) {
       assert.equal(id, job.id); assert.equal(lease, job.leaseToken)
       events.push('complete'); report = result
     },
-    async failJob(id: string, lease: string, error: string) {
+    async failJob(id: string, lease: string, error: string, _now?: number, retryAllowed?: boolean) {
+      assert.equal(retryAllowed, !!job.accountId)
       assert.equal(id, job.id); assert.equal(lease, job.leaseToken)
       events.push(`fail:${error}`)
     },
@@ -105,7 +106,7 @@ test('an asynchronous lease renewal failure fences checkpoint and report complet
   })
   f.adapter.renewLease = async () => { await Promise.resolve(); return false }
   await processHostedJob(f.store, { scan: async () => { heartbeat!(); return page } })
-  assert.deepEqual(f.events, ['claim:next', 'fail:Worker lease was lost.'])
+  assert.deepEqual(f.events, ['claim:next', 'fail:The isolated scanner could not complete this check. Please try again later.'])
   assert.equal(f.report(), undefined)
 })
 
@@ -114,7 +115,7 @@ test('unsupported checkpoint stores are rejected before claiming; browser errors
   await assert.rejects(processHostedJob({ ...f.store, saveJobPage: undefined }), /persistent page checkpoints/)
   assert.deepEqual(f.events, [])
   await processHostedJob(f.store, { scan: async () => { throw new Error('Sandbox startup failed.') } })
-  assert.deepEqual(f.events, ['claim:next', 'fail:Sandbox startup failed.'])
+  assert.deepEqual(f.events, ['claim:next', 'fail:The isolated scanner could not complete this check. Please try again later.'])
 })
 
 test('an unavailable requested job launches no sandbox and does not claim an unrelated job', async () => {

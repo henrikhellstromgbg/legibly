@@ -301,11 +301,11 @@ export class Store {
       return reportFrom(this.db.prepare('SELECT * FROM reports WHERE id=?').get(reportId)!)
     })
   }
-  failJob(id: string, leaseToken: string, error: string, now = Date.now()): boolean {
+  failJob(id: string, leaseToken: string, error: string, now = Date.now(), retryAllowed = true): boolean {
     return this.transaction(() => {
       const r = this.db.prepare("SELECT * FROM jobs WHERE id=? AND lease_token=? AND status='running' AND lease_until>?").get(id, leaseToken, timestamp(now))
       if (!r) return false
-      const retry = integer(r, 'attempts') < 3
+      const retry = retryAllowed && integer(r, 'attempts') < 3
       this.db.prepare('UPDATE jobs SET status=?,error=?,available_at=?,lease_token=NULL,lease_until=NULL WHERE id=?').run(retry ? 'queued' : 'failed', error.slice(0, 500), timestamp(now + 5000 * integer(r, 'attempts')), id)
       return true
     })

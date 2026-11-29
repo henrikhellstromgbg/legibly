@@ -476,12 +476,12 @@ async completeJob(id: string, leaseToken: string, report: ScanReport, now = Date
         return reportFrom((await this.db.prepare('SELECT * FROM reports WHERE id=?').get(reportId))!);
     });
 }
-async failJob(id: string, leaseToken: string, error: string, now = Date.now()): Promise<boolean> {
+async failJob(id: string, leaseToken: string, error: string, now = Date.now(), retryAllowed = true): Promise<boolean> {
     return await this.transaction(async () => {
         const r = await this.db.prepare("SELECT * FROM jobs WHERE id=? AND lease_token=? AND status='running' AND lease_until>?").get(id, leaseToken, timestamp(now));
         if (!r)
             return false;
-        const retry = integer(r, 'attempts') < 3;
+        const retry = retryAllowed && integer(r, 'attempts') < 3;
         await this.db.prepare('UPDATE jobs SET status=?,error=?,available_at=?,lease_token=NULL,lease_until=NULL WHERE id=?').run(retry ? 'queued' : 'failed', error.slice(0, 500), timestamp(now + 5000 * integer(r, 'attempts')), id);
         return true;
     });

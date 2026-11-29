@@ -356,3 +356,15 @@ test('job completion requires exact URL/viewport coverage and explicitly accepts
     assert.equal(store.getJob(account.id, job.id)?.status, 'completed')
   } finally { store.close() }
 })
+
+
+test('a public hosted failure can terminate immediately instead of waiting for an absent retry dispatcher', () => {
+ const store = new Store(':memory:')
+ try {
+  const queued = store.enqueuePublicScan('failure-fixture', 'https://example.com/', 'desktop', { now: NOW })
+  const claimed = store.claimJob('fixture', NOW)!
+  assert.equal(store.failJob(claimed.id, claimed.leaseToken!, 'Safe failure', NOW + 1, false), true)
+  assert.equal(store.getPublicJob(queued.job.id, queued.token, NOW + 2)?.status, 'failed')
+  assert.equal(store.claimJob('retry', NOW + 20000), null)
+ } finally { store.close() }
+})

@@ -172,3 +172,11 @@ test('preferred queue claim binds the exact ID without falling back to another q
     assert.equal(local.claimJob('worker', NOW + 2, 120000, selected.job.id), null)
   } finally { local.close() }
 })
+
+
+test('hosted public infrastructure failures persist terminal status on the first attempt', async () => {
+ const h = harness(sql => ({ rows: sql.startsWith('SELECT * FROM jobs') ? [job] : [], rowCount: 1 }))
+ await h.store.failJob('job', 'worker:secret', 'Safe failure', NOW, false)
+ const update = h.calls.find(call => call.sql.startsWith('UPDATE jobs SET status='))!
+ assert.equal(update.values[0], 'failed')
+})

@@ -75,7 +75,11 @@ export async function processHostedJob(store: Repository, options: {
   } catch (error) {
     clearInterval(heartbeat)
     await renewal
-    await store.failJob(job.id, lease, error instanceof Error ? error.message : 'Hosted scan failed.')
+    // Public scans have no recurring dispatcher: return a terminal, safe error
+    // rather than leaving the browser polling a retry that cannot wake itself.
+    await store.failJob(job.id, lease, job.accountId
+      ? error instanceof Error ? error.message : 'Hosted scan failed.'
+      : 'The isolated scanner could not complete this check. Please try again later.', Date.now(), !!job.accountId)
   } finally {
     clearInterval(heartbeat)
   }
