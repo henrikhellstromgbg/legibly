@@ -31,6 +31,6 @@ export type ScanReport = {
   pages: PageScan[]; groups: FindingGroup[]
   summary: { completed: number; failed: number; failedRules: number; affectedElements: number; reviewChecks: number; passedChecks: number }
 }
-export type ScanOptions = { viewport?: ViewportName }
+export type ScanOptions = { viewport?: ViewportName; allowedOrigin?: string }
 export const VIEWPORTS = { desktop: { name: 'desktop' as const, width: 1280, height: 800 }, mobile: { name: 'mobile' as const, width: 390, height: 844 } }
 export const RULE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']

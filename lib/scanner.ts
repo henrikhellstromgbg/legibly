@@ -1,11 +1,10 @@
-import { lookup } from 'node:dns/promises'
 import { existsSync } from 'node:fs'
-import { isIP } from 'node:net'
-import puppeteer, { type Browser, type Page } from 'puppeteer-core'
+import puppeteer, { type Browser, type BrowserContext, type Page } from 'puppeteer-core'
 import chromium from '@sparticuz/chromium'
 import axe, { type AxeResults, type Result } from 'axe-core'
 import { RULE_TAGS, VIEWPORTS, type Finding, type PageScan, type ScanOptions } from './scan-types.ts'
 import { guidanceFor, reviewGuidance } from './report.ts'
+import { NetworkPolicyError, validatePublicUrl } from './network.ts'
 
 const supportedTags = new Set(axe.getRules().flatMap(rule => rule.tags))
 export const SUPPORTED_RULE_TAGS = RULE_TAGS.filter(tag => supportedTags.has(tag))
@@ -19,44 +18,39 @@ export const UNTESTED_SCOPE = [
 
 export class ScanInputError extends Error {}
 
-function isPublicAddress(address: string): boolean {
-  if (isIP(address) === 4) {
-    const [a, b] = address.split('.').map(Number)
-    return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 0 || b === 168)) ||
-      (a === 198 && (b === 18 || b === 19)))
+export const SCAN_REQUEST_LIMIT = 200
+export const SCAN_BYTE_LIMIT = 15 * 1024 * 1024
+
+function egressProxy(): string | undefined {
+  const configured = process.env.SCAN_EGRESS_PROXY_URL
+  if (!configured) return undefined
+  let url: URL
+  try { url = new URL(configured) } catch { throw new Error('The scanner egress proxy is misconfigured.') }
+  if (url.protocol !== 'http:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('The scanner requires a plain HTTP egress proxy without credentials or a path.')
   }
-  // Only globally routed IPv6; excludes loopback, mapped IPv4, ULA and link-local.
-  return isIP(address) === 6 && /^[23]/i.test(address) && !/^2001:db8:/i.test(address)
+  return url.origin
+}
+
+/** The worker container must have no external route except this validated gateway. */
+function requireExecutionBoundary(): string | undefined {
+  const proxy = egressProxy()
+  if (process.env.NODE_ENV === 'production' && (process.env.LEGIBLY_WORKER_ISOLATED !== 'true' || !proxy || !process.env.BROWSER_CDP_URL)) {
+    throw new Error('Production scanning requires an isolated worker, SCAN_EGRESS_PROXY_URL and BROWSER_CDP_URL.')
+  }
+  return proxy
 }
 
 export async function validateScanUrl(value: string): Promise<URL> {
-  let url: URL
-  try { url = new URL(value) } catch { throw new ScanInputError('Enter a valid website URL.') }
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
-    throw new ScanInputError('Enter a public HTTP or HTTPS website URL without credentials.')
-  }
-  const hostname = url.hostname.replace(/^\[|\]$/g, '')
-  let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    const addresses = isIP(hostname) ? [{ address: hostname }] : await Promise.race([
-      lookup(hostname, { all: true }),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new ScanInputError('Could not resolve this website.')), 3000)
-      }),
-    ])
-    if (!addresses.length || addresses.some(({ address }) => !isPublicAddress(address))) {
-      throw new ScanInputError('Only public websites can be scanned.')
-    }
+    // In the isolated worker named hosts are resolved/pinned by the gateway, not
+    // here. This resolver only permits syntax checks; literals are still checked.
+    const syntaxOnlyResolver = egressProxy() ? async () => [{ address: '8.8.8.8', family: 4 }] : undefined
+    return (await validatePublicUrl(value, syntaxOnlyResolver)).url
   } catch (error) {
-    if (error instanceof ScanInputError) throw error
-    throw new ScanInputError('Could not resolve this website. Check the URL and try again.')
-  } finally {
-    clearTimeout(timer)
+    if (error instanceof NetworkPolicyError) throw new ScanInputError(error.message)
+    throw error
   }
-  return url
 }
 
 let activeScans = 0
@@ -83,55 +77,140 @@ function releaseSlot() {
   else activeScans--
 }
 
-async function launchBrowser() {
+async function launchBrowser(proxy?: string): Promise<{ browser: Browser; remote: boolean }> {
+  if (process.env.BROWSER_CDP_URL) {
+    const endpoint = new URL(process.env.BROWSER_CDP_URL)
+    if (endpoint.protocol !== 'http:' || endpoint.username || endpoint.password || endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
+      throw new Error('BROWSER_CDP_URL must identify the trusted internal HTTP browser endpoint.')
+    }
+    const response = await fetch(new URL('/json/version', endpoint), { headers: { host: 'localhost' }, signal: AbortSignal.timeout(3000) })
+    if (!response.ok) throw new Error('The isolated browser is unavailable.')
+    const version = await response.json() as { webSocketDebuggerUrl?: string }
+    if (!version.webSocketDebuggerUrl) throw new Error('The isolated browser did not provide its debugging endpoint.')
+    const socket = new URL(version.webSocketDebuggerUrl)
+    if (socket.protocol !== 'ws:') throw new Error('Unexpected isolated browser debugging protocol.')
+    // Chromium may advertise localhost. The trusted configured daemon is the only destination.
+    socket.hostname = endpoint.hostname
+    socket.port = endpoint.port
+    const browser = await puppeteer.connect({ browserWSEndpoint: socket.href, headers: { host: 'localhost' }, protocolTimeout: 10000 })
+    return { browser, remote: true }
+  }
   const localPath = process.env.PUPPETEER_EXECUTABLE_PATH || [
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
     process.env.PROGRAMFILES ? `${process.env.PROGRAMFILES}/Google/Chrome/Application/chrome.exe` : '',
   ].find(path => path && existsSync(path))
-  return puppeteer.launch({
+  const browser = await puppeteer.launch({
     executablePath: localPath || await chromium.executablePath(),
-    args: localPath ? ['--disable-dev-shm-usage'] : chromium.args,
+    args: [
+      ...(localPath ? ['--disable-dev-shm-usage'] : chromium.args),
+      '--disable-quic', '--disable-background-networking', '--disable-component-update',
+      '--disable-sync', '--disable-features=PreconnectToSearch', '--no-first-run',
+      '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--block-new-web-contents',
+      ...(proxy ? [`--proxy-server=${proxy}`, '--proxy-bypass-list=<-loopback>'] : []),
+    ],
     headless: true,
     timeout: 8000,
     protocolTimeout: 10000,
   })
+  return { browser, remote: false }
 }
 
 export async function scanAccessibility(value: string, options: ScanOptions = {}): Promise<PageScan> {
+  const proxy = requireExecutionBoundary()
   const url = await validateScanUrl(value)
+  const allowedOrigin = options.allowedOrigin ? new URL(options.allowedOrigin).origin : undefined
+  if (allowedOrigin && url.origin !== allowedOrigin) throw new ScanInputError('The selected page is outside the verified site.')
   await acquireSlot()
   const started = Date.now()
   const viewport = VIEWPORTS[options.viewport === 'mobile' ? 'mobile' : 'desktop']
   let browser: Browser | undefined
+  let remote = false
+  let context: BrowserContext | undefined
   let page: Page | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   const metrics = { requests: 0, bytes: 0 }
+  const blockedResources = new Set<string>()
+  let policyError: Error | undefined
+  let rejectPolicy!: (error: Error) => void
+  const policyViolation = new Promise<never>((_, reject) => { rejectPolicy = reject })
+  const stopForPolicy = (message: string) => {
+    if (policyError) return
+    policyError = new NetworkPolicyError(message)
+    rejectPolicy(policyError)
+  }
   try {
-    const launchedBrowser = await launchBrowser()
+    const session = await launchBrowser(proxy)
+    const launchedBrowser = session.browser
     browser = launchedBrowser
+    remote = session.remote
     const run = async () => {
-      page = await launchedBrowser.newPage()
+      context = await launchedBrowser.createBrowserContext({
+        ...(proxy ? { proxyServer: proxy, proxyBypassList: ['<-loopback>'] } : {}),
+        downloadBehavior: { policy: 'deny' },
+      })
+      page = await context.newPage()
       await page.setViewport({ width: viewport.width, height: viewport.height, isMobile: viewport.name === 'mobile', hasTouch: viewport.name === 'mobile' })
       await page.setBypassServiceWorker(true)
+      await page.evaluateOnNewDocument(() => {
+        const deny = () => { throw new DOMException('Disabled in read-only accessibility scans.', 'NotAllowedError') }
+        for (const name of ['WebSocket', 'WebTransport', 'RTCPeerConnection', 'webkitRTCPeerConnection', 'Worker', 'SharedWorker']) {
+          try { Object.defineProperty(window, name, { value: deny, configurable: false, writable: false }) } catch { /* unavailable API */ }
+        }
+        try { Object.defineProperty(ServiceWorkerContainer.prototype, 'register', { value: deny, configurable: false, writable: false }) } catch { /* unavailable API */ }
+        try { Object.defineProperty(window, 'open', { value: () => null, configurable: false, writable: false }) } catch { /* unavailable API */ }
+        try { Object.defineProperty(navigator, 'sendBeacon', { value: () => false, configurable: false, writable: false }) } catch { /* unavailable API */ }
+        try { Object.defineProperty(HTMLFormElement.prototype, 'submit', { value: deny, configurable: false, writable: false }) } catch { /* unavailable API */ }
+        try { Object.defineProperty(HTMLFormElement.prototype, 'requestSubmit', { value: deny, configurable: false, writable: false }) } catch { /* unavailable API */ }
+        document.addEventListener('submit', event => { event.preventDefault(); event.stopImmediatePropagation() }, true)
+      })
+      page.on('popup', popup => { void popup?.close().catch(() => {}) })
+      page.on('dialog', dialog => { void dialog.dismiss().catch(() => {}) })
       const network = await page.createCDPSession()
       await network.send('Network.enable')
-      network.on('Network.loadingFinished', event => { metrics.bytes += event.encodedDataLength })
+      const received = new Map<string, number>()
+      const countBytes = (requestId: string, bytes: number, final = false) => {
+        const previous = received.get(requestId) ?? 0
+        const next = final ? Math.max(previous, bytes) : previous + bytes
+        metrics.bytes += next - previous
+        received.set(requestId, next)
+        if (metrics.bytes > SCAN_BYTE_LIMIT) {
+          stopForPolicy('The page exceeded the 15 MiB scan byte budget.')
+          void network.send('Page.stopLoading').catch(() => {})
+        }
+      }
+      network.on('Network.dataReceived', event => countBytes(event.requestId, Math.max(event.dataLength, event.encodedDataLength)))
+      network.on('Network.loadingFinished', event => countBytes(event.requestId, event.encodedDataLength, true))
+      network.on('Network.responseReceived', event => {
+        const length = Object.entries(event.response.headers).find(([name]) => name.toLowerCase() === 'content-length')?.[1]
+        if (Number(length) > SCAN_BYTE_LIMIT) stopForPolicy('The page exceeded the 15 MiB scan byte budget.')
+      })
       await page.setRequestInterception(true)
       const origins = new Map<string, Promise<URL>>()
       page.on('request', request => {
         metrics.requests++
         void (async () => {
-          if (!['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') {
+          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForPolicy('The page exceeded the 200 request scan budget.')
+          if (policyError || !['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') {
+            blockedResources.add('Requests using mutation methods, media resources or exhausted budgets were blocked.')
             await request.abort(); return
           }
-          if (/^(data|blob):/.test(request.url())) { await request.continue(); return }
           const target = new URL(request.url())
+          if (allowedOrigin && request.isNavigationRequest() && request.frame() === page?.mainFrame() && target.origin !== allowedOrigin) {
+            stopForPolicy('Navigation outside the selected site was blocked before loading.')
+            await request.abort(); return
+          }
+          if (['data:', 'blob:'].includes(target.protocol) && ['image', 'font', 'stylesheet'].includes(request.resourceType())) {
+            await request.continue(); return
+          }
+          if (!['http:', 'https:'].includes(target.protocol)) throw new NetworkPolicyError('Non-HTTP resource blocked.')
           let checked = origins.get(target.origin)
           if (!checked) { checked = validateScanUrl(request.url()); origins.set(target.origin, checked) }
           await checked
+          if (policyError) { await request.abort(); return }
           await request.continue()
         })().catch(() => {
+          blockedResources.add('Resources blocked by the public-network policy were not tested.')
           if (!request.isInterceptResolutionHandled()) void request.abort().catch(() => {})
         })
       })
@@ -142,14 +221,17 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
     }
     const result: AxeResults = await Promise.race([
       run(),
+      policyViolation,
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('The scan timed out.')), 30000)
       }),
     ])
-    return summarizeResults(result, { url: url.href, finalUrl: page?.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
+    const summary = summarizeResults(result, { url: url.href, finalUrl: page?.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
+    summary.notTested.push(...blockedResources)
+    return summary
   } catch (error) {
     const message = error instanceof Error ? error.message : 'The scan could not be completed.'
-    const status = /timeout|timed out/i.test(message) ? 'timeout' : /blocked|ERR_BLOCKED|ERR_FAILED/i.test(message) ? 'blocked' : 'failed'
+    const status = /timeout|timed out/i.test(message) ? 'timeout' : /blocked|budget|ERR_BLOCKED|ERR_FAILED/i.test(message) ? 'blocked' : 'failed'
     return {
       schemaVersion: 1, url: url.href, finalUrl: page?.url() && page.url() !== 'about:blank' ? page.url() : null,
       scannedAt: new Date().toISOString(), status, error: message,
@@ -164,11 +246,15 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
     if (browser) {
       let closeTimer: ReturnType<typeof setTimeout> | undefined
       const forceClose = () => {
-        try { browser?.process()?.kill('SIGKILL') } catch { /* already exited */ }
+        if (!remote) { try { browser?.process()?.kill('SIGKILL') } catch { /* already exited */ } }
         void browser?.disconnect().catch(() => {})
       }
       await Promise.race([
-        browser.close().catch(forceClose),
+        (async () => {
+          await context?.close()
+          if (remote) await browser.disconnect()
+          else await browser.close()
+        })().catch(forceClose),
         new Promise<void>(resolve => {
           closeTimer = setTimeout(() => { forceClose(); resolve() }, 3000)
         }),
