@@ -1,28 +1,21 @@
 import { lookup } from 'node:dns/promises'
 import { existsSync } from 'node:fs'
 import { isIP } from 'node:net'
-import puppeteer, { type Browser } from 'puppeteer-core'
+import puppeteer, { type Browser, type Page } from 'puppeteer-core'
 import chromium from '@sparticuz/chromium'
-import axe, { type AxeResults } from 'axe-core'
+import axe, { type AxeResults, type Result } from 'axe-core'
+import { RULE_TAGS, VIEWPORTS, type Finding, type PageScan, type ScanOptions } from './scan-types.ts'
+import { guidanceFor, reviewGuidance } from './report.ts'
 
-export interface AxeResult {
-  violations: {
-    id: string
-    impact: 'critical' | 'serious' | 'moderate' | 'minor'
-    description: string
-    help: string
-    helpUrl: string
-    count: number
-    nodes: { html: string; target: string[]; failureSummary: string }[]
-  }[]
-  violationCount: number
-  criticalCount: number
-  seriousCount: number
-  moderateCount: number
-  minorCount: number
-  passedCount: number
-  incompleteCount: number
-}
+const supportedTags = new Set(axe.getRules().flatMap(rule => rule.tags))
+export const SUPPORTED_RULE_TAGS = RULE_TAGS.filter(tag => supportedTags.has(tag))
+export const UNTESTED_SCOPE = [
+  'Other URLs, authenticated content and personalised content',
+  'Closed menus, dialogs, accordions and other interaction states',
+  'Keyboard journeys, focus order, screen-reader usability and content quality',
+  'Reflow and text-spacing adjustments',
+  'Rules and WCAG requirements not covered by the selected automated checks',
+]
 
 export class ScanInputError extends Error {}
 
@@ -105,28 +98,37 @@ async function launchBrowser() {
   })
 }
 
-export async function scanAccessibility(value: string): Promise<AxeResult> {
+export async function scanAccessibility(value: string, options: ScanOptions = {}): Promise<PageScan> {
   const url = await validateScanUrl(value)
   await acquireSlot()
+  const started = Date.now()
+  const viewport = VIEWPORTS[options.viewport === 'mobile' ? 'mobile' : 'desktop']
   let browser: Browser | undefined
+  let page: Page | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  const metrics = { requests: 0, bytes: 0 }
   try {
     const launchedBrowser = await launchBrowser()
     browser = launchedBrowser
     const run = async () => {
-      const page = await launchedBrowser.newPage()
-      await page.setViewport({ width: 1280, height: 800 })
+      page = await launchedBrowser.newPage()
+      await page.setViewport({ width: viewport.width, height: viewport.height, isMobile: viewport.name === 'mobile', hasTouch: viewport.name === 'mobile' })
+      await page.setBypassServiceWorker(true)
+      const network = await page.createCDPSession()
+      await network.send('Network.enable')
+      network.on('Network.loadingFinished', event => { metrics.bytes += event.encodedDataLength })
       await page.setRequestInterception(true)
       const origins = new Map<string, Promise<URL>>()
       page.on('request', request => {
+        metrics.requests++
         void (async () => {
-          // Images and fonts contribute to accessibility checks; keep those loaded.
-          if (request.resourceType() === 'media') { await request.abort(); return }
+          if (!['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') {
+            await request.abort(); return
+          }
           if (/^(data|blob):/.test(request.url())) { await request.continue(); return }
           const target = new URL(request.url())
-          const key = target.origin
-          let checked = origins.get(key)
-          if (!checked) { checked = validateScanUrl(request.url()); origins.set(key, checked) }
+          let checked = origins.get(target.origin)
+          if (!checked) { checked = validateScanUrl(request.url()); origins.set(target.origin, checked) }
           await checked
           await request.continue()
         })().catch(() => {
@@ -134,44 +136,28 @@ export async function scanAccessibility(value: string): Promise<AxeResult> {
         })
       })
       const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 25000 })
-      if (!response || response.status() >= 400) throw new Error('The website could not be loaded for scanning.')
+      if (!response || response.status() >= 400) throw new Error(`The page could not be loaded${response ? ` (HTTP ${response.status()})` : ''}.`)
       await page.waitForNetworkIdle({ idleTime: 500, timeout: 3000 }).catch(() => {})
-      await page.evaluate(axe.source)
-      return page.evaluate(async () => {
-        const engine = (window as unknown as { axe: typeof axe }).axe
-        return engine.run(document, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-        })
-      })
+      return runPageChecks(page)
     }
     const result: AxeResults = await Promise.race([
       run(),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('The scan timed out. Please try again.')), 30000)
+        timer = setTimeout(() => reject(new Error('The scan timed out.')), 30000)
       }),
     ])
-    const violations = result.violations.map(violation => ({
-      id: violation.id,
-      impact: violation.impact || 'minor' as const,
-      description: violation.description,
-      help: violation.help,
-      helpUrl: violation.helpUrl,
-      count: violation.nodes.length,
-      nodes: violation.nodes.slice(0, 3).map(node => ({
-        html: node.html,
-        target: node.target.map(target => Array.isArray(target) ? target.join(' ') : target),
-        failureSummary: node.failureSummary || '',
-      })),
-    }))
+    return summarizeResults(result, { url: url.href, finalUrl: page?.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'The scan could not be completed.'
+    const status = /timeout|timed out/i.test(message) ? 'timeout' : /blocked|ERR_BLOCKED|ERR_FAILED/i.test(message) ? 'blocked' : 'failed'
     return {
-      violations,
-      violationCount: violations.length,
-      criticalCount: violations.filter(v => v.impact === 'critical').length,
-      seriousCount: violations.filter(v => v.impact === 'serious').length,
-      moderateCount: violations.filter(v => v.impact === 'moderate').length,
-      minorCount: violations.filter(v => v.impact === 'minor').length,
-      passedCount: result.passes.length,
-      incompleteCount: result.incomplete.length,
+      schemaVersion: 1, url: url.href, finalUrl: page?.url() && page.url() !== 'about:blank' ? page.url() : null,
+      scannedAt: new Date().toISOString(), status, error: message,
+      viewport, state: 'initial page state',
+      engine: { name: 'axe-core', version: axe.version, tags: SUPPORTED_RULE_TAGS },
+      violations: [], incomplete: [], passes: [], failedRuleCount: 0, affectedElementCount: 0,
+      notTested: ['This page did not complete scanning; no accessibility result is available.', ...UNTESTED_SCOPE],
+      durationMs: Date.now() - started, metrics,
     }
   } finally {
     clearTimeout(timer)
@@ -184,14 +170,50 @@ export async function scanAccessibility(value: string): Promise<AxeResult> {
       await Promise.race([
         browser.close().catch(forceClose),
         new Promise<void>(resolve => {
-          closeTimer = setTimeout(() => {
-            forceClose()
-            resolve()
-          }, 3000)
+          closeTimer = setTimeout(() => { forceClose(); resolve() }, 3000)
         }),
       ])
       clearTimeout(closeTimer)
     }
     releaseSlot()
+  }
+}
+
+// Production and fixtures use exactly the same selected axe rule set.
+export async function runPageChecks(page: Page): Promise<AxeResults> {
+  await page.evaluate(axe.source)
+  return page.evaluate(async tags => {
+    const engine = (window as unknown as { axe: typeof axe }).axe
+    return engine.run(document, { runOnly: { type: 'tag', values: tags } })
+  }, SUPPORTED_RULE_TAGS)
+}
+
+type SummaryContext = { url?: string; finalUrl?: string; viewport?: ScanOptions['viewport']; durationMs?: number; metrics?: PageScan['metrics'] }
+
+export function summarizeResults(result: AxeResults, context: SummaryContext = {}): PageScan {
+  const finding = (item: Result): Finding => ({
+    id: item.id, title: item.help, description: item.description, impact: item.impact ?? null,
+    helpUrl: item.helpUrl, tags: item.tags, count: item.nodes.length,
+    // Evidence is bounded; the full affected-element count is retained separately.
+    nodes: item.nodes.slice(0, 10).map(node => ({
+      html: node.html.slice(0, 4000),
+      target: node.target.map(target => Array.isArray(target) ? target.join(' ') : target),
+      failureSummary: node.failureSummary || [...node.any, ...node.all, ...node.none].map(check => check.message).filter(Boolean).join('\n'),
+    })),
+    guidance: guidanceFor(item.id),
+  })
+  const violations = result.violations.map(finding)
+  return {
+    schemaVersion: 1,
+    url: context.url ?? result.url, finalUrl: context.finalUrl ?? result.url,
+    scannedAt: result.timestamp, status: 'completed',
+    viewport: VIEWPORTS[context.viewport ?? 'desktop'], state: 'initial page state',
+    engine: { name: 'axe-core', version: result.testEngine.version, tags: SUPPORTED_RULE_TAGS },
+    violations, incomplete: result.incomplete.map(item => reviewGuidance(finding(item))),
+    passes: result.passes.map(item => ({ id: item.id, title: item.help })),
+    failedRuleCount: violations.length,
+    affectedElementCount: violations.reduce((sum, item) => sum + item.count, 0),
+    notTested: [...UNTESTED_SCOPE], durationMs: context.durationMs ?? 0,
+    metrics: context.metrics ?? { requests: 0, bytes: 0 },
   }
 }

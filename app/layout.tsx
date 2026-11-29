@@ -1,24 +1,21 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next'
+import { headers } from 'next/headers'
+import { siteLanguage, siteOrigin } from '@/lib/site'
+import './globals.css'
 
-export const metadata: Metadata = {
-  title: "Legibly — Check if your website meets EU accessibility law",
-  description: "New EU rules apply from June 2025. Check if your website is compliant in seconds.",
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body>{children}</body>
-    </html>
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const host = (await headers()).get('host') || ''
+  const lang = siteLanguage(host)
+  const known = /^(www\.)?legibly\.(se|eu)(:\d+)?$/i.test(host)
+  return {
+    title: lang === 'sv' ? 'Legibly – hitta tillgänglighetsproblem på din webbplats' : 'Legibly – find accessibility issues on your website',
+    description: lang === 'sv' ? 'Skanna en sida, se konkreta tillgänglighetsproblem och få vägledning för nästa åtgärd.' : 'Scan a page for common accessibility problems. See what needs attention and how to fix it.',
+    metadataBase: new URL(siteOrigin(lang)),
+    alternates: { canonical: siteOrigin(lang), languages: { sv: 'https://legibly.se', en: 'https://legibly.eu' } },
+    robots: { index: known && process.env.LEGIBLY_INDEXABLE === 'true', follow: known && process.env.LEGIBLY_INDEXABLE === 'true' },
+  }
+}
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = siteLanguage((await headers()).get('host') || '')
+  return <html lang={lang}><body>{children}</body></html>
 }

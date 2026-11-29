@@ -1,80 +1,43 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import type { ViewportName } from '@/lib/scan-types'
 
-export default function ScanFormClient() {
+export default function ScanFormClient({ lang = 'sv' }: { lang?: 'sv' | 'en' }) {
   const [url, setUrl] = useState('')
+  const [viewport, setViewport] = useState<ViewportName>('desktop')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const inputId = useId()
   const router = useRouter()
+  const sv = lang === 'sv'
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
     setError('')
-
     let cleanUrl = url.trim()
     if (!/^[a-z][a-z\d+.-]*:/i.test(cleanUrl)) cleanUrl = `https://${cleanUrl}`
-
     try {
       const target = new URL(cleanUrl)
       if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) throw new Error('Invalid URL')
+      setLoading(true)
+      router.push(`/results?${new URLSearchParams({ url: target.href, viewport, lang })}`)
     } catch {
-      setError('Enter a valid URL')
+      setError(sv ? 'Ange en giltig HTTP- eller HTTPS-adress utan inloggningsuppgifter.' : 'Enter a valid HTTP or HTTPS URL without login credentials.')
       setLoading(false)
-      return
     }
-
-    router.push(`/results?url=${encodeURIComponent(cleanUrl)}`)
   }
 
-  return (
-    <form action="/results" method="get" onSubmit={handleSubmit}>
-      <div style={{ display: 'flex', gap: '8px', maxWidth: '480px', margin: '0 auto' }}>
-        <input
-          type="text"
-          name="url"
-          aria-label="Website URL"
-          required
-          placeholder="https://yourwebsite.com"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          style={{
-            flex: 1,
-            height: '48px',
-            padding: '0 16px',
-            fontSize: '15px',
-            border: '1px solid var(--color-border)',
-            borderRadius: '9999px',
-            background: 'var(--color-bg-primary)',
-            color: 'var(--color-black)',
-            fontFamily: 'var(--font-sans)',
-            outline: 'none',
-          }}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            height: '48px',
-            padding: '0 24px',
-            background: 'var(--color-black)',
-            color: 'var(--color-white)',
-            border: 'none',
-            borderRadius: '9999px',
-            fontSize: '14px',
-            fontWeight: 500,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.6 : 1,
-            fontFamily: 'var(--font-sans)',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {loading ? 'Scanning...' : 'Scan site'}
-        </button>
-      </div>
-      {error && <p style={{ fontSize: '13px', color: 'var(--color-error)', marginTop: '8px', textAlign: 'center' }}>{error}</p>}
-    </form>
-  )
+  return <form className="scan-form" action="/results" method="get" onSubmit={handleSubmit}>
+    <input type="hidden" name="lang" value={lang} />
+    <label htmlFor={inputId}>{sv ? 'Sidans webbadress' : 'Page URL'}</label>
+    <div className="scan-form-row">
+      <input id={inputId} className="scan-url-input" type="text" inputMode="url" name="url" required maxLength={2048} placeholder="https://example.com" value={url} onChange={event => setUrl(event.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!error} aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ''}`} />
+      <button type="submit" className="legibly-button" disabled={loading}>{loading ? (sv ? 'Öppnar skanning…' : 'Opening scan…') : (sv ? 'Skanna sidan' : 'Scan page')}</button>
+    </div>
+    <fieldset className="scan-viewport"><legend>{sv ? 'Skärmstorlek för testet' : 'Viewport to test'}</legend>{(['desktop', 'mobile'] as const).map(value => <label key={value}><input type="radio" name="viewport" value={value} checked={viewport === value} onChange={() => setViewport(value)} /><span>{value === 'desktop' ? (sv ? 'Dator · 1280 × 800' : 'Desktop · 1280 × 800') : (sv ? 'Mobil · 390 × 844' : 'Mobile · 390 × 844')}</span></label>)}</fieldset>
+    <p id={`${inputId}-hint`} className="scan-form-hint">{sv ? 'En offentlig sida, i ursprungligt läge. Ingen e-postadress behövs. Läsbehörig skanning utan formulärinlämning.' : 'One public page in its initial state. No email address needed. Read-only scanning without form submissions.'}</p>
+    {error && <p id={`${inputId}-error`} className="scan-form-error" role="alert">{error}</p>}
+  </form>
 }
