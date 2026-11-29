@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { trackMetric } from '@/lib/analytics'
 import type { FormEvent } from 'react'
 import {
   CHECKLIST, DEFAULT_SPACING, DOCUMENTATION_LIMITS, DOCUMENTATION_SOURCES, EMPTY_INFORMATION,
@@ -60,7 +61,7 @@ function SpacingTool({ lang }: { lang: DocumentationLocale }) {
       {(Object.keys(SPACING_RANGES) as (keyof SpacingSettings)[]).map(key => <label key={key} style={field} htmlFor={`${id}-${key}`}><span>{labels[key]}: <output>{settings[key]}</output></span><input id={`${id}-${key}`} type="range" min={SPACING_RANGES[key].min} max={SPACING_RANGES[key].max} step={SPACING_RANGES[key].step} value={settings[key]} onChange={event => setSettings(current => ({ ...current, [key]: Number(event.target.value) }))} /></label>)}
     </div>
     <label style={{ ...row, minHeight: 44 }}><input type="checkbox" checked={wrap} onChange={event => setWrap(event.target.checked)} />{sv ? 'Tillåt radbrytning även i långa ord' : 'Allow wrapping inside long words'}</label>
-    <div className="tool-buttons" style={row}><button type="button" className="legibly-button" onClick={() => { setSettings(current => applySpacingPreset(current)); setMessage(sv ? 'De fyra WCAG-avstånden har valts. Textstorlek och bredd har inte ändrats.' : 'The four WCAG spacing values are selected. Font size and width were not changed.') }}>{sv ? 'Prova WCAG-avstånden' : 'Apply WCAG spacing'}</button><button type="button" className="legibly-button legibly-button-secondary" onClick={() => { setSettings(current => ({ ...current, width: REFLOW_WIDTH })); setMessage(sv ? 'Bredden är satt till 320 CSS-pixlar. Övriga inställningar är oförändrade.' : 'Width is set to 320 CSS pixels. Other settings are unchanged.') }}>{sv ? 'Prova 320 CSS-pixlar' : 'Try 320 CSS pixels'}</button><button type="button" className="legibly-button legibly-button-secondary" onClick={() => { setSettings({ ...DEFAULT_SPACING }); setMessage(sv ? 'Inställningarna har återställts. Din text behålls.' : 'Settings reset. Your text is kept.') }}>{sv ? 'Återställ inställningar' : 'Reset settings'}</button></div>
+    <div className="tool-buttons" style={row}><button type="button" className="legibly-button" onClick={() => { setSettings(current => applySpacingPreset(current)); trackMetric({ event: 'tool_success', locale: lang, toolId: 30 }); setMessage(sv ? 'De fyra WCAG-avstånden har valts. Textstorlek och bredd har inte ändrats.' : 'The four WCAG spacing values are selected. Font size and width were not changed.') }}>{sv ? 'Prova WCAG-avstånden' : 'Apply WCAG spacing'}</button><button type="button" className="legibly-button legibly-button-secondary" onClick={() => { setSettings(current => ({ ...current, width: REFLOW_WIDTH })); trackMetric({ event: 'tool_success', locale: lang, toolId: 30 }); setMessage(sv ? 'Bredden är satt till 320 CSS-pixlar. Övriga inställningar är oförändrade.' : 'Width is set to 320 CSS pixels. Other settings are unchanged.') }}>{sv ? 'Prova 320 CSS-pixlar' : 'Try 320 CSS pixels'}</button><button type="button" className="legibly-button legibly-button-secondary" onClick={() => { setSettings({ ...DEFAULT_SPACING }); setMessage(sv ? 'Inställningarna har återställts. Din text behålls.' : 'Settings reset. Your text is kept.') }}>{sv ? 'Återställ inställningar' : 'Reset settings'}</button></div>
     <p role="status">{message}</p>
     <div className="tool-result" style={inset}>
       <h2 style={{ fontSize: 22, lineHeight: 1.3 }}>{sv ? 'Lokal förhandsvisning' : 'Local preview'}</h2>
@@ -89,8 +90,9 @@ function ChecklistTool({ lang }: { lang: DocumentationLocale }) {
       const next = buildChecklistReport({ scope, reviewedOn, environment, observations }, lang)
       setReport(next)
       download(format === 'json' ? JSON.stringify(next, null, 2) : checklistMarkdown(next), `legibly-checklist.${format === 'json' ? 'json' : 'md'}`, format === 'json' ? 'application/json' : 'text/markdown;charset=utf-8')
+      trackMetric({ event: 'tool_success', locale: lang, toolId: 31 })
       setMessage(sv ? 'Ditt kontrollunderlag har exporterats. Inga uppgifter skickades.' : 'Your check record was exported. No information was sent.')
-    } catch (issue) { setError(issue instanceof Error ? issue.message : (sv ? 'Kontrollera uppgifterna.' : 'Check your input.')) }
+    } catch (issue) { trackMetric({ event: 'tool_error', locale: lang, toolId: 31, code: 'invalid_input' }); setError(issue instanceof Error ? issue.message : (sv ? 'Kontrollera uppgifterna.' : 'Check your input.')) }
   }
   return <section className="tool-panel" style={stack}>
     <label style={field} htmlFor={`${id}-scope`}>{sv ? 'Vad ska du testa? Ange sidor, uppgift och tillstånd.' : 'What will you test? Record pages, task and states.'}<textarea id={`${id}-scope`} style={inputStyle} rows={3} maxLength={DOCUMENTATION_LIMITS.field} value={scope} onChange={event => setScope(event.target.value)} /></label>
@@ -112,8 +114,8 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
   function change<K extends keyof InformationInput>(key: K, value: InformationInput[K]) { setInput(current => ({ ...current, [key]: value })); setDirty(true); setMessage('') }
   function generate(event: FormEvent) {
     event.preventDefault(); setError('')
-    try { setDraft(generateInformationDraft(input, lang)); setDirty(false); setMessage(sv ? 'Ett utkast har skapats från dina uppgifter. Granska texten innan publicering.' : 'A draft was created from your input. Review it before publication.') }
-    catch (issue) { setError(issue instanceof Error ? issue.message : (sv ? 'Kontrollera uppgifterna.' : 'Check your input.')) }
+    try { setDraft(generateInformationDraft(input, lang)); trackMetric({ event: 'tool_success', locale: lang, toolId: 32 }); setDirty(false); setMessage(sv ? 'Ett utkast har skapats från dina uppgifter. Granska texten innan publicering.' : 'A draft was created from your input. Review it before publication.') }
+    catch (issue) { trackMetric({ event: 'tool_error', locale: lang, toolId: 32, code: 'invalid_input' }); setError(issue instanceof Error ? issue.message : (sv ? 'Kontrollera uppgifterna.' : 'Check your input.')) }
   }
   function textField(key: keyof Omit<InformationInput, 'kind' | 'assessmentStatus' | 'assessmentConfirmed'>, label: string, rows = 3, required = false) {
     return <label key={key} style={field} htmlFor={`${id}-${key}`}>{label}{required ? (sv ? ' (behövs)' : ' (required)') : ''}<textarea id={`${id}-${key}`} style={inputStyle} rows={rows} maxLength={DOCUMENTATION_LIMITS.field} value={input[key]} onChange={event => change(key, event.target.value)} /></label>
