@@ -1,10 +1,47 @@
-import {headers} from 'next/headers'
+import { headers } from 'next/headers'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import ToolsDirectory from '@/components/ToolsDirectory'
 import LanguageSwitch from '@/components/LanguageSwitch'
-import {availableTools} from '@/lib/tool-registry'
-import {localeForHeaders} from '@/lib/site'
-export default async function Home(){
- const lang=localeForHeaders(await headers()),sv=lang==='sv'
- return<main className="legibly-shell toolkit-shell" lang={lang}><a className="legibly-skip-link" href="#tools">{sv?'Till verktygen':'Skip to tools'}</a><header className="legibly-header"><Link className="legibly-brand" href="/">Legibly</Link><nav className="legibly-nav" aria-label={sv?'Huvudmeny':'Main navigation'}><Link href={sv?'/guider':'/guides'}>{sv?'Guider':'Guides'}</Link><LanguageSwitch lang={lang}/></nav></header><div className="legibly-content tool-page"><section className="tool-intro"><p className="tool-muted">{sv?'Text, färg och tillgänglighet':'Writing, colour and accessibility'}</p><h1>{sv?'Gör din webbplats lättare att läsa och använda.':'Make your website easier to read and use.'}</h1><p className="tool-description">{sv?'Gratis verktyg för tillgänglighet, kontrast och tydlig text. Kontrollera en sida, förbättra din text eller hitta färger som fungerar tillsammans.':'Free tools for accessibility, contrast and clear writing. Check a page, improve your text or find colours that work together.'}</p><p className="tool-muted">{sv?'De lokala verktygen kräver inget konto. Din inklistrade text stannar i webbläsaren.':'Local tools need no account. Your pasted text stays in your browser.'}</p></section><div id="tools"><ToolsDirectory tools={availableTools()} lang={lang}/></div><footer className="tool-panel"><p>{sv?'En automatisk kontroll är ett underlag, inte ett intyg om tillgänglighet eller juridisk efterlevnad.':'An automated check is evidence, not accessibility or legal certification.'}</p><Link href={sv?'/guider':'/guides'}>{sv?'Praktiska guider med exempel och källor':'Practical guides with examples and sources'}</Link>{!process.env.VERCEL&&<p><Link href="/dashboard">{sv?'Bevakning: lokal förhandsversion för byråer':'Monitoring: local agency workspace preview'}</Link></p>}</footer></div></main>
+import { urlToolsAvailable } from '@/lib/tool-registry'
+import { localeForHeaders } from '@/lib/site'
+
+const WebsiteTool = dynamic(() => import('@/components/tools/WebsiteTool'))
+
+export async function generateMetadata() {
+  const sv = localeForHeaders(await headers()) === 'sv'
+  return {
+    title: sv ? 'Hitta tillgänglighetsproblem på din webbplats – Legibly' : 'Find accessibility issues on your website – Legibly',
+    description: sv ? 'Skanna en sida efter vanliga tillgänglighetsproblem. Se vad som behöver åtgärdas och använd verktygen för att undersöka resultatet.' : 'Scan a page for common accessibility problems. See what needs attention and use the tools to investigate your results.',
+  }
+}
+
+export default async function Home() {
+  const lang = localeForHeaders(await headers()), sv = lang === 'sv'
+  return <main className="legibly-shell toolkit-shell" lang={lang}>
+    <a className="legibly-skip-link" href="#website-scan">{sv ? 'Till skanningen' : 'Skip to scanner'}</a>
+    <header className="legibly-header">
+      <Link className="legibly-brand" href="/">Legibly</Link>
+      <nav className="legibly-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}>
+        <Link href="/tools">{sv ? 'Alla verktyg' : 'All tools'}</Link>
+        <Link href={sv ? '/guider' : '/guides'}>{sv ? 'Guider' : 'Guides'}</Link>
+        <LanguageSwitch lang={lang} />
+      </nav>
+    </header>
+    <div className="legibly-content tool-page">
+      <section className="scanner-intro">
+        <h1>{sv ? 'Hitta tillgänglighetsproblem på din webbplats' : 'Find accessibility issues on your website'}</h1>
+        <p className="tool-description">{sv ? 'Skanna en sida efter vanliga tillgänglighetsproblem. Se vad som behöver åtgärdas och få vägledning om hur du kan rätta till det.' : 'Scan a page for common accessibility problems. See what needs attention and get guidance on how to fix it.'}</p>
+        <p className="tool-muted">{sv ? 'Börja med en gratis sidskanning, utan konto eller e-post. Undersök sedan rubriker, bildalternativ, formulär, länkar och text i samma granskning.' : 'Start with a free page scan, without an account or email. Then investigate headings, image alternatives, forms, links and text in the same audit.'}</p>
+      </section>
+      <section id="website-scan" tabIndex={-1} aria-label={sv ? 'Skanna och granska en sida' : 'Scan and review a page'}>
+        {urlToolsAvailable() ? <WebsiteTool slug="accessibility-scan" lang={lang} /> : <p className="tool-panel">{sv ? 'Webbplatsskanningen förbereds i den här miljön. Text- och färgverktygen kan användas direkt.' : 'Website scanning is being prepared in this environment. Text and colour tools are available now.'} <Link href="/tools">{sv ? 'Öppna verktygen' : 'Open tools'}</Link></p>}
+      </section>
+      <section className="tool-panel">
+        <h2>{sv ? 'Verktyg när du behöver dem' : 'Tools when you need them'}</h2>
+        <p>{sv ? 'Webbplatsverktygen arbetar med din granskning. Du kan också använda text- och färgverktygen separat; lokal text och bilder stannar i din webbläsare.' : 'Website tools work with your audit. You can also use text and colour tools separately; local text and images stay in your browser.'}</p>
+        <div className="tool-buttons"><Link href="/tools">{sv ? 'Utforska alla verktyg' : 'Explore all tools'}</Link><Link href={sv ? '/guider' : '/guides'}>{sv ? 'Läs praktiska guider' : 'Read practical guides'}</Link></div>
+      </section>
+      <footer className="tool-muted">{sv ? 'En automatisk skanning testar ett avgränsat sidtillstånd. Resultatet är ett underlag för åtgärder och vidare granskning, inte ett intyg om full tillgänglighet eller juridisk efterlevnad.' : 'An automated scan tests a limited page state. Results support fixes and further review; they do not certify full accessibility or legal compliance.'}</footer>
+    </div>
+  </main>
 }

@@ -40,3 +40,6 @@ export function findTool(slug:string){return TOOLS.find(tool=>tool.slug===slug)}
 export const CATEGORIES:Record<ToolCategory,Record<ToolLocale,string>>={text:{sv:'Text och läsbarhet',en:'Text and readability'},colour:{sv:'Färg och typografi',en:'Colour and typography'},website:{sv:'Webbplatsens tillgänglighet',en:'Website accessibility'},documentation:{sv:'Egna kontroller och dokumentation',en:'Checks and documentation'}}
 export function urlToolsAvailable(){return process.env.LEGIBLY_URL_TOOLS_ENABLED==='true'||!process.env.VERCEL}
 export function availableTools(){return TOOLS.filter(tool=>tool.ready&&(tool.dependency!=='worker'||urlToolsAvailable()))}
+
+/** The homepage is the canonical scanner; its original tool route remains usable. */
+export function toolPath(slug: string) { return slug === 'accessibility-scan' ? '/' : `/tools/${slug}` }

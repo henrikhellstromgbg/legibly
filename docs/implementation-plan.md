@@ -2,6 +2,16 @@
 
 Updated 29 November 2026. Working branch: `feat/toolkit-launch`. Source: the owner's complete build brief, plus bilingual editorial and hosting instructions. The current source uses one integrated scanner, one Vercel project and a separate Neon project. No manual audit is required to receive results.
 
+## Scanner-first product flow
+
+Owner direction, 29 November 2026: the accessibility scanner is the primary product entry point. The homepage presents its URL form immediately. The 32-tool directory remains available at `/tools` as a supporting destination.
+
+A completed audit exposes nine in-place views: overview/findings, headings, image alternatives, link names, form labels, metadata, extracted-text readability, explicit link checks and a manual colour-pair helper. All website views reuse the same captured report and capability without navigation or new scans. Readability uses the captured text, with explicit language choice and editable input. Link destinations are fetched only after an explicit check action. Colour checking accepts user-entered values; it neither infers uncaptured colours nor changes the audited website or its findings. Rescans establish whether a developer's change is detected.
+
+The original scanner tool URL remains usable, but canonical metadata and internal scanner links point to the homepage; the alternative route is omitted from the sitemap. The audit selector uses a labelled native radio group with arrow-key behaviour, visible focus and mobile wrapping. Existing reports remain in component memory; optional report reuse across standalone routes stays explicit.
+
+Verification: 250 ordinary tests passed with two opt-in files skipped. The UI fixture separately checks nine views at two widths in both languages, one scan start per audit, local analysis of captured text, explicit-only link checks, keyboard selection, no overflow and axe checks. Hosted scanner-first preview evidence follows in `infrastructure-setup.md`. Production release/DNS restrictions remain in force.
+
 ## Milestones and evidence
 
 | Milestone | Implemented result | Verification / remaining gate |

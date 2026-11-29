@@ -542,3 +542,14 @@ textarea.tool-input { min-height: 200px; line-height: 1.6; resize: vertical; }
 @media(max-width:520px) { .tool-cards,.tool-grid,.tool-search { grid-template-columns: minmax(0,1fr); } .tool-panel,.tool-result { padding: 16px; } .toolkit-shell .legibly-header { padding-inline: 0; } }
 .tool-intro { padding-block: 32px 28px; max-width: 860px; }
 .tool-intro > * + * { margin-top: 20px; }
+
+.scanner-intro { max-width: 850px; padding-top: 12px; }
+.scanner-intro > * + * { margin-top: 18px; }
+.audit-tool-picker { border: 0; padding: 0 0 24px; margin: 0 0 24px; border-bottom: 1px solid #ddd; min-width: 0; }
+.audit-tool-picker legend { font-size: 22px; font-weight: 650; margin-bottom: 10px; }
+.audit-tool-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.audit-tool-choice { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.audit-tool-choice.is-selected { border-color: #2453dc; background: #f1f4ff; }
+.audit-tool-choice:focus-within { outline: 2px solid #2453dc; outline-offset: 2px; }
+@media(max-width:700px) { .audit-tool-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width:340px) { .audit-tool-options { grid-template-columns: minmax(0, 1fr); } }

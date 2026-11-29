@@ -8,7 +8,7 @@ import type { Article, ArticleBlock, ArticleLocale } from '@/content/article-typ
 import { articleExample } from '@/lib/article-examples'
 import { articleForRoute, articleIndexPath, articleMetadata, isPublishedArticle, articlePath, articleStructuredData, relatedPublishedArticles, translatedArticle, structuredJson } from '@/lib/articles'
 import { localeForHeaders, publicDomainsReady } from '@/lib/site'
-import { findTool } from '@/lib/tool-registry'
+import { findTool, toolPath } from '@/lib/tool-registry'
 import { articleQuery, type ArticleSearchParams } from './ArticleIndex'
 
 export type ArticleRouteProps = { params: Promise<{ slug: string }>; searchParams?: Promise<ArticleSearchParams> }
@@ -70,7 +70,7 @@ export default function ArticlePage({ article }: { article: Article }) {
       </div></header>
       {article.blocks.map((block, index) => <Block key={`${block.type}-${index}`} block={block} article={article} />)}
       {(tools.length > 0 || related.length > 0) && <footer className="legibly-stack" style={{ borderTop: '1px solid #ddd', paddingTop: 24 }}>
-        {tools.length > 0 && <section><h2>{sv ? 'Prova verktyget' : 'Use the tool'}</h2><ul style={{ paddingLeft: 24, marginTop: 12 }}>{tools.map(tool => <li key={tool.slug}><Link href={`/tools/${tool.slug}`}>{tool.title[article.locale]}</Link></li>)}</ul></section>}
+        {tools.length > 0 && <section><h2>{sv ? 'Prova verktyget' : 'Use the tool'}</h2><ul style={{ paddingLeft: 24, marginTop: 12 }}>{tools.map(tool => <li key={tool.slug}><Link href={toolPath(tool.slug)}>{tool.title[article.locale]}</Link></li>)}</ul></section>}
         {related.length > 0 && <section><h2>{sv ? 'Läs vidare' : 'Related reading'}</h2><ul style={{ paddingLeft: 24, marginTop: 12 }}>{related.map(item => <li key={item.id}><Link href={articlePath(item)}>{item.title}</Link></li>)}</ul></section>}
       </footer>}
       <section className="legibly-stack" aria-label={sv ? 'Källförteckning' : 'Source list'}><h2>{sv ? 'Källor och metod' : 'Sources and method'}</h2>{article.sourceCheckedAt && <p className="report-small report-muted">{sv ? 'Källornas innehåll kontrollerat ' : 'Source content checked '}<time dateTime={article.sourceCheckedAt}>{date(article.sourceCheckedAt, article.locale)}</time>. {sv ? 'Det är inte ett påstående om extern expertgranskning.' : 'This is not a claim of external expert review.'}</p>}<ol style={{ paddingLeft: 24 }}>{article.sources.map(source => <li key={source.id} id={`source-${source.id}`} style={{ marginTop: 8 }}><a href={source.url}>{source.title}</a></li>)}</ol></section>
