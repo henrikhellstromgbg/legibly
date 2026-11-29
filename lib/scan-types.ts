@@ -1,3 +1,4 @@
+import type { PageInspection } from './page-inspection.ts'
 export type ViewportName = 'desktop' | 'mobile'
 export type Impact = 'critical' | 'serious' | 'moderate' | 'minor'
 export type Evidence = { target: string[]; html: string; failureSummary: string }
@@ -8,8 +9,11 @@ export type Finding = {
 }
 export type PageScan = {
   schemaVersion: 1
+  inspection?: PageInspection
   url: string; finalUrl: string | null; scannedAt: string
   status: 'completed' | 'failed' | 'blocked' | 'timeout'
+  /** Resource completeness, separate from the deliberately limited automated check scope. */
+  coverage?: 'complete' | 'partial'
   error?: string
   viewport: { name: ViewportName; width: number; height: number }
   state: string
@@ -31,6 +35,6 @@ export type ScanReport = {
   pages: PageScan[]; groups: FindingGroup[]
   summary: { completed: number; failed: number; failedRules: number; affectedElements: number; reviewChecks: number; passedChecks: number }
 }
-export type ScanOptions = { viewport?: ViewportName; allowedOrigin?: string }
+export type ScanOptions = { viewport?: ViewportName; allowedOrigin?: string; includeInspection?: boolean }
 export const VIEWPORTS = { desktop: { name: 'desktop' as const, width: 1280, height: 800 }, mobile: { name: 'mobile' as const, width: 390, height: 844 } }
 export const RULE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']

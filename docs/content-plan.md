@@ -1,31 +1,59 @@
 # Editorial implementation and verification plan
 
-Updated2026-11-29. This extends docs/implementation-plan.md and supersedes old “salesvalidationbeforebuilding” gates. Allarticles are useful server-renderedcontent, not AEO promises. No competitorcopying, fakeexpertreview, generatedcustomerstories or inventedpublicationdates.
+Updated 29 November 2026. This extends `docs/implementation-plan.md`. Commercial validation is not a publication gate. Source accuracy and technical verification remain requirements.
 
-## Model and routes
+## Content system
 
-StableID +locale +localisedslug +title/description +category +publication/substantiveupdateISOdate only when actuallypublished/updated +draft/publishedstate +sources +relatedtoolIDs/articleIDs +translationID +explicitauthorship/reviewonlyifknown +article-specificexamples. Localcontent/type-safe data, noCMSdependency. /guider[/slug] Swedish; /guides[/slug] English. Unknownlocalehost rejected. Private/previews/drafts noindex. Reciprocalhreflang onlyforpublishedrealtranslations, selfcanonicalcorrectpath, sitemap onlycanonicalpublishedentries. Article/BreadcrumbJSONLD matchesvisiblemetadata; no FAQ/HowTo autopublishing or fake ratings.
+The local, type-safe content catalogue is `content/articles.ts`, rendered as semantic server HTML through `components/ArticlePage.tsx`. Swedish articles use `/guider`; English articles use `/guides`. Each entry has a stable ID, localised slug, title, description, category, locale, translation ID, publication state, publication/update dates, sources, related tools/articles and original examples. Author and reviewer fields are optional and remain absent where attribution is unknown.
 
-| ID | Intent | Main related tools | Primary evidence | State |
-|---|---|---|---|---|
-| lix-meaning |WhatLIXmeans, notcalculatorintent|lix|Björnsson/LIX authoritativeformula; language/contextlimits|Draft untilengineexamplesverified|
-| calculate-lix |WorkedreproducibleSwedishexample|lix,word-counter|ActualIntlsegmentation +LIXimplementation|Draft untilengineexamplesverified|
-| improve-readability |Before/after editing procedure|lix,readability,text-quality|ActualLIX/Flesch outputs; no lowerisalwaysbetter|Draft untilengineexamplesverified|
-| counting-rules |Whycounts differ|word-counter,character-counter|Intl.Segmenter/Unicode +actualfixtures|Draft untilengineexamplesverified|
-| reading-speaking-time |Adjustablepaceestimate|reading-time,speaking-time|words/wpm assumptions; no researchpaceclaim|Draft untilengineexamplesverified|
-| contrast-requirements |Explain actualrequirements/exceptions|contrast|W3C1.4.3/1.4.6/1.4.11|Draft untilsource/examplesverified|
-| fix-contrast |Verifiedbrandcolouralternatives|contrast-fixer,contrast|Actualcolourengine, W3C; coloursettingsonlyURLshare|Draft untilengineexamplesverified|
-| palette-contrast |Pairwiseusagepracticalguide|palette-checker,palette-builder|Actualpairmatrix, UIroles/states|Draft untilengineexamplesverified|
-| automated-scan-scope |Capabilities/limits|accessibility-scan,heading-outline|Actualenginescope; WAI EasyChecks|Draft untilsource/examplesverified|
-| check-accessibility |Concreteguidedworkflow|accessibility-scan,testing-checklist|WAI EasyChecks/WCAG-EM distinctions|Draft untilsource/examplesverified|
-| wcag-versions |Technicalrecommendationsvslegalstandards|accessibility-scan,testing-checklist|CurrentW3C +officialEUharmonisationstatus|Draft untilcurrentstatusverified|
-| ai-authorship |Estimatescannotproveauthor|text-quality|Providerlimitations +independentresearch|Draft untilsourcesverified|
-| eaa-scope |Specifiedproducts/consumerservices/exemptions|accessibility-information|PTS/SFS2023:254/EUdirective, previouslyverified29Nov2026|Draft untilwordingrechecked|
+Publication requires `state=published`, `verification=verified` and a valid publication date. Drafts and unverified entries are excluded from public lookups, indexes, relationships and sitemaps. Genuine translated equivalents receive reciprocal hreflang only when their public domains are marked ready. Previews remain protected and non-indexable. Article and BreadcrumbList structured data match visible content; no ratings, invented reviewers, FAQPage or HowTo markup are added.
 
-## Editorial rules
+## Completion matrix
 
-Directanswerfirst withqualificationscloseby. Descriptiveheads +stableanchors. Originalclearlylabelledexamples, semanticcode/tables/formulas and practicalprocedures. Sourcesnexttorelevantclaims. Onecolumn, minimalnav, oneusefulnextstep, noartificialwordminimum. EnglishLIXarticles explicitlydiscussSwedishtext/examples; Englishreadingformulas neverappliedtoSwedishsilently. Numericalcontentmustbeimportedfrom/testedagainstsharedtoolengines, withreferenceexpectedvalues topreventdrift. No inventedauthor/reviewercredentials orretroactivedates; drafts havenopublicationdate untilpublishedinthiswork.
+All 26 articles are verified and marked published **in source**, with publication date 29 November 2026. Production has not been published or promoted by this work. The source checks below are documented in `docs/article-source-checks.md`; they are not specialist reviews or business-specific legal advice.
 
-## Measurement and discovery
+| Stable ID | Search intent | Related tools | Evidence and original value | Swedish | English |
+|---|---|---|---|---|---|
+| lix-meaning | Explain a LIX score | lix | Språkbanken formula; worked Swedish 9-word example and context limits | Verified | Verified |
+| calculate-lix | Reproduce a LIX calculation | lix, word-counter | Shared tokenisation; 9 words, 2 sentences, 2 long words | Verified | Verified |
+| improve-readability | Improve a specific text | lix, readability, text-quality | Original before/after; Swedish LIX and separate English Flesch estimates | Verified | Verified |
+| counting-rules | Explain differences between counters | word-counter, character-counter | Intl.Segmenter/Unicode; hyphen, number and emoji example | Verified | Verified |
+| reading-speaking-time | Estimate duration with explicit pace | reading-time, speaking-time | Reproducible 120-word examples and adjustable assumptions | Verified | Verified |
+| contrast-requirements | Explain requirements and exceptions | contrast | W3C 1.4.3, 1.4.6 and 1.4.11; unrounded threshold comparison | Verified | Verified |
+| fix-contrast | Repair a colour pair | contrast-fixer, contrast | Shared colour engine; verified alternative and exact tool link | Verified | Verified |
+| palette-contrast | Choose usable colour combinations | palette-checker, palette-builder | Six pairwise comparisons from four original colours and UI roles | Verified | Verified |
+| automated-scan-scope | Explain automation and missing coverage | accessibility-scan, heading-outline | Actual tested-state scope; original labels/code example; WAI guidance | Verified | Verified |
+| check-accessibility | Carry out a first practical check | accessibility-scan, testing-checklist | Concrete procedure; quick check versus WCAG-EM evaluation | Verified | Verified |
+| wcag-versions | Distinguish WCAG versions and legal references | accessibility-scan, testing-checklist | W3C additions/removal; dated Commission/ETSI publication versus harmonisation distinction | Verified | Verified |
+| ai-authorship | Explain detector evidence limits | text-quality, compare | Provider limitations and dated independent research; no fake detector | Verified | Verified |
+| eaa-scope | Explain specified services and exemptions | accessibility-information | PTS, consolidated SFS 2023:254 and Commission scope; original decision table | Verified | Verified |
 
-PrepareSearchConsole/Bingverification byprovidedtokensonly, notinventedvalues. Toolopens/success/error/article-to-toolvisits/interestaggregateopt-infirstpartydata; neverrawtext/fullcustomerURLs/screenshots. Citations, referrals andconversionsareseparatemetrics. Exploratoryanswerchecks recordprompt/date/engine/observedsources, notvisibilitymarketshare. Preservecrawlertrainingpreferences; searchaccess doesnotrequirealltrainingbots. No llms.txt/FAQmarkup trick, no hiddenanswers, no recurringpaidresearchjobs. Tregresearchonlyaftercheckingendpointprice +existingauthorisedbudget; absentbudgetcontinueimplementationandrecorddeferredresearch.
+## Accuracy and editorial rules
+
+Answer the main question first and keep qualifications close to claims. Use one readable column, descriptive headings, stable anchors, useful examples, semantic tables/code and sources alongside material claims. Avoid decorative imagery, repeated signup banners and artificial word counts. Synthetic examples are labelled as examples rather than customer results.
+
+English LIX articles retain Swedish text because translation would change the calculation. English editing uses its own Flesch/Flesch–Kincaid examples and acknowledges estimated syllables. Numeric examples are generated by shared engines and checked against independent expected values. A lower score is not automatically better writing.
+
+The EAA article distinguishes specified consumer services from all business websites, the service-provider microenterprise exemption from product obligations, and transitional provisions. The WCAG article distinguishes an ETSI standard's publication from an applicable Official Journal harmonised reference. Recheck these dated legal/standards observations before changing legal claims; they do not provide a customer-specific compliance verdict.
+
+Tool pages serve the task; articles explain its meaning and method. Articles link to relevant tools and useful related reading. Tools link back to a short set of explanations. The optional AI detector is not advertised as available; local quality suggestions make no authorship inference.
+
+## Verification
+
+On 29 November 2026, `node --test lib/articles.test.ts lib/article-examples.test.ts lib/catalogue.test.ts content/*.test.ts` passed **22/22 tests**. Coverage includes:
+
+- All 13 Swedish/English topic pairs, localised slugs, relationships, source IDs, anchors and table shapes.
+- Publication/draft gates, valid dates and absence of invented author/reviewer attribution.
+- Self-canonicals, reciprocal ready-domain hreflang, sitemap inclusion and exclusion of private routes.
+- LIX 9/2/2 counts; 120-word timing examples; 5-word/26-grapheme counting sample; the unrounded `#777777` failure and `#767676` pass on white; six palette pairs.
+- Distinct English readability inputs and clear legal/automation/detector limitations.
+
+Integrated local Chrome verification on 29 November 2026 checked **92 routes** at a 390 × 844 viewport: 26 articles, two guide indexes and all 32 tools in both languages. Every route returned 200 with the correct HTML/main language; article canonicals matched their language domain, and no page overflowed horizontally. A follow-up sweep checked **340 internal article links/anchors**, both index language switches and axe-core on all 26 article bodies: zero failures. The initial axe check identified nested complementary landmarks in article notes; these now use `role=note`. Scoped component ESLint and diff checks passed. Local route success does not establish hosted scanner readiness or production indexing.
+
+## Search, answer engines and measurement
+
+Search Console and Bing verification hooks accept owner-supplied tokens only; never invent values. Keep useful content in server-rendered HTML, allow public search discovery once production is ready, and preserve existing training-crawler preferences. Search discovery does not require permitting every training bot. No hidden answers, crawler-only promotions, fabricated citations, llms.txt ranking claims or automated FAQ markup.
+
+Prepare aggregate, privacy-conscious events for article-to-tool visits, successful tool usage, repeat use and paid-monitoring interest. Never collect raw text, full customer URLs or screenshots in analytics. Keep impressions, clicks, citations, referral visits and conversions separate. Exploratory answer checks should record prompt, date, engine and observed sources without turning a few samples into a market-share estimate.
+
+Treg endpoint prices and available budget were inspected without launching paid research. Further intent research can improve content after launch; it does not block useful articles. Do not start recurring paid research automatically.

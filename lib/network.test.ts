@@ -138,3 +138,23 @@ test('non-responsive sockets are terminated by an overall deadline', async () =>
   }), /timed out/)
   assert.equal(destroyed, true)
 })
+
+test('binary gateway mode preserves arbitrary bytes instead of UTF-8 decoding', async () => {
+  const raw = Buffer.from([0, 255, 128, 195, 40])
+  const response = await safeFetch('https://public.example.net/asset.woff2', {
+    resolver: publicResolver, responseMode: 'binary', request: transport([{ chunks: [raw] }], []),
+  })
+  assert.equal(response.body, '')
+  assert.deepEqual(Buffer.from(response.bodyBase64!, 'base64'), raw)
+})
+
+test('no-follow mode returns a redirect without resolving or fetching its target', async () => {
+  const sockets: RequestOptions[] = []
+  const response = await safeFetch('https://public.example.net/', {
+    resolver: publicResolver, followRedirects: false, responseMode: 'binary',
+    request: transport([{ status: 302, headers: { location: 'http://127.0.0.1/secret' } }], sockets),
+  })
+  assert.equal(response.status, 302)
+  assert.equal(response.headers.location, 'http://127.0.0.1/secret')
+  assert.equal(sockets.length, 1)
+})

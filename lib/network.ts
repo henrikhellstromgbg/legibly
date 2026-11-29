@@ -61,10 +61,14 @@ export async function validatePublicUrl(value: string, resolver: Resolver = defa
   } finally { clearTimeout(timer) }
 }
 
-export type SafeFetchResult = { url: string; status: number; headers: Record<string, string>; body: string }
+export type SafeFetchResult = { url: string; status: number; headers: Record<string, string>; body: string; bodyBase64?: string }
 export type SafeFetchOptions = {
   method?: 'GET' | 'HEAD'; maxBytes?: number; timeoutMs?: number; maxRedirects?: number; allowedOrigin?: string
+  responseMode?: 'text' | 'binary'
+  followRedirects?: boolean
   resolver?: Resolver
+  /** Trusted caller policy checked before every redirect hop and DNS/socket work. */
+  validateTarget?: (url: URL) => void
   /** Dependency injection for deterministic socket-boundary tests; never accept from request input. */
   request?: RequestFunction
 }
@@ -107,7 +111,7 @@ function requestPinned(target: PinnedTarget, options: SafeFetchOptions, timeoutM
       })
       response.once('error', error => finish(error))
       response.once('aborted', () => finish(new NetworkPolicyError('Response ended before it completed.')))
-      response.once('end', () => finish(undefined, { url: target.url.href, status, headers, body: Buffer.concat(chunks).toString('utf8') }))
+      response.once('end', () => finish(undefined, { url: target.url.href, status, headers, body: options.responseMode === 'binary' ? '' : Buffer.concat(chunks).toString('utf8'), ...(options.responseMode === 'binary' ? { bodyBase64: Buffer.concat(chunks).toString('base64') } : {}) }))
     })
     let settled = false
     const timer = setTimeout(() => req.destroy(new NetworkPolicyError('Request timed out.')), timeoutMs)
@@ -131,6 +135,11 @@ export async function safeFetch(value: string, options: SafeFetchOptions = {}): 
   const visited = new Set<string>()
   let next = value
   for (let hop = 0; hop <= maxRedirects; hop++) {
+    if (options.validateTarget) {
+      let candidate: URL
+      try { candidate = new URL(next) } catch { throw new NetworkPolicyError('Invalid redirect URL.') }
+      options.validateTarget(candidate)
+    }
     if (options.allowedOrigin) {
       let origin: string
       try { origin = new URL(next).origin } catch { throw new NetworkPolicyError('Invalid redirect URL.') }
@@ -141,7 +150,7 @@ export async function safeFetch(value: string, options: SafeFetchOptions = {}): 
     if (visited.has(target.url.href)) throw new NetworkPolicyError('Redirect loop detected.')
     visited.add(target.url.href)
     const response = await requestPinned(target, options, deadline - Date.now())
-    if (!redirects.has(response.status) || !response.headers.location) return response
+    if (options.followRedirects === false || !redirects.has(response.status) || !response.headers.location) return response
     if (hop === maxRedirects) throw new NetworkPolicyError('Redirect limit exceeded.')
     try { next = new URL(response.headers.location, target.url).href } catch { throw new NetworkPolicyError('Invalid redirect target.') }
   }

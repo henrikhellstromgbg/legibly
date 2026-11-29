@@ -493,3 +493,52 @@ a.link:focus-visible {
 .legibly-content h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1.15; overflow-wrap: anywhere; }
 .legibly-content h2 { font-size: clamp(25px, 5vw, 36px); line-height: 1.2; overflow-wrap: anywhere; }
 .legibly-content pre { max-width: 100%; overflow: auto; padding: 16px; border-radius: 8px; background: #f5f5f5; font-size: 14px; line-height: 1.6; }
+
+/* Compact, accessible tool and editorial surfaces. Existing neutral tokens retained. */
+.toolkit-shell { width: min(100% - 32px, 1120px); }
+.toolkit-shell .legibly-content { max-width: 960px; }
+.tool-page { padding-block: 36px 80px; overflow-wrap: anywhere; }
+.tool-page > * + * { margin-top: 24px; }
+.tool-page h1 { max-width: 850px; font-size: clamp(30px, 5vw, 46px); line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.tool-page h2 { font-size: 25px; line-height: 1.3; letter-spacing: -.02em; }
+.tool-page h3 { font-size: 19px; line-height: 1.35; letter-spacing: -.01em; }
+.tool-description { max-width: 700px; font-size: 18px; line-height: 1.6; }
+.tool-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr); gap: 16px; margin-bottom: 12px; }
+.tool-search label, .tool-field { display: grid; gap: 8px; font-size: 14px; font-weight: 550; }
+.tool-input { width: 100%; max-width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #aaa; border-radius: 7px; background: white; color: #171717; font: inherit; }
+textarea.tool-input { min-height: 200px; line-height: 1.6; resize: vertical; }
+.tool-input:focus-visible { border-color: #2453dc; outline: 2px solid #2453dc; outline-offset: 2px; }
+.tool-category { margin-top: 36px; }
+.tool-category > h2 { margin-bottom: 16px; }
+.tool-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tool-card { display: block; padding: 20px; color: #171717; text-decoration: none; border: 1px solid #dedede; border-radius: 10px; background: #fff; min-width: 0; transition: border-color 140ms ease, background-color 140ms ease; }
+.tool-card:hover { border-color: #2453dc; background: #fafbff; }
+.tool-card h3 { margin-bottom: 8px; font-size: 17px; }
+.tool-card p { color: #555; font-size: 14px; line-height: 1.6; }
+.tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.tool-panel, .tool-result { margin-block: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 10px; min-width: 0; }
+.tool-panel > * + *, .tool-result > * + * { margin-top: 14px; }
+.tool-result { background: #fafafa; font-variant-numeric: tabular-nums; }
+.tool-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-block: 16px; }
+.tool-buttons button, .tool-button { min-height: 44px; padding: 9px 16px; border: 1px solid #333; border-radius: 7px; color: #111; background: #fff; font: inherit; cursor: pointer; }
+.tool-buttons button:hover, .tool-button:hover { background: #f1f3fb; }
+.tool-muted, .tool-breadcrumb { color: #555; font-size: 14px; line-height: 1.6; }
+.tool-error, [role=alert] { overflow-wrap: anywhere; }
+.table-scroll { width: 100%; max-width: 100%; overflow: auto; }
+.tool-page table, .editorial table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.tool-page th, .tool-page td, .editorial th, .editorial td { border-bottom: 1px solid #ddd; padding: 10px; vertical-align: top; }
+.tool-page pre, .editorial pre { max-width: 100%; overflow: auto; padding: 16px; background: #f5f5f5; font-size: 14px; }
+.tool-page ul, .tool-page ol, .editorial ul, .editorial ol { padding-left: 24px; }
+.tool-page input[type=checkbox], .tool-page input[type=radio] { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
+.editorial { width: min(100% - 40px, 720px); margin: 0 auto; padding-block: 44px 80px; overflow-wrap: anywhere; }
+.editorial > * + * { margin-top: 24px; }
+.editorial h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; text-wrap: balance; }
+.editorial h2 { font-size: 27px; line-height: 1.3; margin-top: 40px; }
+.editorial h3 { font-size: 21px; line-height: 1.4; }
+.editorial p, .editorial li { line-height: 1.8; }
+.editorial a { color: #1645bf; text-underline-offset: 3px; }
+.editorial .article-sources { font-size: 13px; color: #555; }
+@media(max-width:760px) { .tool-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .tool-cards,.tool-grid,.tool-search { grid-template-columns: minmax(0,1fr); } .tool-panel,.tool-result { padding: 16px; } .toolkit-shell .legibly-header { padding-inline: 0; } }
+.tool-intro { padding-block: 32px 28px; max-width: 860px; }
+.tool-intro > * + * { margin-top: 20px; }

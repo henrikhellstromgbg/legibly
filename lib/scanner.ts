@@ -5,6 +5,7 @@ import axe, { type AxeResults, type Result } from 'axe-core'
 import { RULE_TAGS, VIEWPORTS, type Finding, type PageScan, type ScanOptions } from './scan-types.ts'
 import { guidanceFor, reviewGuidance } from './report.ts'
 import { NetworkPolicyError, validatePublicUrl } from './network.ts'
+import { inspectPage, type PageInspection } from './page-inspection.ts'
 
 const supportedTags = new Set(axe.getRules().flatMap(rule => rule.tags))
 export const SUPPORTED_RULE_TAGS = RULE_TAGS.filter(tag => supportedTags.has(tag))
@@ -129,8 +130,10 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
   let context: BrowserContext | undefined
   let page: Page | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  let inspection: PageInspection | undefined
   const metrics = { requests: 0, bytes: 0 }
   const blockedResources = new Set<string>()
+  const inventoryNotes = new Set<string>()
   let policyError: Error | undefined
   let rejectPolicy!: (error: Error) => void
   const policyViolation = new Promise<never>((_, reject) => { rejectPolicy = reject })
@@ -166,6 +169,8 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       })
       page.on('popup', popup => { void popup?.close().catch(() => {}) })
       page.on('dialog', dialog => { void dialog.dismiss().catch(() => {}) })
+      page.on('requestfailed', () => { blockedResources.add('Some page resources failed to load; affected content was not fully tested.') })
+      page.on('response', response => { if (response.status() >= 400) blockedResources.add('Some page resources returned an error; affected content was not fully tested.') })
       const network = await page.createCDPSession()
       await network.send('Network.enable')
       const received = new Map<string, number>()
@@ -216,8 +221,12 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       })
       const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 25000 })
       if (!response || response.status() >= 400) throw new Error(`The page could not be loaded${response ? ` (HTTP ${response.status()})` : ''}.`)
-      await page.waitForNetworkIdle({ idleTime: 500, timeout: 3000 }).catch(() => {})
-      return runPageChecks(page)
+      await page.waitForNetworkIdle({ idleTime: 500, timeout: 3000 }).catch(() => { blockedResources.add('Some page requests had not settled before testing; affected content may not have been tested.') })
+      const checks = await runPageChecks(page)
+      if (options.includeInspection !== false) {
+        try { inspection = await inspectPage(page) } catch { inventoryNotes.add('Page inventories could not be captured; they are not covered by this report.') }
+      } else { inventoryNotes.add('Detailed page inventories were not captured in this bounded monitoring run.') }
+      return checks
     }
     const result: AxeResults = await Promise.race([
       run(),
@@ -227,7 +236,9 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       }),
     ])
     const summary = summarizeResults(result, { url: url.href, finalUrl: page?.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
-    summary.notTested.push(...blockedResources)
+    summary.inspection = inspection
+    summary.coverage = blockedResources.size ? 'partial' : 'complete'
+    summary.notTested.push(...blockedResources, ...inventoryNotes)
     return summary
   } catch (error) {
     const message = error instanceof Error ? error.message : 'The scan could not be completed.'

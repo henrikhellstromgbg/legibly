@@ -1,3 +1,4 @@
+export { localeForHeaders, indexableHost, publicDomainsReady } from './hosts.ts'
 export type Language = 'sv' | 'en'
 export function siteLanguage(host: string): Language {
   return ['legibly.eu', 'www.legibly.eu'].includes(host.split(':')[0].toLowerCase()) ? 'en' : 'sv'

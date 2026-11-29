@@ -39,7 +39,7 @@ export async function runSelectedPages(urls: string[], viewports: ViewportName[]
     for (const viewport of selectedViewports) {
       const started = Date.now()
       try {
-        const page = await scan(url, { viewport, allowedOrigin: origin })
+        const page = await scan(url, { viewport, allowedOrigin: origin, includeInspection: false })
         if (page.finalUrl && new URL(page.finalUrl).origin !== origin) {
           pages.push(failedPage(url, viewport, new Error('Cross-origin redirect is outside the selected site scope.'), Date.now() - started))
         } else {

@@ -32,6 +32,40 @@ test('failures and omitted pages never count as fixes', () => {
   }
 })
 
+test('partial resource coverage never resolves missing findings or advertises lower counts', () => {
+  const previous = report(page({ violations: [{ ...finding, count: 10 }] }))
+  for (const violations of [[], [{ ...finding, count: 1 }]]) {
+    const current = report(page({ coverage: 'partial', violations, notTested: ['A script failed to load.'] }))
+    const diff = compareReports(previous, current)
+    assert.ok(!diff.changes.some(change => change.status === 'no-longer-detected'))
+    assert.ok(diff.changes.every(change => change.affectedElementDelta === undefined))
+    assert.match(diff.unavailable[0].reason, /resources/)
+    assert.equal(diff.meaningful, false)
+  }
+})
+
+test('observed regressions remain visible when other page resources are incomplete', () => {
+  const previous = report(page({ violations: [{ ...finding, count: 1 }] }))
+  const current = report(page({ coverage: 'partial', violations: [{ ...finding, count: 3 }, { ...finding, id: 'image-alt' }] }))
+  const diff = compareReports(previous, current)
+  assert.equal(diff.changes.find(change => change.ruleId === finding.id)?.affectedElementDelta, 2)
+  assert.equal(diff.changes.find(change => change.ruleId === 'image-alt')?.status, 'new')
+  assert.equal(diff.unavailable.length, 1)
+  assert.equal(diff.meaningful, true)
+})
+
+test('partial pages are not a clean baseline and recovery compares the last complete scope', () => {
+  const original = report(page())
+  const partial = report(page({ coverage: 'partial', violations: [] }))
+  const recovered = report(page({ coverage: 'complete' }))
+  const withoutHistory = compareReports(partial, recovered)
+  assert.equal(withoutHistory.changes[0].status, 'baseline')
+  assert.equal(withoutHistory.meaningful, false)
+  const withHistory = compareReports(partial, recovered, [original])
+  assert.equal(withHistory.changes[0].status, 'recurring')
+  assert.equal(withHistory.meaningful, false)
+})
+
 test('new engine/configuration/final destination establishes baseline, not a regression', () => {
   const first = report(page())
   for (const next of [page({ engine: { name: 'axe-core', version: '4.12.0', tags: ['wcag2a'] } }), page({ viewport: { ...VIEWPORTS.desktop, width: 1440 } }), page({ finalUrl: 'https://example.com/new' })]) {

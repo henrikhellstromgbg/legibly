@@ -25,6 +25,7 @@ const configuration = (page: PageScan) => JSON.stringify([
   page.viewport.width, page.viewport.height, page.state, page.finalUrl,
 ])
 const findingKey = (page: PageScan, finding: Finding) => JSON.stringify([pageKey(page), finding.id])
+const completeBaseline = (page: PageScan) => page.status === 'completed' && page.coverage !== 'partial'
 
 // Compare observed rule/page tasks, not unobserved nodes omitted from a sampled evidence bundle.
 // "No longer detected" is deliberately narrower than "fixed" or "compliant".
@@ -37,16 +38,18 @@ export function compareReports(previous: ScanReport | null, current: ScanReport,
     .flatMap(page => page.violations.map(finding => findingKey(page, finding)))))
   for (const page of current.pages) {
     const immediate = before.get(pageKey(page))
-    const old = immediate?.status === 'completed' ? immediate : history.flatMap(report => report.pages)
-      .find(candidate => pageKey(candidate) === pageKey(page) && candidate.status === 'completed') ?? immediate
+    const old = immediate && completeBaseline(immediate) ? immediate : history.flatMap(report => report.pages)
+      .find(candidate => pageKey(candidate) === pageKey(page) && completeBaseline(candidate)) ?? immediate
     if (page.status !== 'completed') {
       result.unavailable.push({ url: page.url, viewport: page.viewport.name, state: page.state, reason: page.error || page.status })
       continue
     }
-    const compatible = old?.status === 'completed' && configuration(old) === configuration(page)
+    const partial = page.coverage === 'partial'
+    if (partial) result.unavailable.push({ url: page.url, viewport: page.viewport.name, state: page.state, reason: 'Some page resources were not tested. Missing findings and lower counts are not treated as improvements.' })
+    const compatible = !!old && completeBaseline(old) && configuration(old) === configuration(page)
     if (old && !compatible) {
       result.baselineChanged = true
-      result.unavailable.push({ url: page.url, viewport: page.viewport.name, state: page.state, reason: old.status !== 'completed' ? 'Previous scan did not complete; new baseline.' : 'Engine, configuration or final URL changed; new baseline.' })
+      result.unavailable.push({ url: page.url, viewport: page.viewport.name, state: page.state, reason: !completeBaseline(old) ? 'Previous scan did not have complete resource coverage; new baseline.' : 'Engine, configuration or final URL changed; new baseline.' })
     }
     const oldFindings = new Map(compatible ? old.violations.map(finding => [finding.id, finding]) : [])
     const newIds = new Set(page.violations.map(finding => finding.id))
@@ -55,10 +58,11 @@ export function compareReports(previous: ScanReport | null, current: ScanReport,
       result.changes.push({ key, url: page.url, viewport: page.viewport.name, state: page.state,
         ruleId: finding.id, title: finding.title, affectedElements: finding.count,
         ...(compatible ? { previousAffectedElements: oldFindings.get(finding.id)?.count ?? 0,
-          affectedElementDelta: finding.count - (oldFindings.get(finding.id)?.count ?? 0) } : {}),
+          ...(!partial || finding.count >= (oldFindings.get(finding.id)?.count ?? 0)
+            ? { affectedElementDelta: finding.count - (oldFindings.get(finding.id)?.count ?? 0) } : {}) } : {}),
         status: !compatible ? 'baseline' : oldFindings.has(finding.id) ? 'recurring' : seenBefore.has(key) ? 'reappeared' : 'new' })
     }
-    if (compatible) for (const finding of old.violations) {
+    if (compatible && !partial) for (const finding of old.violations) {
       if (page.incomplete.some(review => review.id === finding.id)) {
         result.unavailable.push({ url: page.url, viewport: page.viewport.name, state: page.state, reason: `${finding.id} requires further review; its previous failure is not treated as resolved.` })
         continue

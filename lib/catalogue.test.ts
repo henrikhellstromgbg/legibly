@@ -1,0 +1,16 @@
+import test from'node:test'
+import assert from'node:assert/strict'
+import{TOOLS,availableTools}from'./tool-registry.ts'
+import{ARTICLES}from'../content/articles.ts'
+import{publishedArticles}from'./articles.ts'
+import{buildSitemap}from'./sitemap.ts'
+test('all32distinctfunctionaltools havebilinguallabels andexplicitdependencies',()=>{
+ assert.equal(TOOLS.length,32);assert.equal(new Set(TOOLS.map(t=>t.slug)).size,32)
+ for(const tool of TOOLS){assert.ok(tool.ready);assert.equal(tool.testStatus,'verified');for(const lang of['sv','en']as const){assert.ok(tool.title[lang]);assert.ok(tool.description[lang])}}
+})
+test('articleandtoolintentlinksresolve andeverytopic hasverifiedtranslations',()=>{
+ for(const locale of['sv','en']as const){assert.equal(publishedArticles(locale).length,13);for(const article of publishedArticles(locale)){assert.ok(article.sources.length);for(const slug of article.relatedTools)assert.ok(TOOLS.some(t=>t.slug===slug));for(const id of article.relatedArticles)assert.ok(ARTICLES.some(a=>a.id===id&&a.locale===locale));assert.ok(ARTICLES.some(a=>a.translationId===article.translationId&&a.locale!==locale))}}
+})
+test('domainappropriatesitemaps onlycontainpubliccanonicalpages andpublishedarticles',()=>{
+ for(const locale of['sv','en']as const){const entries=buildSitemap(locale,['sv','en']);const origin=locale==='sv'?'https://legibly.se':'https://legibly.eu';assert.equal(entries.length,3+availableTools().length+13);for(const entry of entries){assert.ok(entry.url.startsWith(origin));assert.ok(!entry.url.includes('?'));assert.ok(!/\/(api|share|results|dashboard)\b/.test(entry.url))}assert.ok(entries.some(e=>e.url.includes(locale==='sv'?'/guider/':'/guides/')))}
+})
