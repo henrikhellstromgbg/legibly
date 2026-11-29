@@ -27,3 +27,5 @@ Network tests exercise actual socket configuration, mixed public/private answers
 Public request budget:3 valid starts/client/hour and30 units/deployment/day, plus pre-DNS request limits. Without an explicitly trusted ingress, clients share a conservative key rather than trusting spoofed forwarding headers. To enable per-IP accounting set `LEGIBLY_TRUST_PROXY=true` only where ingress strips/overwrites `x-real-ip` and prevents direct app access. Global allowance still applies even when clients change IP.
 
 Interaction states are intentionally initial-state only in this preview. No arbitrary controls or forms are clicked. Customer-approved safe recipes, focus/reflow/text spacing heuristics and deterministic keyboard journeys are future work; reports list these coverage gaps. No additional overlapping engine or generated verdict is used.
+
+Configure access logs to redact `/share/<capability>` and query strings before launch. Public polling now carries its capability in the Authorization header rather than a URL. The scanner worker logs aggregate timing/request/byte/memory metrics without page HTML, customer URLs or report capabilities.

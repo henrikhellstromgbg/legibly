@@ -22,3 +22,13 @@ Canonical exact definitions: [SFS 2023:254](https://www.riksdagen.se/sv/dokument
 ## Current domain observation
 
 `legibly.se` and `legibly.eu`, including www variants, resolved to 46.30.211.38. HTTP served a one.com holding page (`lang=en_us`), no observed canonical/hreflang. HTTPS failed hostname certificate validation. No DNS, certificate or hosting changes made. Code plans host-based Swedish .se and English .eu; deployment/TLS mapping remains a launch gate. Search indexing remains disabled by default until that mapping is verified.
+
+## Engine, contrast, storage and payment contracts
+
+Checked2026-11-29. [axe API](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md) and installed4.11.2 support wcag2a/2aa/21a/21aa/22aa. There is no wcag22a-tagged rule in this version; target-size is the wcag22aa rule. This is supported automated coverage, not all WCAG2.2 criteria.
+
+[WCAG contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html):4.5:1 normal text,3:1 large (18pt regular/14pt bold), specified incidental/inactive/logotype exceptions. Compare unrounded values. [Relative luminance](https://www.w3.org/WAI/WCAG22/Understanding/relative-luminance.html) confirms sRGB breakpoint0.04045 and0.2126/0.7152/0.0722 weights used by the tool. [Target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) uses24CSSpx with exceptions; do not turn a raw element size into a compliance verdict.
+
+[Node SQLite](https://nodejs.org/docs/latest-v22.x/api/sqlite.html) is version-sensitive and experimental/release-candidate across relevant Node versions. [SQLite WAL](https://sqlite.org/wal.html) requires same-host processes and local storage, with one writer at a time. No network filesystem or ephemeral multi-host deployment assumed.
+
+[Stripe Checkout](https://docs.stripe.com/api/checkout/sessions/create), [portal configuration](https://docs.stripe.com/customer-management/configure-portal), [webhooks](https://docs.stripe.com/webhooks) and [idempotency](https://docs.stripe.com/api/idempotent_requests) define the prepared adapter behavior. Sign the raw body, reject stale signatures, durably deduplicate events and reconcile authoritative subscription state under per-subscription serialization. No provider flows were executed.

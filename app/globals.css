@@ -487,3 +487,9 @@ a.link:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Long Swedish headings and code examples must stay within the mobile column. */
+.legibly-content { min-width: 0; }
+.legibly-content h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1.15; overflow-wrap: anywhere; }
+.legibly-content h2 { font-size: clamp(25px, 5vw, 36px); line-height: 1.2; overflow-wrap: anywhere; }
+.legibly-content pre { max-width: 100%; overflow: auto; padding: 16px; border-radius: 8px; background: #f5f5f5; font-size: 14px; line-height: 1.6; }

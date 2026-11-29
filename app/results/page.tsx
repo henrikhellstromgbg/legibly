@@ -38,10 +38,10 @@ async function requestReport(url: string, viewport: ViewportName, signal: AbortS
   if (isReport(initial)) return initial
   if (response.status !== 202 || typeof initial?.jobId !== 'string' || typeof initial?.token !== 'string') throw new Error('The scan returned an unreadable report.')
 
-  const query = new URLSearchParams({ id: initial.jobId, token: initial.token })
+  const query = new URLSearchParams({ id: initial.jobId })
   while (!signal.aborted) {
     await wait(1500, signal)
-    const current = await responseData(await fetch(`/api/scan?${query}`, { signal, cache: 'no-store' }))
+    const current = await responseData(await fetch(`/api/scan?${query}`, { signal, cache: 'no-store', headers: { Authorization: `Bearer ${initial.token}` } }))
     if (isReport(current)) return current
     if (current.status === 'completed' && isReport(current.report)) return current.report
     if (current.status === 'failed') throw new Error(current.error || 'The scan could not be completed.')

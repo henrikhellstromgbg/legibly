@@ -7,7 +7,7 @@ export default async function Home() {
   const lang = siteLanguage((await headers()).get('host') || '')
   const sv = lang === 'sv'
   return <main className="legibly-shell" lang={lang}>
-    <a className="skip-link" href="#scan">{sv ? 'Till skanningen' : 'Skip to scan'}</a>
+    <a className="legibly-skip-link" href="#scan">{sv ? 'Till skanningen' : 'Skip to scan'}</a>
     <header className="legibly-header"><Link className="legibly-brand" href="/">Legibly</Link><nav className="legibly-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}><Link href="/guides">{sv ? 'Guider' : 'Guides'}</Link><Link href="/dashboard">{sv ? 'Mina webbplatser' : 'My websites'}</Link></nav></header>
     <div className="legibly-content legibly-stack">
       <section id="scan" className="legibly-stack" style={{ paddingTop: 'clamp(32px,8vw,88px)' }}>

@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test lib/*.test.ts",
+    "test:engine": "node --test lib/scanner.test.ts lib/scanner.browser.test.ts lib/report.test.ts",
+    "worker": "node --env-file-if-exists=.env.local scripts/worker.ts",
+    "egress": "node scripts/egress.ts",
+    "notifications:preview": "node scripts/notify.ts --dry-run",
+    "notifications": "node --env-file-if-exists=.env.local scripts/notify.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",
@@ -33,5 +39,8 @@
     "eslint-config-next": "16.2.2",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24.11.0"
   }
 }
