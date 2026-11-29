@@ -38,3 +38,15 @@ test('meaningful summaries use stable provider idempotency and delivery ack; no 
  assert.equal(sent,1)
  }finally{store.close()}
 })
+
+test('email verification awaits an asynchronous repository and never sends an unresolved account', async () => {
+ const store=new Store(':memory:')
+ const repository=new Proxy(store,{get(target,property){const value=Reflect.get(target,property,target);return typeof value==='function'?(...args:unknown[])=>Promise.resolve().then(()=>Reflect.apply(value,target,args)):value}}) as unknown as import('./repository.ts').Repository
+ try{
+  const account=await repository.createAccount('async-owner@example.com','test')
+  let link=''
+  await requestEmailVerification(repository,account.id,'https://legibly.se',async message=>{assert.equal(message.to,account.email);link=message.text.match(/https:\/\/[^\s]+/)![0]})
+  assert.equal((await repository.verifyEmail(new URL(link).searchParams.get('token')!))?.emailVerified,true)
+  assert.equal(await deliverNextSummary(repository,async()=>assert.fail('Empty asynchronous outbox must not send')),false)
+ }finally{store.close()}
+})

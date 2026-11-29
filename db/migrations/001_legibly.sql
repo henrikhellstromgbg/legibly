@@ -1,0 +1,15 @@
+-- Legibly-only database. Idempotent initial PostgreSQL schema; no unrelated resources are modified.
+CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY);
+      INSERT INTO schema_version VALUES (1) ON CONFLICT (version) DO NOTHING;
+      CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,plan TEXT NOT NULL DEFAULT 'preview',trial_until TEXT NOT NULL,email_alerts INTEGER NOT NULL DEFAULT 0,email_verified_at TEXT,created_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS email_verifications (token_hash TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,expires_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,expires_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS sites (id TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,origin TEXT NOT NULL,name TEXT NOT NULL,verification_token TEXT NOT NULL,verified_at TEXT,urls TEXT NOT NULL,viewports TEXT NOT NULL,monitoring INTEGER NOT NULL DEFAULT 0,next_scan_at TEXT NOT NULL,created_at TEXT NOT NULL,baseline_started_at TEXT,UNIQUE(account_id,origin));
+      CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY,account_id TEXT REFERENCES accounts(id) ON DELETE CASCADE,site_id TEXT REFERENCES sites(id) ON DELETE CASCADE,public_token_hash TEXT,urls TEXT NOT NULL,viewports TEXT NOT NULL,status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,lease_token TEXT,lease_until TEXT,available_at TEXT NOT NULL,report_id TEXT,error TEXT,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,dedupe_key TEXT UNIQUE);
+      CREATE TABLE IF NOT EXISTS job_pages (job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,url TEXT NOT NULL,viewport TEXT NOT NULL,page TEXT NOT NULL,PRIMARY KEY(job_id,url,viewport));
+      CREATE INDEX IF NOT EXISTS jobs_queue ON jobs(status,available_at);
+      CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY,account_id TEXT REFERENCES accounts(id) ON DELETE CASCADE,site_id TEXT REFERENCES sites(id) ON DELETE CASCADE,job_id TEXT NOT NULL UNIQUE REFERENCES jobs(id) ON DELETE CASCADE,report TEXT NOT NULL,comparison TEXT NOT NULL,created_at TEXT NOT NULL,expires_at TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS reports_site ON reports(site_id,created_at);
+      CREATE TABLE IF NOT EXISTS shares (token_hash TEXT PRIMARY KEY,report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,expires_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS usage (key TEXT PRIMARY KEY,amount INTEGER NOT NULL,expires_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,site_id TEXT REFERENCES sites(id) ON DELETE CASCADE,recipient TEXT NOT NULL,payload TEXT NOT NULL,idempotency_key TEXT NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,available_at TEXT NOT NULL,lease_until TEXT);

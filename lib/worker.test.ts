@@ -26,3 +26,46 @@ test('worker verifies domain on each private run and retries transient failure w
  assert.equal(ran,false);assert.equal(store.getJob(account.id,queued.id)?.status,'queued');assert.equal(store.listReports(account.id).length,0)
  }finally{store.close()}
 })
+
+test('worker awaits asynchronous queue claims and report persistence', async () => {
+  const store = new Store(':memory:')
+  const repository = new Proxy(store, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target)
+      return typeof value === 'function' ? (...args: unknown[]) => Promise.resolve().then(() => Reflect.apply(value, target, args)) : value
+    },
+  }) as unknown as import('./repository.ts').Repository
+  try {
+    const queued = await repository.enqueuePublicScan('async-test', page.url)
+    assert.equal(await processNextJob(repository, { run: async () => createReport([page]) }), true)
+    assert.equal((await repository.getPublicJob(queued.job.id, queued.token))?.report?.summary.completed, 1)
+    assert.equal(await processNextJob(repository), false)
+  } finally { store.close() }
+})
+
+test('lost asynchronous heartbeat fences completion and queues no further browser work', async context => {
+  const store = new Store(':memory:')
+  const realSetInterval = globalThis.setInterval
+  let heartbeat: (() => void) | undefined
+  context.mock.method(globalThis, 'setInterval', (callback: () => void) => {
+    heartbeat = callback
+    return realSetInterval(() => {}, 60000)
+  })
+  const repository = new Proxy(store, {
+    get(target, property) {
+      if (property === 'renewLease') return async () => false
+      const value = Reflect.get(target, property, target)
+      return typeof value === 'function' ? (...args: unknown[]) => Promise.resolve().then(() => Reflect.apply(value, target, args)) : value
+    },
+  }) as unknown as import('./repository.ts').Repository
+  try {
+    const queued = await repository.enqueuePublicScan('lease-test', page.url)
+    let runs = 0
+    await processNextJob(repository, { run: async () => { runs++; assert.ok(heartbeat); heartbeat(); return createReport([page]) } })
+    assert.equal(runs, 1)
+    const result = await repository.getPublicJob(queued.job.id, queued.token)
+    assert.equal(result?.status, 'queued')
+    assert.match(result?.error || '', /lease was lost/)
+    assert.equal(result?.report, undefined)
+  } finally { store.close() }
+})

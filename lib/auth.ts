@@ -1,5 +1,6 @@
 import { randomBytes, scrypt as deriveKey, timingSafeEqual } from 'node:crypto'
-import type { Account, Store } from './store.ts'
+import type { Account } from './store.ts'
+import type { Repository } from './repository.ts'
 
 export const SESSION_COOKIE = 'legibly_session'
 const key = (password: string, salt: string) => new Promise<Buffer>((resolve, reject) => {
@@ -17,20 +18,20 @@ export async function verifyPassword(password: string, encoded: string): Promise
   const actual = await key(password, salt)
   return timingSafeEqual(actual, Buffer.from(hash, 'hex'))
 }
-export async function registerAccount(store: Store, email: string, password: string): Promise<{ account: Account; token: string }> {
+export async function registerAccount(store: Repository, email: string, password: string): Promise<{ account: Account; token: string }> {
   const hash = await hashPassword(password)
-  const account = store.createAccount(email, hash)
-  return { account, token: store.createSession(account.id) }
+  const account = await store.createAccount(email, hash)
+  return { account, token: await store.createSession(account.id) }
 }
-export async function loginAccount(store: Store, email: string, password: string): Promise<{ account: Account; token: string }> {
-  const record = store.findAccountByEmail(email)
+export async function loginAccount(store: Repository, email: string, password: string): Promise<{ account: Account; token: string }> {
+  const record = await store.findAccountByEmail(email)
   // Unknown accounts still do a real scrypt so the basic password path has comparable cost.
   const hash = record?.passwordHash ?? 'scrypt:00000000000000000000000000000000:' + '00'.repeat(64)
   if (!await verifyPassword(password, hash) || !record) throw new Error('Email or password is incorrect.')
-  return { account: store.getAccount(record.id)!, token: store.createSession(record.id) }
+  return { account: (await store.getAccount(record.id))!, token: await store.createSession(record.id) }
 }
-export function authenticate(store: Store, token: string | undefined): Account | null {
-  return token ? store.getSession(token) : null
+export async function authenticate(store: Repository, token: string | undefined): Promise<Account | null> {
+  return token ? await store.getSession(token) : null
 }
 export function assertSameOrigin(request: Request): void {
   const origin = request.headers.get('origin')

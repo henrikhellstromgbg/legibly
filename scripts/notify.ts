@@ -5,5 +5,5 @@ if(process.argv.includes('--dry-run')){console.log('Dry run: no email sent. Summ
  const store=getStore(),send=configuredSender();let stopping=false
  process.on('SIGTERM',()=>{stopping=true});process.on('SIGINT',()=>{stopping=true})
  while(!stopping){const sent=await deliverNextSummary(store,send);if(process.argv.includes('--once'))break;if(!sent)await new Promise(resolve=>setTimeout(resolve,1000))}
- store.close()
+ await store.close()
 }

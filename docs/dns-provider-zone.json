@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T15:57:03.694Z",
+  "scope": "Read-only authenticated one.com DNS Administration and its observed same-origin GET endpoints, for legibly.se and legibly.eu only.",
+  "completeness": "All records returned by the provider's custom_records and service_records endpoints at the observation time. Their metadata was null and no pagination was exposed. This is a provider-visible inventory, not a formal BIND/AXFR zone export or a guarantee that all provider-internal records are represented.",
+  "mutationsPerformed": [],
+  "credentialHandling": "No cookies, session headers, private API keys or environment variable values were read or stored. DNS record values below are public record data.",
+  "domains": [
+    {
+      "domain": "legibly.se",
+      "source": "https://www.one.com/admin/dns.do?route=dsrecords",
+      "observedAt": "2026-11-29T15:55:21.241Z",
+      "custom_records": {
+        "status": 200,
+        "data": {
+          "result": {
+            "data": [
+              {
+                "type": "dns_custom_records",
+                "id": "30095714",
+                "attributes": {
+                  "prefix": "send",
+                  "type": "TXT",
+                  "content": "v=spf1 include:amazonses.com ~all",
+                  "priority": 0,
+                  "ttl": 3600,
+                  "redirectStatus": null
+                }
+              },
+              {
+                "type": "dns_custom_records",
+                "id": "30095482",
+                "attributes": {
+                  "prefix": "send",
+                  "type": "MX",
+                  "content": "feedback-smtp.eu-west-1.amazonses.com",
+                  "priority": 10,
+                  "ttl": 3600,
+                  "redirectStatus": null
+                }
+              },
+              {
+                "type": "dns_custom_records",
+                "id": "30095139",
+                "attributes": {
+                  "prefix": "resend._domainkey",
+                  "type": "TXT",
+                  "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB",
+                  "priority": 0,
+                  "ttl": 3600,
+                  "redirectStatus": null
+                }
+              }
+            ]
+          },
+          "metadata": null
+        }
+      },
+      "service_records": {
+        "status": 200,
+        "data": {
+          "result": {
+            "data": [
+              {
+                "type": "dns_service_records",
+                "id": "20",
+                "attributes": {
+                  "prefix": "",
+                  "type": "A",
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ]
+                }
+              },
+              {
+                "type": "dns_service_records",
+                "id": "www_36",
+                "attributes": {
+                  "prefix": "www",
+                  "type": "A",
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ]
+                }
+              },
+              {
+                "type": "dns_service_records",
+                "id": "102",
+                "attributes": {
+                  "prefix": "",
+                  "type": "MX",
+                  "active": true,
+                  "contents": [
+                    "."
+                  ]
+                }
+              },
+              {
+                "type": "dns_service_records",
+                "id": "24",
+                "attributes": {
+                  "prefix": "",
+                  "type": "NS",
+                  "active": true,
+                  "contents": [
+                    "ns01.one.com",
+                    "ns02.one.com"
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": null
+        }
+      },
+      "secondary": {
+        "status": 200,
+        "data": {
+          "result": {
+            "ips": []
+          },
+          "metadata": null
+        }
+      }
+    },
+    {
+      "domain": "legibly.eu",
+      "source": "Authenticated one.com domain DNS API (paths observed on DNS UI)",
+      "observedAt": "2026-11-29T15:56:41.271Z",
+      "custom_records": {
+        "status": 200,
+        "data": {
+          "result": {
+            "data": []
+          },
+          "metadata": null
+        }
+      },
+      "service_records": {
+        "status": 200,
+        "data": {
+          "result": {
+            "data": [
+              {
+                "type": "dns_service_records",
+                "id": "20",
+                "attributes": {
+                  "prefix": "",
+                  "type": "A",
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ]
+                }
+              },
+              {
+                "type": "dns_service_records",
+                "id": "www_36",
+                "attributes": {
+                  "prefix": "www",
+                  "type": "A",
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ]
+                }
+              },
+              {
+                "type": "dns_service_records",
+                "id": "102",
+                "attributes": {
+                  "prefix": "",
+                  "type": "MX",
+                  "active": true,
+                  "contents": [
+                    "."
+                  ]
+                }
+              },
+              {
+                "type": "dns_service_records",
+                "id": "24",
+                "attributes": {
+                  "prefix": "",
+                  "type": "NS",
+                  "active": true,
+                  "contents": [
+                    "ns01.one.com",
+                    "ns02.one.com"
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": null
+        }
+      },
+      "secondary": {
+        "status": 200,
+        "data": {
+          "result": {
+            "ips": []
+          },
+          "metadata": null
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Both domains were listed in the authenticated domain selector and showed Domain only plans.",
+    "legibly.se Redirect tab said Upgrade to create a redirect; no active web-forward or alias custom records were returned.",
+    "legibly.eu has no custom records returned, including no web-forward or alias; dashboard showed the domain-only website upsell.",
+    "DNS Administration exposes Create new record controls; no write permission or saved change was exercised.",
+    "Standard/service records do not expose TTL in this API. Use the separately captured authoritative DNS TTL values for rollback.",
+    "Provider data at an explicit /domains/<domain>/ path was used to avoid mutable selected-domain context; a UI navigation unexpectedly selected livsindex.com during read-only inspection, so no mutations were attempted."
+  ],
+  "providerOwnershipCheck": {
+    "legibly.se": true,
+    "legibly.eu": true
+  }
+}

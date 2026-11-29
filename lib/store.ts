@@ -1,9 +1,11 @@
+import { PLAN_LIMITS, type Repository } from './repository.ts'
+import { PostgresStore } from './postgres-store.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { compareReports, type Comparison } from './monitoring.ts'
-import type { ScanReport, ViewportName } from './scan-types.ts'
+import type { PageScan, ScanReport, ViewportName } from './scan-types.ts'
 
 type Value = string | number | null
 type Row = Record<string, Value>
@@ -16,15 +18,10 @@ const timestamp = (now = Date.now()) => new Date(now).toISOString()
 const text = (row: Row, key: string) => String(row[key] ?? '')
 const integer = (row: Row, key: string) => Number(row[key] ?? 0)
 export type Plan = 'preview' | 'monitor' | 'agency' | 'inactive'
-export const PLANS = {
-  preview: { sites: 1, pages: 25, monthlyUnits: 350 },
-  monitor: { sites: 1, pages: 25, monthlyUnits: 350 },
-  agency: { sites: 5, pages: 100, monthlyUnits: 1400 },
-  inactive: { sites: 0, pages: 0, monthlyUnits: 0 },
-} as const
+export const PLANS = PLAN_LIMITS
 export type Account = { id: string; email: string; plan: Plan; trialUntil: string; emailAlerts: boolean; emailVerified: boolean; createdAt: string }
 export type Site = { id: string; accountId: string; origin: string; name: string; verificationToken: string; verifiedAt: string | null; urls: string[]; viewports: ViewportName[]; monitoring: boolean; nextScanAt: string; createdAt: string }
-export type Job = { id: string; accountId: string | null; siteId: string | null; urls: string[]; viewports: ViewportName[]; status: 'queued' | 'running' | 'completed' | 'failed'; attempts: number; leaseToken: string | null; leaseUntil: string | null; reportId: string | null; error: string | null; createdAt: string; availableAt: string }
+export type Job = { completedPages?: PageScan[]; id: string; accountId: string | null; siteId: string | null; urls: string[]; viewports: ViewportName[]; status: 'queued' | 'running' | 'completed' | 'failed'; attempts: number; leaseToken: string | null; leaseUntil: string | null; reportId: string | null; error: string | null; createdAt: string; availableAt: string }
 export type SavedReport = { id: string; accountId: string | null; siteId: string | null; jobId: string; report: ScanReport; comparison: Comparison; createdAt: string; expiresAt: string }
 export type OutboxMessage = { id: string; accountId: string; recipient: string; payload: string; attempts: number; idempotencyKey: string }
 const accountFrom = (r: Row): Account => ({ id: text(r, 'id'), email: text(r, 'email'), plan: text(r, 'plan') as Plan, trialUntil: text(r, 'trial_until'), emailAlerts: integer(r, 'email_alerts') === 1, emailVerified: Boolean(r.email_verified_at), createdAt: text(r, 'created_at') })
@@ -171,16 +168,22 @@ export class Store {
     if (used + amount > limit) throw new Error('Scan allowance reached. Please wait for the next allowance period.')
     this.db.prepare('INSERT INTO usage(key,amount,expires_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET amount=amount+excluded.amount').run(key, amount, expiresAt)
   }
-  consumeBudget(key: string, limit: number, windowMs: number, now = Date.now()): { remaining: number; resetsAt: string } {
-    if (!Number.isInteger(limit) || limit < 1 || !Number.isFinite(windowMs) || windowMs < 1000) throw new Error('Invalid rate limit.')
+  consumeBudget(key: string, limit: number, windowMs: number, now = Date.now(), amount = 1): { remaining: number; resetsAt: string } {
+    if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(amount) || amount < 1 || amount > limit || !Number.isFinite(windowMs) || windowMs < 1000) throw new Error('Invalid rate limit.')
     const period = Math.floor(now / windowMs)
     const usageKey = `limit:${hash(key)}:${period}`
     const resetsAt = timestamp((period + 1) * windowMs)
     return this.transaction(() => {
-      this.charge(usageKey, 1, limit, timestamp((period + 2) * windowMs))
+      this.charge(usageKey, amount, limit, timestamp((period + 2) * windowMs))
       const used = integer(this.db.prepare('SELECT amount FROM usage WHERE key=?').get(usageKey)!, 'amount')
       return { remaining: limit - used, resetsAt }
     })
+  }
+  releaseBudget(key: string, windowMs: number, now: number, amount: number): void {
+    if (!Number.isSafeInteger(amount) || amount < 1 || !Number.isFinite(windowMs) || windowMs < 1000) throw new Error('Invalid budget release.')
+    const usageKey = `limit:${hash(key)}:${Math.floor(now / windowMs)}`
+    const result = this.db.prepare('UPDATE usage SET amount=amount-? WHERE key=? AND amount>=?').run(amount, usageKey, amount)
+    if (!result.changes) throw new Error('Budget reservation not found.')
   }
   usageFor(accountId: string, now = Date.now()): { used: number; limit: number } {
     const account = this.getAccount(accountId)
@@ -244,11 +247,11 @@ export class Store {
     const saved = job.reportId ? this.db.prepare('SELECT report FROM reports WHERE id=? AND expires_at>?').get(job.reportId, timestamp(now)) : undefined
     return { ...job, ...(saved ? { report: JSON.parse(text(saved, 'report')) as ScanReport } : {}) }
   }
-  claimJob(workerId: string, now = Date.now(), leaseMs = 120000): Job | null {
+  claimJob(workerId: string, now = Date.now(), leaseMs = 120000, preferredJobId?: string): Job | null {
     return this.transaction(() => {
       this.db.prepare("UPDATE jobs SET status='failed',error='Worker lease expired after retry limit.',lease_token=NULL,lease_until=NULL WHERE status='running' AND lease_until<=? AND attempts>=3").run(timestamp(now))
       this.db.prepare("UPDATE jobs SET status='queued',lease_token=NULL,lease_until=NULL WHERE status='running' AND lease_until<=? AND attempts<3").run(timestamp(now))
-      const r = this.db.prepare("SELECT * FROM jobs WHERE status='queued' AND available_at<=? AND expires_at>? ORDER BY available_at,id LIMIT 1").get(timestamp(now), timestamp(now))
+      const r = this.db.prepare(`SELECT * FROM jobs WHERE status='queued' AND available_at<=? AND expires_at>?${preferredJobId === undefined ? '' : ' AND id=?'} ORDER BY available_at,id LIMIT 1`).get(timestamp(now), timestamp(now), ...(preferredJobId === undefined ? [] : [preferredJobId]))
       if (!r) return null
       const job = jobFrom(r)
       if (job.accountId) {
@@ -368,9 +371,15 @@ export class Store {
     })
   }
 }
-let singleton: Store | undefined
-export function getStore(): Store {
-  if (process.env.VERCEL) throw new Error('Monitoring requires persistent storage and a separate worker; ephemeral Vercel storage is unsupported.')
-  singleton ??= new Store(join(process.env.LEGIBLY_DATA_DIR || join(process.cwd(), '.data'), 'legibly.sqlite'))
-  return singleton
+let localSingleton: Store | undefined
+let postgresSingleton: { url: string; store: PostgresStore } | undefined
+export function getStore(): Repository {
+  if (process.env.DATABASE_URL) {
+    const url = process.env.DATABASE_URL
+    if (!postgresSingleton || postgresSingleton.url !== url) postgresSingleton = { url, store: new PostgresStore(url) }
+    return postgresSingleton.store
+  }
+  if (process.env.VERCEL) throw new Error('Monitoring requires DATABASE_URL for the dedicated Neon database; ephemeral Vercel storage is unsupported.')
+  localSingleton ??= new Store(join(process.env.LEGIBLY_DATA_DIR || join(process.cwd(), '.data'), 'legibly.sqlite'))
+  return localSingleton
 }

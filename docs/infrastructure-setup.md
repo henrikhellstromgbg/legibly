@@ -1,37 +1,118 @@
 # Infrastructure setup and cutover record
 
-Status2026-11-29: preparation underway. Production promotion and websiteDNScutover are NOT authorised. No nameservermigration, servicepurchase, subscriptioncancellation, paidplanupgrade or livebillingactivation.
+Updated 29 November 2026. **Production promotion and website DNS cutover remain unauthorised.** Preparation uses the existing Vercel Pro account and the owner's authorised Neon account. Do not upgrade plans, change nameservers, cancel subscriptions, activate live billing or deploy production automatically.
 
-## Before state (recorded before configuration changes)
+## Before state and evidence
 
-- GitHub: https://github.com/henrikhellstromgbg/legibly, PUBLIC, defaultbranchmain. Currentlocalworkbranchfeat/toolkit-launch at47758fc (includes priorlocalmilestonecommits); remotesunchanged. PreserveunrelatedCLAUDE.md/next-env.d.ts/research/draftfiles.
-- VercelauthenticatedCLIv50.32.3, existingteamhenrikhellstromgbgs-projects (team_vQjjKcBLXUG8w59wwNUe6rJt), existingprojectlegibly (prj_TbRsLvng8vNXbj4DetXZtiCdh33D). ActiveexistingProplan. No duplicateprojectneeded. No local.vercel linkagebeforethissetup.
-- ExistingproductionURL: https://legibly-eight.vercel.app. Frameworknextjs, rootdirectorynull(projectroot), Node24.x, defaultframeworkbuild/installcommands, GitHubrepoabove, productionbranchmain. Fluidenabled, regioniad1, standardelasticbuild4cores/8GB. DeploymentprotectionVercelAuthall_except_custom_domains; retainit. No bypassconfiguredattimeofread. Environmentvaluesnotprinted/copied; names/scopeinventory followsafterinspection.
-- BothdomainsauthoritativeNSns01.one.com/ns02.one.com. Publicwebsiteapex/wwwA46.30.211.38 TTL600; no publicAAAA/CNAMEobserved. HTTPshowsone.comparking, HTTPSincorrectone.comcertificate. one.comregistrationisnotsoleevidence: authoritativequeriesandSOAconfirmDNSprovider.
-- Existingemailmustbepreserved: apexnullMX0. onbothdomains; legibly.se sendMX10feedback-smtp.eu-west-1.amazonses.com, sendTXT SPFv=spf1include:amazonses.com~all, resend._domainkeypublicDKIM. Publiclookupisnotacompletezonebackup. docs/dns-before-state.json holdsqueries; providerzoneinventory/exportisbeinginspectedseparately.
-- ExistinglocalenvironmentNAMESONLY: GOOGLE_PSI_API_KEY,RESEND_API_KEY,SCANNER_URL. SCANNER_URL islegacyunusedandmustnotreviveoldservice. No secretvaluesstoredinthisdocument.
+The source repository is [henrikhellstromgbg/legibly](https://github.com/henrikhellstromgbg/legibly), public, with production branch `main`. Work is on `feat/toolkit-launch`; the recorded starting commit was `47758fc`. Existing local edits and draft/research files must be preserved. No remote was replaced. The physical project directory is `/Users/henrikhellstrom/sites/legibly` (the supplied `Sites` path resolves there).
 
-## Rollback prepared before changes
+Authenticated Vercel CLI 50.32.3 identified the existing team `henrikhellstromgbgs-projects` (`team_vQjjKcBLXUG8w59wwNUe6rJt`) and project `legibly` (`prj_TbRsLvng8vNXbj4DetXZtiCdh33D`). The team already has Pro. There was no local `.vercel` linkage before setup; the project is now linked locally to those exact IDs. Do not create another project.
 
-Do notresetzones. Ifauthorisedcutoverlaterfails, restoreonlyeachchangedwebsiteRRsetfromtheexactbeforetable: apex/wwwA46.30.211.38 withoriginalTTL; removeonlynewconflictingA/CNAME/AAAAaddedbythischange. PreserveallMX/SPF/DKIM/DMARC/CAA/unrelatedsubdomains/NS. RemoveanewverificationTXTonlyifownedbythischangeandnotneeded. Beforemakingtheseeditsre-exportproviderzoneandlogeachoperation.
+The existing production address is <https://legibly-eight.vercel.app>. Recorded settings: Next.js, project root, Node 24.x, framework-default build/install commands, Fluid Compute enabled, function region `iad1`, standard elastic build machine with 4 cores/8 GB, GitHub integration and `main` production branch. Vercel Authentication protection was `all_except_custom_domains`; retain protection for previews. No protection bypass was configured at the initial read. Local `vercel.json` now specifies `npm ci --ignore-scripts`, `npm run build`, 180-second API functions and disabled automatic deployment of `main`. These local changes still require verification on the selected preview.
 
-IfVercelpromotionfails, restorepreviousproductiondeployment usingitsrecordedID/URLafterverifyingcurrentCLIrollbackhelp; do notdeleteproject/repo/domainregistrations. Featurebranchpushes/previewdeploymentsmustnotpromotemain. Restoreprojectsettingsonlyfromthefilteredbeforestate, neveroverwriteunrelatedsettings/secrets. DomainownershipattachmentandDNSareseparate; VercelDNScommandsdonotmodifyone.com. Emailrollbackisnormally“nochange”; compareallprovideremailrecordswithbeforestateafteranycutover.
+Authoritative NS and SOA queries establish that **one.com currently operates DNS for both domains**: `ns01.one.com` and `ns02.one.com`. Registration alone was not used to infer this. All four apex/www names had A `46.30.211.38`, TTL 600; no website AAAA or CNAME was observed. HTTP root pages returned one.com parking with no redirect; a path/query probe returned 404. HTTPS hostname validation failed on all four names because the presented certificate covered one.com, not Legibly. No established canonical www site was observed.
 
-## Exact cutover changes
+Evidence files:
 
-Pendingactualproject/domainconfigurationresponses; neverfillwithgenericA/CNAMEexamples. Addapex/wwwtotheexistingprojectonlyafterrecordingbeforestate. WebsiteDNSeditsremainpendingfinalproductionapproval. VerificationTXTcanbeprepared/appliedifnonconflictingandneeded, withproviderbeforestatepreserved.
+- [dns-before-state.json](dns-before-state.json): queries to both authoritative servers, Cloudflare and Google, website responses and certificate checks. This is a bounded public lookup, **not a complete zone backup**.
+- [dns-provider-zone.json](dns-provider-zone.json): authenticated read-only one.com custom/service-record inventory for both domains. It includes all records those endpoints returned, with no exposed pagination, but is not a formal zone export or guarantee about provider-internal records. No DNS mutations were performed.
+- [vercel-domain-configuration.json](vercel-domain-configuration.json): authenticated project attachments and domain-specific DNS recommendations.
+- [email-provider-state.json](email-provider-state.json): existing Resend domain verification, without sending email.
 
-| Domain | Name | Type | Existing | Proposed | TTL | Reason | Rollback | Status |
+The one.com console showed Domain only subscriptions, service parking records and no custom forwarding records. The Swedish redirect tab offered an upgrade rather than an active forwarding rule. Do not buy forwarding or substitute it for application hosting. Provider navigation briefly selected an unrelated domain during inspection; future writes must recheck the exact domain and record before saving.
+
+## Domains and exact DNS changes
+
+Both apex names and both www names are attached to the existing Vercel project. Vercel reports ownership verified. Each www attachment has a 308 redirect to its corresponding apex; neither apex redirects to the other language. Ownership verification does **not** mean authoritative DNS or certificates are ready: Vercel currently reports the website configuration as misconfigured.
+
+The values below are the rank-1 recommendations actually returned for these domains, not generic Vercel examples. At cutover, refresh the recommendations and one.com inventory before applying. Keep one.com's existing nameservers. Use TTL 600 for website records where the provider permits it; if its custom-record minimum differs, record the actual saved TTL rather than claiming 600.
+
+| Domain | Record name | Type | Existing value | Proposed value | TTL | Reason | Rollback value | Applied / verified |
 |---|---|---|---|---|---|---|---|---|
-|legibly.se|@|A|46.30.211.38|AwaitactualVercelresponse|600current|HostSwedishsite|46.30.211.38|Notapplied|
-|legibly.se|www|A|46.30.211.38|AwaitactualVercelresponse|600current|www→apexpermanentredirect|46.30.211.38|Notapplied|
-|legibly.eu|@|A|46.30.211.38|AwaitactualVercelresponse|600current|HostEnglishsite|46.30.211.38|Notapplied|
-|legibly.eu|www|A|46.30.211.38|AwaitactualVercelresponse|600current|www→apexpermanentredirect|46.30.211.38|Notapplied|
+| legibly.se | @ | A RRset | 46.30.211.38 | 216.150.1.1 and 216.150.16.1 | 600 proposed; 600 before | Swedish apex hosting | Restore only 46.30.211.38, TTL 600 | Not applied |
+| legibly.se | www | A | 46.30.211.38 | Remove conflicting A when adding CNAME below | 600 before | CNAME cannot coexist with A | Restore 46.30.211.38, TTL 600 | Not applied |
+| legibly.se | www | CNAME | Absent | a9db790bf7b6ce11.vercel-dns-017.com. | 600 proposed | Vercel www endpoint; 308 to Swedish apex | Remove this new CNAME | Not applied |
+| legibly.eu | @ | A RRset | 46.30.211.38 | 216.150.1.1 and 216.150.16.1 | 600 proposed; 600 before | English apex hosting | Restore only 46.30.211.38, TTL 600 | Not applied |
+| legibly.eu | www | A | 46.30.211.38 | Remove conflicting A when adding CNAME below | 600 before | CNAME cannot coexist with A | Restore 46.30.211.38, TTL 600 | Not applied |
+| legibly.eu | www | CNAME | Absent | a9db790bf7b6ce11.vercel-dns-017.com. | 600 proposed | Vercel www endpoint; 308 to English apex | Remove this new CNAME | Not applied |
 
-## Hosted scanner boundary
+No additional ownership TXT is currently requested: all four attachments are already verified. Do not invent one. No conflicting website AAAA appeared in the before-state; recheck immediately before saving. No CAA was returned by the sampled queries or visible provider inventory. If issuance fails, inspect actual CAA and Vercel's error before adding or changing anything. Leave unrelated records, subdomains and wildcard configuration untouched. Vercel DNS commands cannot change these one.com-hosted zones.
 
-CurrentcodehasdurablelocalSQLite/worker/isolationcomponents, notaprovisionedhostedservice. getStoreexplicitlyrejectsephemeralVercelstorage. BrowserproductionexecutionrequiresisolatedremoteCDP+public-onlypinnedegress. VerceldeploymentalonemustNOTclaimhostedscannerworks. KeepwebonVercel; inspectexistingpersistentworkerresourcesbeforeaddinganything. Ifnoneexists, prepareonepersistenthostforthecurrenttrustedAPI/SQLite/workerplusisolatedbrowser/gatewayfromsamerepo. Noautomaticpaidresourcecreation. No longcrawlinsideanunsupportedrequest orper-process-onlyhostedquotas.
+## Email preservation
 
-## Costs and release gates
+Both apexes have null MX `0 .` (observed TTL 300), which must stay unchanged. The existing transactional sender uses `legibly.se` through Resend in `eu-west-1`; Resend reports it verified. Preserve these records exactly:
 
-ExistingteamProplanalreadyactive; no newplanupgrade. Currentofficialpriceobservationsandactualsettingswillberecordedafterverification. Externalpersistentworker/datastoragecostunknownuntilaspecificexistinghostorapprovedserviceisidentified. Previewprotectionretainedandrobotsnoindex. Finalcutoverrequiresverifiedpreview, exactDNSrecords, TLS, host/language/canonicalchecks, workingisolatedhostedscan/usefulfailure, preservedemailandreviewabledeploymentID. Technicalgatesremain; commercialresearch/salesvalidationisnotareleasegate.
+| Host | Type | Existing value | TTL |
+|---|---|---|---|
+| send.legibly.se | MX | 10 feedback-smtp.eu-west-1.amazonses.com. | 3600 |
+| send.legibly.se | TXT | v=spf1 include:amazonses.com ~all | 3600 |
+| resend._domainkey.legibly.se | TXT | Existing public DKIM key in provider inventory | 3600 |
+
+No apex SPF or DMARC was observed; that does not authorise adding, weakening or replacing policy. Do not create a second SPF record at one hostname. Keep one.com subscriptions because DNS and other services may depend on them. No customer or external test email was sent. Before testing delivery, identify an owner-approved recipient and confirm the configured sender. The English site can use the same verified sender without pretending that cookies or sender verification span both domains.
+
+## Application, languages and indexing
+
+One Next.js 16 codebase serves both sites. `proxy.ts` and `lib/hosts.ts` derive public locale from exact allowed Host values, remove forwarded-host hints and reject unknown hosts. Intended public behaviour is Swedish at `https://legibly.se`, English at `https://legibly.eu`, and permanent www/HTTP redirects preserving path and query. The .eu site must not redirect wholesale to .se. Locale metadata, actual translated equivalents, canonical links, language switching, sitemap origins and cache behaviour must be tested against the final deployment.
+
+Preview and generic vercel.app hosts must remain nonindexable. Indexing is opt-in through `LEGIBLY_INDEXABLE` and `LEGIBLY_PUBLIC_DOMAINS_READY`, with production-only checks. Keep those disabled until the corresponding public domain works. Private API, account, result and share responses must use private/no-store controls. Host-dependent page rendering and platform cache separation require hosted verification, not only a `Vary` header.
+
+Authentication currently uses host-scoped session cookies. A session established on .se is not automatically available on .eu. Test registration, login, verification and logout independently on both domains; shared cross-domain login is not yet claimed. Verify any configured origin against both callback/verification flows. Live billing and production payment webhooks are not activated.
+
+## Durable database and scanner execution
+
+The owner authorised a separate Legibly Neon project within the existing account. The new Launch project is `falling-sound-23207518`, region `eu-central-1`. Production/main uses database `legibly`, role `legibly_production`. Isolated preview branch `br-dark-meadow-bgs6fixy` uses database and role `legibly_preview`. Endpoints are configured at 0.25 CU with 300-second autosuspend. Environment URLs and role passwords must never appear here. Migration execution, least-privilege grants and hosted checkpoint/lease tests remain release evidence to record.
+
+Vercel is the intended web and coordinating-function host; Neon stores accounts, reports, quotas and durable jobs. Existing local SQLite is not a hosted persistence solution. A migration to the asynchronous Postgres repository is underway; do not claim it works merely because the database exists.
+
+The isolated scanner adapter is being prepared using `@vercel/sandbox`. Its current source specifies one page/viewport per invocation, durable checkpoints, renewable leases, a 180-second coordinating function and a secret-free browser VM with a 100-second lifetime, two vCPUs, no exposed ports and cleanup in `finally`. A prepared snapshot contains Chromium/Puppeteer/axe; verify its executable, source tracing, dependency versions and output limits in a real hosted run.
+
+The VM network policy allows only the exact HTTPS gateway hostname and the dedicated gateway path, with a rejection fallback. Browser GET/HEAD requests are fetched through an authenticated, bounded gateway that validates public addresses, pins DNS and checks redirects. Customer pages must not receive Neon or gateway signing secrets. Do not replace this with wildcard Sandbox egress: domain-less traffic can bypass wildcard forwarding, and broad CIDR allowances bypass domain rules. TLS trust and network bypass tests are required.
+
+**Sandbox live tests, a successful hosted scan and useful hosted failure responses are pending.** There is no demonstrated requirement for an additional hosting provider. Keep scanning disabled until its isolation and costs are verified. No production recurring scan schedule is enabled by this document. Durable draining, job authentication, entitlements, retry bounds and quotas must work before enabling paid scheduled work; do not launch long crawls in a public request.
+
+## Environment inventory and separation
+
+Record names only. Local names observed at the initial inspection were `GOOGLE_PSI_API_KEY`, `RESEND_API_KEY` and legacy `SCANNER_URL`; the latter must not revive the separate scanner service. Local presence is not evidence that a value exists in Vercel.
+
+| Purpose | Names | Required handling / status |
+|---|---|---|
+| Persistence | DATABASE_URL | Different preview and production Neon credentials; server-side only; hosted binding to verify |
+| Sandbox execution | LEGIBLY_SANDBOX_ENABLED, LEGIBLY_SANDBOX_SNAPSHOT_ID, LEGIBLY_SANDBOX_GATEWAY_ORIGIN, LEGIBLY_SANDBOX_GATEWAY_SECRET | Separate environment configuration; disabled until verified; snapshot/origin are configuration, signing secret remains server-side |
+| Worker authentication | WORKER_SECRET, CRON_SECRET | Private strong credentials; no public unauthenticated drainer |
+| Protected preview automation | VERCEL_AUTOMATION_BYPASS_SECRET | Platform-managed or explicitly configured; never print or expose to page content |
+| Indexing and hosts | LEGIBLY_INDEXABLE, LEGIBLY_PUBLIC_DOMAINS_READY, LEGIBLY_PREVIEW_HOSTS, LEGIBLY_ORIGIN | Indexing off until domain checks pass; exact host/origin allowlists |
+| Transactional email | RESEND_API_KEY, LEGIBLY_EMAIL_FROM | Existing authorised Resend setup; environment binding and owner-only delivery test pending |
+| Other optional tools | GOOGLE_PSI_API_KEY | Missing optional credentials must not disable independent free tools |
+
+`VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_ENV` and `VERCEL_PROJECT_ID` are platform metadata. No private key belongs in a `NEXT_PUBLIC` variable. The local-worker variables `BROWSER_CDP_URL`, `SCAN_EGRESS_PROXY_URL` and `LEGIBLY_WORKER_ISOLATED` describe the older isolation boundary, not a substitute for hosted Sandbox verification.
+
+## Costs and controls
+
+Reuse the existing Pro plan; no plan upgrade or additional host is required by the design. Its existing subscription cost is unchanged, while Functions, Sandbox, bandwidth and Neon incur metered usage. Confirm the actual invoice and spend settings rather than treating account credits as free capacity reserved for Legibly.
+
+Official pricing checked 29 November 2026: Sandbox Pro default `iad1` rates are $0.128 per active CPU-hour, $0.0212 per GB-hour, $0.60 per million creations and $0.08 per GB-month of snapshots. Memory has a one-minute minimum; Pro's shared $20 monthly credit applies before overage. At those example rates, one fully busy minute with two vCPUs and 4 GB costs about $0.00568, excluding the coordinator, database and transfer. This is a sensitivity calculation, not a measured scan cost. Current adapter region is `fra1`; confirm its regional tariff before using the example as a budget. Stop VMs promptly and remove obsolete snapshots under an agreed retention policy.
+
+Neon Launch currently lists $0.106 per CU-hour and $0.35 per GB-month of database storage. One 0.25-CU endpoint active continuously for 730 hours would be about $19.35 compute; two would be $38.69, before storage/history/transfer and other charges. Autosuspend reduces this only when idle; frequent polling can keep it awake. The listed typical spend is not a fixed monthly commitment. Measure actual compute active time, job wakeups, gateway bytes, per-page CPU/memory duration, viewport/state multiplication, retries and snapshot storage before setting final allowances. Do not silently increase limits or provision paid cron work.
+
+## Preview validation and cutover gate
+
+The final preview deployment ID and URL are **not yet recorded here**. The existing production URL above is not a verified release candidate. Before requesting the single final cutover approval, record the immutable deployment and commit, exact environment scopes, build/tests, desktop/mobile checks, both locales, metadata and internal links, successful hosted scan, blocked/private/redirect/failure cases, quota behaviour, VM cleanup and Neon persistence/lease results. Record any incomplete product or legal-copy checks explicitly.
+
+The reviewable cutover consists of promoting that exact verified deployment, changing only the six table rows at one.com, preserving email and nameservers, then checking both authoritative servers and at least `1.1.1.1` and `8.8.8.8`. Test valid HTTPS on all four names, HTTP/HTTPS and www/apex path/query preservation, no redirect loops/chains beyond unavoidable platform handling, language/cache separation, production robots/canonical/hreflang/sitemaps and one bounded production scan. Recompare provider email records. DNS caching may delay agreement; report pending propagation without repeated conflicting writes.
+
+Current status: domain attachments and www redirect configuration prepared; website DNS unchanged; public certificates still fail as recorded in the before-state. Database resources prepared; hosted migrations/scanner/preview acceptance evidence still to be completed by the setup owner. Production release approval has not been requested because technical preparation is incomplete. Commercial validation or manual Henrik audits are not launch prerequisites.
+
+## Rollback
+
+Before cutover, refresh the provider-visible inventory and record the current production deployment ID/URL using current CLI help. If deployment health fails, restore that recorded deployment through Vercel rollback/promotion tooling. Keep the repository, project and domain registrations intact.
+
+If DNS cutover fails, remove only the new www CNAMEs, restore each www A `46.30.211.38` with TTL 600, and replace each apex's new A RRset with only `46.30.211.38`, TTL 600. Restore the one.com service-record state if custom overrides were used. This restores the former parking behaviour, including its pre-existing certificate limitation; it is not a working application fallback. Do not reset the zone, change NS or touch MX/SPF/DKIM/DMARC. Remove a new verification record only if this setup created it and it is no longer required.
+
+Disable indexing and new job intake if necessary. Stop any newly enabled scheduler and active scan VMs; preserve Neon data and job/report history for diagnosis. Use migration-specific recovery rather than dropping the database or reverting unrelated schema. Restore only settings this setup changed from the recorded before-state; never overwrite unrelated secrets. After rollback, check authoritative DNS, both public resolvers and preserved email records. Record the observed failure and any cached DNS that still points to Vercel.
+
+## Official references
+
+- [Vercel custom domain setup](https://vercel.com/docs/domains/set-up-custom-domain) and [adding domains](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
+- [one.com DNS administration](https://help.one.com/hc/en-us/articles/115005595925-Manage-your-DNS-settings).
+- [Sandbox firewall](https://vercel.com/docs/sandbox/concepts/firewall), [security](https://vercel.com/docs/sandbox/concepts/security), [images](https://vercel.com/docs/sandbox/concepts/images) and [pricing](https://vercel.com/docs/sandbox/pricing).
+- [Neon pricing](https://neon.com/pricing).
