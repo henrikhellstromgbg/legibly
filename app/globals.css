@@ -536,7 +536,7 @@ textarea.tool-input { min-height: 200px; line-height: 1.6; resize: vertical; }
 .editorial h2 { font-size: 27px; line-height: 1.3; margin-top: 40px; }
 .editorial h3 { font-size: 21px; line-height: 1.4; }
 .editorial p, .editorial li { line-height: 1.8; }
-.editorial a { color: #1645bf; text-underline-offset: 3px; }
+.editorial a { color: #1645bf; text-decoration: underline; text-underline-offset: 3px; }
 .editorial .article-sources { font-size: 13px; color: #555; }
 @media(max-width:760px) { .tool-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:520px) { .tool-cards,.tool-grid,.tool-search { grid-template-columns: minmax(0,1fr); } .tool-panel,.tool-result { padding: 16px; } .toolkit-shell .legibly-header { padding-inline: 0; } }

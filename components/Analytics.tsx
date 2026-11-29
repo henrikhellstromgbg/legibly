@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { analyticsConsentCookie, analyticsConfiguration, createAnalyticsSession, DENIED_ANALYTICS_CONSENT, GRANTED_ANALYTICS_CONSENT, publicAnalyticsPage, subscribeAnalytics, trackMetric, validMeasurementId, type AnalyticsArticle, type AnalyticsConsent, type Gtag } from '@/lib/analytics'
+import { analyticsConsentCookie, createAnalyticsSession, initialiseAnalyticsTag, publicAnalyticsPage, subscribeAnalytics, trackMetric, validMeasurementId, type AnalyticsArticle, type AnalyticsConsent, type Gtag } from '@/lib/analytics'
 
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag } & Partial<Record<`ga-disable-${string}`, boolean>>
 function clearAnalyticsCookies() {
@@ -39,11 +39,7 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
     target.gtag ||= function () { target.dataLayer!.push(arguments) }
     const send = target.gtag
     if (!configured.current) {
-      send('consent', 'default', DENIED_ANALYTICS_CONSENT)
-      send('set', 'ads_data_redaction', true)
-      send('consent', 'update', GRANTED_ANALYTICS_CONSENT)
-      send('js', new Date())
-      send('config', measurementId, analyticsConfiguration(page()!, document.referrer))
+      initialiseAnalyticsTag(send, measurementId, page()!, document.referrer)
       configured.current = true
       const script = document.createElement('script')
       script.id = 'legibly-google-analytics'

@@ -1,6 +1,8 @@
-/** Isolated browser consent/privacy smoke check. Google requests are intercepted, never sent.
+/** Isolated browser consent/privacy smoke check. Collector requests never leave the browser.
  * Start production server with analytics gates enabled, then:
  * LEGIBLY_ANALYTICS_TEST_ORIGIN=http://127.0.0.1:3077 node scripts/verify-analytics.mjs
+ * Add LEGIBLY_ANALYTICS_REAL_LIBRARY=true to download the real Google library
+ * and verify its actual collection payloads, with collector requests intercepted.
  */
 import assert from 'node:assert/strict'
 import puppeteer from 'puppeteer-core'
@@ -12,13 +14,17 @@ const browser = await puppeteer.launch({ headless: true, executablePath: process
 try {
   const context = await browser.createBrowserContext()
   const page = await context.newPage()
-  const googleRequests = [], failures = []
+  const googleRequests = [], collections = [], failures = []
+  const collectedEvents = () => collections.flatMap(item => { const query = Object.fromEntries(new URL(item.url).searchParams); return (item.body ? item.body.split('\n') : ['']).map(line => ({ ...query, ...Object.fromEntries(new URLSearchParams(line)) })) })
+  const realGoogleLibrary = process.env.LEGIBLY_ANALYTICS_REAL_LIBRARY === 'true'
   page.on('pageerror', error => failures.push(error.message))
   await page.setRequestInterception(true)
   page.on('request', async request => {
     try {
       const url = new URL(request.url())
       if (/(?:^|\.)(?:google-analytics\.com|googletagmanager\.com)$/.test(url.hostname)) {
+        if (realGoogleLibrary && url.hostname === 'www.googletagmanager.com' && url.pathname.startsWith('/gtag/')) { googleRequests.push(request.url()); await request.continue(); return }
+        if (realGoogleLibrary) { collections.push({ url: request.url(), body: request.postData() || '' }); await request.respond({ status: 204, body: '' }); return }
         googleRequests.push(request.url())
         await request.respond({ status: 200, contentType: 'application/javascript', body: '/* Intentionally mocked: no real tracking data sent. */' })
       } else if (url.origin === 'https://legibly.se') {
@@ -56,6 +62,24 @@ try {
   await clickText('Tillåt analys')
   await page.waitForFunction(() => (window.dataLayer || []).some(args => args[0] === 'event' && args[1] === 'page_view'))
   assert.equal(googleRequests.length, 1, 'Google loader requested once after consent')
+  if (realGoogleLibrary) {
+    const deadline = Date.now() + 15000
+    while (!collectedEvents().some(event => event.en === 'tool_open') && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100))
+    assert.equal(collectedEvents().filter(event => event.en === 'page_view').length, 1, 'Real library sends exactly one initial page view')
+    assert.equal(collectedEvents().filter(event => event.en === 'tool_open').length, 1)
+  }
+  if (realGoogleLibrary) {
+    assert.doesNotMatch(JSON.stringify(collections), /customer\.test|owner(?:@|%40)example|secret|private_probe|do-not-collect/i)
+    const count = collections.length
+    await page.evaluate(() => history.pushState(null, '', '/share/private-probe?private_probe=do-not-collect'))
+    await page.waitForFunction(() => Object.keys(window).some(key => key.startsWith('ga-disable-') && window[key] === true))
+    // Allow the Google history listener to run, while intercepting every collector request.
+    await new Promise(resolve => setTimeout(resolve, 1200))
+    assert.equal(collections.length, count, 'Private history transition sends no event')
+    assert.doesNotMatch(JSON.stringify(collections), /private-probe|private_probe|do-not-collect/i)
+    assert.deepEqual(failures, [])
+    console.log('PASS: actual Google library; one initial page_view, sanitised payload, no pre-consent requests, no private-history event. All collectors intercepted before transmission.')
+  } else {
   const initial = await page.evaluate(() => (window.dataLayer || []).map(args => Array.from(args)))
   assert.equal(initial.filter(args => args[0] === 'event' && args[1] === 'page_view').length, 1)
   assert.doesNotMatch(JSON.stringify(initial), /customer\.test|owner@example|#secret|\?url=/)
@@ -105,6 +129,8 @@ try {
   assert.equal((await context.cookies()).find(cookie => cookie.name === 'legibly_analytics_consent_v1')?.value, 'denied')
   assert.equal(googleRequests.length, loadersBeforeWithdrawal, 'Withdrawal reload does not load Google')
   assert.deepEqual(failures, [], 'No browser errors')
+  console.log('Mock Google library used.')
   console.log('PASS: mobile consent, reject persistence, acceptance, query stripping, one SPA view, banner space, colour/document success/error triggers and withdrawal; Google network intercepted.')
+  }
   await context.close()
 } finally { await browser.close() }

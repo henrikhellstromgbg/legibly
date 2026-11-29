@@ -63,6 +63,18 @@ export function analyticsConfiguration(page: AnalyticsPage, referrer: string) {
   return { ...analyticsPageParameters(page, referrer), send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_domain: 'none', cookie_prefix: 'legibly', cookie_expires: 15552000, cookie_update: false, cookie_flags: 'SameSite=Lax;Secure' }
 }
 
+
+/** Safe global defaults must precede js: connected tags can initialise before config. */
+export function initialiseAnalyticsTag(send: Gtag, id: string, page: AnalyticsPage, referrer: string) {
+  const config = analyticsConfiguration(page, referrer)
+  send('consent', 'default', DENIED_ANALYTICS_CONSENT)
+  send('set', config)
+  send('set', 'ads_data_redaction', true)
+  send('consent', 'update', GRANTED_ANALYTICS_CONSENT)
+  send('js', new Date())
+  send('config', id, config)
+}
+
 export function createAnalyticsSession(id: string, options: { send: Gtag; page: () => AnalyticsPage | null; referrer: () => string }) {
   if (!validMeasurementId(id)) throw new Error('Invalid GA measurement identifier.')
   let consent = false, lastLocation = ''

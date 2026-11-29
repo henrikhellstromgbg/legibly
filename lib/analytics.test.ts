@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { analyticsConfiguration, analyticsConsentCookie, analyticsEnabled, analyticsReferrer, createAnalyticsSession, publicAnalyticsPage, readAnalyticsConsent, subscribeAnalytics, trackMetric, type AnalyticsPage } from './analytics.ts'
+import { analyticsConfiguration, analyticsConsentCookie, analyticsEnabled, analyticsReferrer, createAnalyticsSession, initialiseAnalyticsTag, publicAnalyticsPage, readAnalyticsConsent, subscribeAnalytics, trackMetric, type AnalyticsPage } from './analytics.ts'
 
 test('only production public domains with explicit readiness can measure traffic', () => {
   const env = { VERCEL: '1', VERCEL_ENV: 'production', LEGIBLY_INDEXABLE: 'true', LEGIBLY_PUBLIC_DOMAINS_READY: 'se,eu' }
@@ -82,4 +82,20 @@ test('tool events reject unknown fields and never queue pre-consent usage', () =
   unsubscribe()
   assert.equal(trackMetric(metric), false)
   assert.doesNotMatch(JSON.stringify(calls), /private input/)
+})
+
+
+test('safe global defaults precede remote tag initialisation and explicit property config', () => {
+  const calls: unknown[][] = []
+  initialiseAnalyticsTag((...args) => calls.push(args), 'G-TEST1234', publicAnalyticsPage('https://legibly.eu/tools/contrast?private=1')!, 'https://external.test/private?query=1')
+  const jsIndex = calls.findIndex(args => args[0] === 'js')
+  const globalIndex = calls.findIndex(args => args[0] === 'set' && typeof args[1] === 'object')
+  assert.ok(globalIndex < jsIndex)
+  const global = calls[globalIndex][1] as Record<string, unknown>
+  assert.equal(global.send_page_view, false)
+  assert.equal(global.page_location, 'https://legibly.eu/tools/contrast')
+  assert.equal(global.page_referrer, 'https://external.test')
+  assert.equal(global.allow_google_signals, false)
+  assert.deepEqual(calls.find(args => args[0] === 'config')?.[2], global)
+  assert.doesNotMatch(JSON.stringify(calls), /private|query=1/)
 })
