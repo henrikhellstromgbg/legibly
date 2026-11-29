@@ -1,39 +1,57 @@
-# Complete toolkit implementation plan
+# Legibly implementation and launch plan
 
-Updated2026-11-29. Source brief: /Users/henrikhellstrom/Documents/Codex/2026-11-29/new-chat-5/legibly-codex-build-prompt.md. Additional scope includes hosting/domain preparation and bilingual editorial articles. Branch: feat/toolkit-launch. Existing source and unrelated local work are preserved. No production promotion/DNS cutover, live billing, paid service purchase, ad activation or outbound prospect messages without explicit authorisation.
+Updated 29 November 2026. Working branch: `feat/toolkit-launch`. Source: the owner's complete build brief, plus bilingual editorial and hosting instructions. The current source uses one integrated scanner, one Vercel project and a separate Neon project. No manual audit is required to receive results.
 
-## Current foundation
+## Milestones and evidence
 
-Integrated axe4.11.2/Puppeteer scanner, bounded same-site crawling, mobile/desktop reports, durable local monitoring queue/SQLite, accounts/domain verification/private history/shares, disabled Stripe adapters.100tests passed before this expansion. Current serverless scanner path fails closed because local SQLite and unrestricted browser execution are unsuitable for Vercel. This must be documented and bridged to a real isolated persistent worker, never silently weakened. Vercelproject/GitHub alreadyexist. Draft comparison was completed selectively; currentimplementation is ahead of supplieddraft.
+| Milestone | Implemented result | Verification / remaining gate |
+|---|---|---|
+| Shared catalogue | 32 distinct tool routes; searchable categories, shared in-memory text and captured website reports; Swedish/English host routing | Registry is `lib/tool-registry.ts`; 92 localized routes tested at mobile width. Hosted website cards stay hidden until the hosted scanner is enabled and verified. |
+| Text, tools 1–14 | Unicode counts, LIX, English formulas, timing, style suggestions, frequency, diff and reversible transformations | 30 engine fixtures plus browser checks of all 14 views. Private input stays local; no full grammar or authorship claim. |
+| Colour, tools 15–21 | Parsing/alpha/contrast, suggestions, palettes, role comparison, local image simulation, typography | 15 engine tests and real browser flows; simulation attributed to libDaltonLens and compared with upstream C. |
+| Website, tools 22–29 | Shared bounded page capture, browser accessibility names, inventories, report reuse and bounded link checks | 35 targeted fixtures and eight captured-report browser views. Local fixtures alone do not establish hosted scanner safety. Hosted proof is recorded separately below and in infrastructure notes. |
+| Reflow and documents, tools 30–32 | Local spacing/reflow preview, self-checklist exports and scoped accessibility-information drafts | 11 engine fixtures and three browser flows. Public-sector, EAA and voluntary contexts remain distinct; no compliance certification. |
+| Editorial | 13 topics × two languages, source citations, tested numerical examples, translations, metadata and published-only sitemap filtering | 22 content/catalogue/example tests; 26 article axe checks and 340 link/anchor checks. Source-publication status is distinct from production deployment. See `content-plan.md`. |
+| Persistent hosting | Neon Postgres adapter, durable queue/checkpoints, isolated Vercel Sandbox runner and DNS preparation | Real Neon integration passed, including tenant isolation, budgets and resumable checkpoints. Sandbox Chromium/TS imports and native network rules tested; actual preview end-to-end evidence belongs in `infrastructure-setup.md`. |
+| Optional services | Disabled GPTZero adapter, billing preparation, disabled sponsorship slot, allowlisted measurement interface | Injected boundary tests pass. No detector, purchase flow, advertising or analytics collector is advertised as live. Credentials/terms/provider tests block only the relevant service. |
 
-Commercial validation and competitor research are NOT launch gates. Preserve operational safety, privacy, accurate claims and payment verification gates. Earlier launch-plan pilot gates are superseded by this instruction.
+## Delivery commits
 
-## Milestones
+- `a426915`: initial launch plan.
+- `8b68065`: positioning and scoped reports.
+- `d7a8236`: bounded crawling and network boundary.
+- `a7e03d4`: private monitoring and durable local queue.
+- `47758fc`: gated billing preparation.
+- `a532e17`: expanded toolkit/editorial/infrastructure plan.
+- `eb0e148`: patched Next and compatible dependencies.
+- `61dec92`: complete bilingual toolkit and editorial source.
+- `8802b6c`: Neon persistence and isolated Vercel hosting configuration.
 
-1. Shared catalogue, localisation/domain routing, consistent tool/page layout and memory-only text handoff. Registry owns route/category/availability/methodology/dependencies/test status. Public cards only for usable tools.
-2. Text tools1–14: shared Unicode segmentation, grapheme counts, LIX and English formulas, quality heuristics, frequency, diff and safe reversible transformations. Explicit limits/debounce; no text in URLs/storage/analytics/network.
-3. Colour tools15–21: shared CSSsubset/alpha/contrast library, verified suggestions/pairs/roles,exports, licensed local colour-vision simulation, typographypreview. Bounds on images; noremoteprocessing.
-4. Website tools22–29: one bounded queued page scan captures heading/image/link/form/metadata/content inventories once. Dedicatedviewsreusecapturedreport; boundedbrokenlinkchecks validateeachhop. Tool30 is safe local textspacing/reflowpreview. Maintain isolatedworker/egress and partialscope evidence; safe approvedinteractionrecipes are later increment, never blindclicks.
-5. Documentation tools31–32: exportable selfchecklist and scoped informationdraftinghelper; public-sector statement distinct fromprivateEAA/voluntaryinfo, no automaticcomplianceclaim. Primarysources.
-6. Editorial: /guider on.se, /guides on.eu; lightweightlocalbilingualpublished/draftmodel, initial12topics +separatelyverifiedEAA article; engine-backedreproducibleexamples, contextualsources, relatedtools/articles, translatedcanonicals/hreflang,sitemap/robots/Article/BreadcrumbJSONLD. No fabricatedauthorcredentials/reviews/dates or minimumwordcounts. See docs/content-plan.md.
-7. Launch infrastructure: existingGitHub/Vercel project, protectedpreview, actualDNSzonebeforestate, exactVerceldomainvalues, hostvalidatedlocale/redirects/cacheboundaries, preservedemail, externalworkerreadiness; docs/infrastructure-setup.md. No automaticproductioncutover. Missingpaid/runtimecredentials only blockdependentfeatures.
-8. OptionalAPIadapters, disabledsponsorslot/privacy-consciousmetrics, discovery/distributionchecklist, test-modebillingpreparation. Researchcurrentproviderterms/language/retention/economics; nofakeclassifier/paidcalls. Do notlistunavailableintegrations.
+## Production architecture
 
-## Completion matrix
+Reuse the existing Vercel Pro account and Neon Launch account. Hosted production data and jobs use a dedicated Legibly Postgres database; local SQLite remains a development adapter. Preview has its own Neon branch, database and role. Never promote an artifact built with preview credentials as the production data plane.
 
-Authoritative machine-readable registry: lib/tools.ts (added withsharedfoundation). IDs1–32 correspond tothebrief. Groupstatus starts pending and advances onlyafter realinput/output +tests/browsercheck. Completeallindependenttools ratherthan stopping atcounters/plan. Integration-dependent features remain unlisted untilconfiguredandtested.
+The scanner runs one page/viewport per short-lived Sandbox. Its native firewall permits only an exact HTTPS gateway POST, forces the gateway Host and injects preview protection credentials outside the VM. The gateway pins public DNS results to sockets, rejects private/reserved targets and state-changing URL patterns, and reserves transfer allowance before fetching. It does not send browser cookies or credentials to targets. VM cleanup runs on success and failure. Blocked/failed subresources produce partial coverage, which cannot establish that old findings were resolved.
 
-| Group | Tools | Status | Dependency/test gate |
-|---|---|---|---|
-| Text |1–14| In progress |Unicode/knownformula/limits/safeHTML/diff/transformfixtures|
-| Colour/typography |15–21| In progress |alpha/threshold/suggestions/palette/visionlicence/localimagebounds|
-| Website |22–29| Existing scanner, inventories pending |realChromeinventoryfixtures, sharedreport, SSRF/redirect/private/queuequota|
-| Reflow/docs |30–32| Pending |localpreview/checklistexport/legalcontextfixtures|
-| Articles |12topics +EAA| In progress |primarysources, actualengineexamples, published-onlymetadata/links|
-| Hosting |Vercel/.se/.eu| In progress |beforestate/preview/exactDNS, no prodcutover|
-| AI/API extras |Optional| Unavailable untilconfigured |officialterms/credentials/explicitconsent/metering; no paidcalls|
-| Billing |Paidmonitoring| Prepared, disabled |durableevents/provider-test-mode/hostedworker; no commercialvalidationgate|
+Postgres retains job leases, retries, per-page evidence and usage budgets. An authenticated worker endpoint processes one unit per invocation. A recurring dispatcher must be enabled and tested before selling automatic monitoring; a one-time Next `after` invocation is only an initial wakeup. No active production cron is checked in. Snapshot renewal is operational maintenance: the current prepared engine snapshot expires after 30 days.
 
-## Validation and delivery
+There is no demonstrated need for a separate scanner service or another hosting provider. Any additional host proposal must identify a tested limitation of the existing account first.
 
-Use known-reference and independent boundary fixtures, real Chrome on app/toolpages, keyboard/focus/mobile/zoom/reducedmotion checks, fullTypeScript/lint/build. Test publicURLpipeline and failurestates. Recordexactlimits and remainingblockedservices. Commitcoherentmilestones onthisbranch, neverstageunrelatedCLAUDE.md/next-env.d.ts/research/draftfiles. Preparepreview andconcretedeploymentchecklist, not a productionrelease. Registry/contentmatricesmustnevercall scaffolding ormocks functional.
+## Remaining operational gates
+
+1. Finish and record actual protected-preview scanner success/failure, native egress restrictions and VM cleanup. Enable preview website tools only after that evidence.
+2. Verify hosted desktop/mobile interactions and locale/indexing/cache boundaries. Keep generic deployment hosts and previews nonindexable.
+3. Record exact domain records and release candidate. Obtain one production-cutover authorisation before production deployment or website DNS changes. Preserve one.com email and nameservers.
+4. Activate and observe the authenticated durable dispatcher, retention pruning and scheduled scans before claiming automatic monitoring works. Keep quotas, retry limits and lease fencing enabled.
+5. Before paid launch: test account recovery, sender delivery to an owner-approved address, backup/restore, retention/deletion, billing signatures/idempotency/cancellation and both domains' account flows. Live billing remains disabled.
+6. Keep optional detector unlisted until credentials, current pricing/resale/retention terms and language evaluation are verified. Missing optional credentials do not block independent tools.
+
+Commercial validation and competitor research improve the product; they are **not prerequisites for launching the functioning free tools**. Agency pilots, pricing experiments and acquisition are plans, not automatic outreach. No production promotion, nameserver migration, service purchase, subscription cancellation, live payments, ads or external test emails have been authorised.
+
+## Validation and known limitations
+
+Run targeted fixtures, TypeScript, ESLint, production build and hosted smoke checks after relevant changes. Current full-suite and preview results are dated in `infrastructure-setup.md`. Six high audit findings remain in Puppeteer's unused download/archive/FTP and BiDi dependency paths after compatible security patches; no critical findings remain. A Puppeteer major upgrade needs separate engine/Chromium verification.
+
+Controlled interactive journeys remain future work; public scans test the initial state and never click arbitrary controls or submit forms. A report is bounded evidence, not legal compliance verification. Host-specific sessions do not cross between .se and .eu. Email delivery, paid checkout, automatic scheduling and production DNS/TLS must not be described as working before their actual tests pass.
+
+Preserve unrelated starting changes in `CLAUDE.md`, `next-env.d.ts`, `docs/compliance-memory-plan.md`, `legibly-prompt.txt` and `research/`. The supplied draft was compared selectively; its whole working tree was never copied over the current project.

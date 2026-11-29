@@ -145,6 +145,9 @@ test('Neon integration: real schema, concurrent byte budgets, tenant isolation a
     const results = await Promise.allSettled([4, 4, 4].map(amount => store.consumeBudget(budgetKey, 10, 86400000, NOW, amount)))
     assert.equal(results.filter(result => result.status === 'fulfilled').length, 2)
     assert.equal((await store.consumeBudget(budgetKey, 10, 86400000, NOW, 2)).remaining, 0)
+    await store.releaseBudget(budgetKey, 86400000, NOW, 5)
+    assert.equal((await store.consumeBudget(budgetKey, 10, 86400000, NOW, 5)).remaining, 0)
+    await assert.rejects(store.releaseBudget(budgetKey, 86400000, NOW, 11), /reservation/)
   } finally {
     if (accountId) await store.deleteAccount(accountId)
     const key = `limit:${createHash('sha256').update(budgetKey).digest('hex')}:${Math.floor(NOW / 86400000)}`

@@ -15,8 +15,9 @@ const deadline = setTimeout(() => { void browser?.close(); process.exitCode = 1 
 try {
   const args = chromium.args.filter(flag => !['--allow-running-insecure-content', '--disable-web-security', '--disable-site-isolation-trials'].includes(flag))
   browser = await puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...args, '--disable-quic', '--disable-background-networking', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'], headless: true })
-  const context = await browser.createBrowserContext()
-  page = await context.newPage()
+  // This VM and browser are fresh for one unit. Single-process serverless Chromium
+  // cannot open incognito targets reliably; the default context has no customer state.
+  page = await browser.newPage()
   await page.setViewport({ width: viewport.width, height: viewport.height, isMobile: viewport.name === 'mobile', hasTouch: viewport.name === 'mobile' })
   await page.setBypassServiceWorker(true)
   await page.setCacheEnabled(false)
@@ -55,7 +56,7 @@ try {
   } else blocked.add('Detailed page inventories were not captured in this bounded run.')
   report.notTested.push(...blocked)
 } catch (error) {
-  report = { schemaVersion: 1, url: input.url, finalUrl: page?.url() ?? null, scannedAt: new Date().toISOString(), status: error?.name === 'TimeoutError' ? 'timeout' : 'failed', error: fatal ?? 'The page could not be tested. It was unavailable, blocked or exceeded the bounded scan limits.', viewport, state: 'initial page state', engine: { name: 'axe-core', version: axe.version, tags: SUPPORTED_RULE_TAGS }, violations: [], incomplete: [], passes: [], failedRuleCount: 0, affectedElementCount: 0, notTested: [...UNTESTED_SCOPE, 'This page failed to load or complete testing.', ...blocked], durationMs: Date.now() - started, metrics }
+  report = { schemaVersion: 1, url: input.url, finalUrl: page && /^https?:/.test(page.url()) ? page.url() : null, scannedAt: new Date().toISOString(), status: error?.name === 'TimeoutError' ? 'timeout' : 'failed', error: fatal ?? 'The page could not be tested. It was unavailable, blocked or exceeded the bounded scan limits.', viewport, state: 'initial page state', engine: { name: 'axe-core', version: axe.version, tags: SUPPORTED_RULE_TAGS }, violations: [], incomplete: [], passes: [], failedRuleCount: 0, affectedElementCount: 0, notTested: [...UNTESTED_SCOPE, 'This page failed to load or complete testing.', ...blocked], durationMs: Date.now() - started, metrics }
 } finally {
   clearTimeout(deadline)
   await browser?.close()

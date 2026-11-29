@@ -1,6 +1,6 @@
 # Legibly launch plan
 
-Updated 2026-11-29. Owner: Legibly. Status: implementation in progress; no production deployment or paid launch authorised.
+Updated 2026-11-29. Current implementation and architecture supersede the initial inspection below: see [implementation-plan.md](implementation-plan.md) and [infrastructure-setup.md](infrastructure-setup.md). Hosted persistence uses the dedicated Neon Postgres database; SQLite is local development only. Commercial pilot/retention criteria below are experiments, not launch prerequisites. Owner: Legibly. Status: implementation in progress; no production deployment or paid launch authorised.
 
 ## Outcome and constraints
 
@@ -56,7 +56,7 @@ Prices below are experiments, excluding VAT, not established willingness to pay.
 | Monitor | 1 verified site, 25 selected pages, weekly desktop+mobile, history/changes; 2 additional full runs/month | 199 SEK/month ex VAT |
 | Agency | 5 verified sites, 100 selected pages total, weekly desktop+mobile, client sharing and combined dashboard; 2 extra full runs/site/month within a pooled monthly budget | 699 SEK/month ex VAT |
 
-Use a 5-week-month ceiling: Monitor 350 units/month (25×2×7); Agency 1,400 units/month (100×2×7). Failed retries consume the same pool; stop rather than silently bill excess. No unlimited scans. Preview entitlements must not imply subscriptions are available. Billing stays disabled until pilot retention, isolation and hosted reliability gates pass. Later test a one-off multi-page report with the same bounded usage, not a manual service promise.
+Use a 5-week-month ceiling: Monitor 350 units/month (25×2×7); Agency 1,400 units/month (100×2×7). Failed retries consume the same pool; stop rather than silently bill excess. No unlimited scans. Preview entitlements must not imply subscriptions are available. Billing stays disabled until isolation, hosted reliability and payment-flow verification pass; pilot retention is not a release gate. Later test a one-off multi-page report with the same bounded usage, not a manual service promise.
 
 ## Cost assumptions and measurement
 

@@ -11,6 +11,7 @@ export async function GET(request: Request) { return api(async () => {
   if (!authorizedWorkerRequest(request)) throw new HttpError(401, 'Worker authentication required.')
   if (!hostedWorkerEnabled()) throw new HttpError(503, 'Hosted scanning is not enabled.')
   const store = getStore()
+  await store.pruneExpired()
   const scheduled = process.env.LEGIBLY_MONITORING_SCHEDULE_ENABLED === 'true'
     ? await store.scheduleDueScans() : { queued: 0, skipped: 0 }
   return json({ ...scheduled, worked: await processHostedJob(store) })
