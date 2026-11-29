@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-29T18:44:36.325Z",
+  "results": [
+    {
+      "resolver": "ns01.one.com",
+      "dnssecRequested": true,
+      "status": 0,
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se A +dnssec +noall +answer +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t216.150.1.1\nlegibly.se.\t\t600\tIN\tRRSIG\tA 13 2 600 20261210000000 20261119000000 4530 legibly.se. Fdq7qLbw+sQ0SnggbeQ/nyhA5tS9iw/eXMHxchnZxtqGj3lGc4tr/HRz LK+OoYuYeDBszWtk9e2rnC21SDkETg==\nlegibly.se.\t\t600\tIN\tA\t216.150.16.1"
+    },
+    {
+      "resolver": "ns02.one.com",
+      "dnssecRequested": true,
+      "status": 0,
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se A +dnssec +noall +answer +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t216.150.1.1\nlegibly.se.\t\t600\tIN\tRRSIG\tA 13 2 600 20261210000000 20261119000000 4530 legibly.se. Fdq7qLbw+sQ0SnggbeQ/nyhA5tS9iw/eXMHxchnZxtqGj3lGc4tr/HRz LK+OoYuYeDBszWtk9e2rnC21SDkETg==\nlegibly.se.\t\t600\tIN\tA\t216.150.16.1"
+    },
+    {
+      "resolver": "1.1.1.1",
+      "dnssecRequested": true,
+      "status": 0,
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se A +dnssec +noall +answer +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t216.150.1.1\nlegibly.se.\t\t600\tIN\tA\t216.150.16.1\nlegibly.se.\t\t600\tIN\tRRSIG\tA 13 2 600 20261210000000 20261119000000 4530 legibly.se. V1mIeNHyBuH/wEnIM66EVCxUsCN49TEXsZ5Y6L73eDph/5TtlwSZWR2x 8V6t4L+hPbDqdzd0eWuqm/g6P8tGjQ=="
+    },
+    {
+      "resolver": "8.8.8.8",
+      "dnssecRequested": true,
+      "status": 0,
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se A +dnssec +noall +answer +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd"
+    },
+    {
+      "resolver": "Google",
+      "transport": "DoH",
+      "status": 0,
+      "answer": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"legibly.se.\",\"type\":1}],\"Authority\":[{\"name\":\"legibly.se.\",\"type\":6,\"TTL\":190,\"data\":\"ns01.one.com. hostmaster.one.com. 2026112903 14400 3600 1209600 600\"}]}"
+    },
+    {
+      "resolver": "Cloudflare",
+      "transport": "DoH",
+      "status": 0,
+      "answer": "{\"Status\":0,\"TC\":false,\"RD\":true,\"RA\":true,\"AD\":true,\"CD\":false,\"Question\":[{\"name\":\"legibly.se\",\"type\":1}],\"Answer\":[{\"name\":\"legibly.se\",\"type\":1,\"TTL\":600,\"data\":\"216.150.1.1\"},{\"name\":\"legibly.se\",\"type\":1,\"TTL\":600,\"data\":\"216.150.16.1\"}]}"
+    }
+  ]
+}

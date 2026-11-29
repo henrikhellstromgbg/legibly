@@ -1,6 +1,6 @@
 # Infrastructure setup and cutover record
 
-Updated 29 November 2026. **Production promotion and website DNS cutover remain unauthorised.** Preparation uses the existing Vercel Pro account and the owner's authorised Neon account. Do not upgrade plans, change nameservers, cancel subscriptions, activate live billing or deploy production automatically.
+Updated 29 November 2026. **The owner authorised push, production deployment and the prepared domain cutover in this session.** The release uses the existing Vercel Pro and Neon accounts. Do not upgrade plans, change nameservers, cancel subscriptions or activate live billing. Earlier preparation records below describe the before-state; the release record at the end takes precedence.
 
 ## Before state and evidence
 
@@ -23,18 +23,18 @@ The one.com console showed Domain only subscriptions, service parking records an
 
 ## Domains and exact DNS changes
 
-Both apex names and both www names are attached to the existing Vercel project. Vercel reports ownership verified. Each www attachment has a 308 redirect to its corresponding apex; neither apex redirects to the other language. Ownership verification does **not** mean authoritative DNS or certificates are ready: Vercel currently reports the website configuration as misconfigured.
+Both apex names and both www names are attached to the existing Vercel project. Vercel reports ownership verified. Each www attachment has a 308 redirect to its corresponding apex; neither apex redirects to the other language. Ownership verification does **not** mean authoritative DNS or certificates are ready: Vercel reported the website configuration as misconfigured before cutover; the current release status is recorded below.
 
 The values below are the rank-1 recommendations actually returned for these domains, not generic Vercel examples. At cutover, refresh the recommendations and one.com inventory before applying. Keep one.com's existing nameservers. Use TTL 600 for website records where the provider permits it; if its custom-record minimum differs, record the actual saved TTL rather than claiming 600.
 
 | Domain | Record name | Type | Existing value | Proposed value | TTL | Reason | Rollback value | Applied / verified |
 |---|---|---|---|---|---|---|---|---|
-| legibly.se | @ | A RRset | 46.30.211.38 | 216.150.1.1 and 216.150.16.1 | 600 proposed; 600 before | Swedish apex hosting | Restore only 46.30.211.38, TTL 600 | Not applied |
-| legibly.se | www | A | 46.30.211.38 | Remove conflicting A when adding CNAME below | 600 before | CNAME cannot coexist with A | Restore 46.30.211.38, TTL 600 | Not applied |
-| legibly.se | www | CNAME | Absent | a9db790bf7b6ce11.vercel-dns-017.com. | 600 proposed | Vercel www endpoint; 308 to Swedish apex | Remove this new CNAME | Not applied |
-| legibly.eu | @ | A RRset | 46.30.211.38 | 216.150.1.1 and 216.150.16.1 | 600 proposed; 600 before | English apex hosting | Restore only 46.30.211.38, TTL 600 | Not applied |
-| legibly.eu | www | A | 46.30.211.38 | Remove conflicting A when adding CNAME below | 600 before | CNAME cannot coexist with A | Restore 46.30.211.38, TTL 600 | Not applied |
-| legibly.eu | www | CNAME | Absent | a9db790bf7b6ce11.vercel-dns-017.com. | 600 proposed | Vercel www endpoint; 308 to English apex | Remove this new CNAME | Not applied |
+| legibly.se | @ | A RRset | 46.30.211.38 | 216.150.1.1 and 216.150.16.1 | 600 proposed; 600 before | Swedish apex hosting | Restore only 46.30.211.38, TTL 600 | Applied; DNS/TLS verified in dated cutover record |
+| legibly.se | www | A | 46.30.211.38 | Remove conflicting A when adding CNAME below | 600 before | CNAME cannot coexist with A | Restore 46.30.211.38, TTL 600 | Applied; DNS/TLS verified in dated cutover record |
+| legibly.se | www | CNAME | Absent | a9db790bf7b6ce11.vercel-dns-017.com. | 600 proposed | Vercel www endpoint; 308 to Swedish apex | Remove this new CNAME | Applied; DNS/TLS verified in dated cutover record |
+| legibly.eu | @ | A RRset | 46.30.211.38 | 216.150.1.1 and 216.150.16.1 | 600 proposed; 600 before | English apex hosting | Restore only 46.30.211.38, TTL 600 | Applied; DNS/TLS verified in dated cutover record |
+| legibly.eu | www | A | 46.30.211.38 | Remove conflicting A when adding CNAME below | 600 before | CNAME cannot coexist with A | Restore 46.30.211.38, TTL 600 | Applied; DNS/TLS verified in dated cutover record |
+| legibly.eu | www | CNAME | Absent | a9db790bf7b6ce11.vercel-dns-017.com. | 600 proposed | Vercel www endpoint; 308 to English apex | Remove this new CNAME | Applied; DNS/TLS verified in dated cutover record |
 
 No additional ownership TXT is currently requested: all four attachments are already verified. Do not invent one. No conflicting website AAAA appeared in the before-state; recheck immediately before saving. No CAA was returned by the sampled queries or visible provider inventory. If issuance fails, inspect actual CAA and Vercel's error before adding or changing anything. Leave unrelated records, subdomains and wildcard configuration untouched. Vercel DNS commands cannot change these one.com-hosted zones.
 
@@ -60,7 +60,7 @@ Authentication currently uses host-scoped session cookies. A session established
 
 ## Durable database and scanner execution
 
-The owner authorised a separate Legibly Neon project within the existing account. The new Launch project is `falling-sound-23207518`, region `eu-central-1`. Production/main uses database `legibly`, role `legibly_production`. Isolated preview branch `br-dark-meadow-bgs6fixy` uses database and role `legibly_preview`. Endpoints are configured at 0.25 CU with 300-second autosuspend. Environment URLs and role passwords must never appear here. Preview migrations and real Postgres integration passed: 13 tests include tenant filtering, concurrent budgets, exact byte reservation release and resumable evidence. Production schema migration and backup/restore remain release steps; the production database has no customer data.
+The owner authorised a separate Legibly Neon project within the existing account. The new Launch project is `falling-sound-23207518`, region `eu-central-1`. Production/main uses database `legibly`, role `legibly_production`. Isolated preview branch `br-dark-meadow-bgs6fixy` uses database and role `legibly_preview`. Endpoints are configured at 0.25 CU with 300-second autosuspend. Environment URLs and role passwords must never appear here. Preview migrations and real Postgres integration passed: 13 tests include tenant filtering, concurrent budgets, exact byte reservation release and resumable evidence. Production schema migration subsequently passed during this release. Backup/restore verification remains a paid-monitoring launch gate; no customer data was imported.
 
 Vercel is the intended web and coordinating-function host; Neon stores accounts, reports, quotas and durable jobs. Existing local SQLite is not a hosted persistence solution. The asynchronous Postgres repository is implemented and independently integration-tested against the isolated preview database. Local SQLite data was preserved; it was not copied into Neon.
 
@@ -151,7 +151,7 @@ Fresh hosted evidence:
 - Main and preview Neon endpoints are both explicitly 0.25 CU with 300-second autosuspend. Main originally used timeout 0 (plan default, not disabled); it is now explicit. No plan was upgraded.
 - Final authoritative/public-resolver spot checks still return one.com parking A 46.30.211.38 for the four names. Null MX and the Resend sending MX/SPF remain unchanged. No DNS cutover was applied, and no email was sent.
 
-Authorised cutover procedure, still awaiting owner approval:
+Originally prepared cutover procedure (owner approval subsequently received):
 
 1. Keep `main` automatic production deployment disabled. Build the verified candidate with the prepared production environment, preserving the previous production deployment `dpl_gF8PhkpBgtyHatscyb5rRx7mKmve` as rollback. Keep billing, email delivery, recurring monitoring and indexing off.
 2. Apply only the six reviewed DNS table rows at one.com. Preserve NS, null MX, Resend MX/SPF/DKIM and unrelated records. No ownership TXT is currently needed.
@@ -190,3 +190,36 @@ The owner subsequently requested that the scanner lead the site and related tool
 - All 19 Sandbox sessions inspected after the bounded live tests were stopped. Production DNS, email, billing, schedules and indexing remain unchanged/inactive as previously recorded.
 
 The latest candidate is reviewable for the functioning scanner/free toolkit and control improvements. It must not be described as a website translated into every language. Keep production and DNS cutover awaiting the owner's existing release authorisation; the later UI/language instructions did not grant it.
+
+
+## Authorised production release — 29 November 2026
+
+The owner explicitly requested push, deployment and working traffic monitoring. Runtime commits `a743150` and `2989a7a` were pushed to `feat/toolkit-launch`; draft PR1 remains unmerged. The production database migration passed against the dedicated Neon `legibly` database. Production secrets are distinct from preview and were supplied through private files/stdin without logging values.
+
+Bootstrap deployment `dpl_9DGd79w3ShpxU8z4RqKyR42cZfq9` was built with production credentials, verified and promoted before the website DNS cutover. The scanner-enabled release `dpl_2Hr3Bz6rxh3M5HMuYXLhQ65yHxYK`, <https://legibly-gwyk7px7z-henrikhellstromgbgs-projects.vercel.app>, then passed an actual successful scan before promotion. The gateway uses `https://legibly.eu/api/scanner/fetch` in the same application, avoiding a temporary Swedish DNS/certificate propagation dependency. This is not a separate scanner service.
+
+Production variable names added/configured: `DATABASE_URL`, `LEGIBLY_SANDBOX_SNAPSHOT_ID`, `LEGIBLY_SANDBOX_GATEWAY_ORIGIN`, `LEGIBLY_SANDBOX_GATEWAY_SECRET`, `LEGIBLY_SANDBOX_ENABLED`, `LEGIBLY_URL_TOOLS_ENABLED`, `WORKER_SECRET`, `CRON_SECRET`, `LEGIBLY_INDEXABLE`, `LEGIBLY_PUBLIC_DOMAINS_READY`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `LEGIBLY_MONITORING_SCHEDULE_ENABLED`, `LEGIBLY_EMAIL_DELIVERY_ENABLED`, `BILLING_ENABLED`, `BILLING_LAUNCH_VERIFIED`. No secret values belong in this document. Existing unrelated settings/integrations were preserved.
+
+The recovery/retention dispatcher is now enabled once per minute in `vercel.json`, authenticated using `CRON_SECRET`. Weekly monitoring intake, outbound delivery and billing remain explicitly disabled. This is the previously costed ~43,800 invocations/month and may keep the 0.25-CU production database awake (~$19.35 compute/month at the recorded example rate, plus storage/transfer/functions/scanner use). No plan upgrade, additional hosting subscription, purchase, live payment or advertising was activated. GA standard/Search Console/Bing setup adds no paid product subscription. Actual metered bills still need reconciliation.
+
+Final exact website DNS changes, provider record IDs, certificates, preserved email and propagation evidence are in [dns-cutover-2026-11-29.md](dns-cutover-2026-11-29.md). All four automatic certificates have now been issued. During publication, one.com briefly served negative apex answers; Cloudflare/Google DoH and DNSSEC queries became positive before some plain/local caches. Valid direct-IP HTTPS tests distinguish working hosting/TLS from lingering recursive caches. Do not change records repeatedly to chase caches. HTTP www uses Vercel's standard two-step HTTP→HTTPSwww→HTTPSapex redirect; HTTPSwww redirects directly to its matching apex. Paths/query strings are preserved.
+
+Scanner operational evidence is recorded in [production-scanner-check.md](production-scanner-check.md); traffic consent/provider setup in [traffic-monitoring.md](traffic-monitoring.md); verified search properties and sitemap status in [search-visibility-setup.md](search-visibility-setup.md). An early synthetic GA live probe caught an extra automatically initialised pageview retaining a synthetic test query; global sanitised defaults before Google tag initialisation passed an actual-library regression before the final analytics release. Mocked command-queue tests alone were insufficient.
+
+Rollback: retain original production `dpl_gF8PhkpBgtyHatscyb5rRx7mKmve` (<https://legibly-nme9cktfo-henrikhellstromgbgs-projects.vercel.app>). Promote it with the authenticated existing project if a full app rollback is needed. For a narrower rollback, disable scanner intake/analytics flags and rebuild the current code. Remove the active recovery cron only if scanner intake is disabled too. Keep persistent production data and the separate preview branch. DNS rollback removes only the new website custom A/CNAME records and reactivates the prior standard A records `46.30.211.38`, preserving MX/SPF/DKIM/NS and ownership records. The former site was parking with an invalid Legibly certificate, so application rollback on Vercel is preferable to website DNS rollback after a successful cutover.
+
+
+Per-client scan limiting is enabled only for the direct Vercel ingress (`LEGIBLY_TRUST_PROXY=true`). [Vercel documents](https://vercel.com/docs/headers/request-headers#x-forwarded-for) that it overwrites external X-Forwarded-For to prevent spoofing, and that x-real-ip is identical. Without this existing flag, the conservative shared fallback applies the three-scan hourly allowance across the whole deployment. The site has no external reverse proxy; leave this flag off for arbitrary self-hosting. Production usage counters were not reset. A forged-header runtime check is recorded with the final release evidence.
+
+
+### Final analytics and release acceptance
+
+Final source runtime commit `6378eaa`; deployment `dpl_Ffx5k49sGdaXLvtKnnBm9EYYALGT`, <https://legibly-7gpo48whg-henrikhellstromgbgs-projects.vercel.app>, was tested and promoted. The connected-tag initialisation issue is corrected: live tests against both public domains observed exactly one pageview plus tool-open/tool-success, all Google collector responses HTTP 204, sanitised locations without test query/hash/input, and no Google requests before consent. Host-only cookies were verified. Provider report aggregation is separate and may lag; no historical traffic baseline is claimed. See [production-traffic-verification-2026-11-29.json](production-traffic-verification-2026-11-29.json).
+
+Final production browser matrix: homepage, privacy, contrast and guide index on both domains at 390/1280 px,16 checks, zero tested axe violations, zero horizontal overflow, correct HTML language/self-canonical and working first keyboard skip target. A real check identified and fixed missing inline-link underlines on the privacy page before this final release. Fresh suite:278 passed,3 opt-in skips; TypeScript, ESLint and hosted production build passed.
+
+The per-client ingress check sent forged x-real-ip/X-Forwarded-For values on two bounded private-target requests. Both returned 400. Hashed budget deltas showed the same ingress-client bucket and neither forged identity nor the shared fallback. No raw IP was printed; no scan allowance or customer data was reset.
+
+Final plainDNS read-back in [dns-latest-readback-2026-11-29.json](dns-latest-readback-2026-11-29.json) returned the exact two apex values for both domains from both authoritative nameservers, Cloudflare and Google—all eight checks passed. Normal system HTTPS on legibly.se also returned 200 with valid TLS. Earlier negative-cache observations are historical; unobserved external caches may still retain records until their TTL expires.
+
+Google/Bing domain ownership and sitemap submissions are complete. Google Swedish sitemap reports Success / 48 pages; the English initial fetch result remains pending reprocessing despite independent 200 XML checks. Bing is processing both without listed errors. These statuses do not prove indexing or ranking. No production merge was performed; the draft PR remains available for review. Keep billing, paid monitoring intake, ads, paid translation and outbound customer email off until their separately requested release work is complete.

@@ -1,8 +1,8 @@
 # Hosted dispatcher preparation
 
-`vercel-cron.example.json` is a fragment for review, not an active deployment configuration. No production cron is enabled.
+`vercel-cron.example.json` remains a reusable fragment. The authorised 29 November 2026 release enabled its one-minute recovery/retention entry in `vercel.json`, configured `CRON_SECRET` privately, and observed two actual Vercel Cron GET 200 invocations. See `docs/production-scanner-check.md`. Weekly monitoring intake, email and billing remain disabled.
 
-Before enabling production public scan intake, activate and observe the recovery dispatcher during the authorised release. Keep weekly monitoring intake off until ownership/scheduling tests pass. After production release authorisation and successful hosted queue/quota tests:
+The following checklist documents the activation/recovery contract for future changes. Keep weekly monitoring intake off until its independent release gates pass:
 
 1. Configure a strong server-only `CRON_SECRET`. Vercel sends it as a Bearer token. Keep `LEGIBLY_SANDBOX_ENABLED=true` only for the tested environment.
 2. Merge the reviewed cron entry into `vercel.json` during the authorised release. Start with one invocation/minute; each handles one page/viewport, including recovery of queued/retry/expired-lease work. Do not assume the first request's `after` callback drains a crawl.
