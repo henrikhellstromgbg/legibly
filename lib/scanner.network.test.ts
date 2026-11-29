@@ -73,7 +73,12 @@ const tls = createTlsServer({ key: readFileSync(join(certificates, 'key.pem')), 
   res.writeHead(result.status, result.headers); res.end(result.content)
 })
 const proxy = createEgressProxy({
-  resolver: async hostname => [{ address: hostname === 'private.example.net' ? '127.0.0.1' : '8.8.8.8', family: 4 }],
+  // Do not fabricate a working origin for Chrome's unrelated background services.
+  // Page mutations to our actual fixture hosts still reach the strict assertions.
+  resolver: async hostname => hostname === 'private.example.net'
+    ? [{ address: '127.0.0.1', family: 4 }]
+    : ['public.example.net', 'other.example.net'].includes(hostname)
+      ? [{ address: '8.8.8.8', family: 4 }] : [],
   request: upstream,
   connect: () => connect({ host: '127.0.0.1', port: (tls.address() as AddressInfo).port }),
 })
@@ -143,7 +148,7 @@ test('public scans block POST, beacons, popups, WebSockets, workers and private 
   const result = await scanAccessibility('https://public.example.net/effects')
   assert.equal(result.status, 'completed', JSON.stringify({result, observed}))
   const requests = observed.slice(beforeCount)
-  assert.ok(requests.every(item => ['GET', 'HEAD'].includes(item.method)))
+  assert.ok(requests.every(item => ['GET', 'HEAD'].includes(item.method)), JSON.stringify(requests))
   for (const forbidden of ['/write', '/beacon', '/popup', '/socket', '/worker.js', '/service-worker.js', '/private.png']) {
     assert.ok(!requests.some(item => item.path === forbidden), forbidden)
   }

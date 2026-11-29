@@ -2,7 +2,7 @@
 
 `vercel-cron.example.json` is a fragment for review, not an active deployment configuration. No production cron is enabled.
 
-After production release authorisation and successful hosted queue/quota/ownership tests:
+Before enabling production public scan intake, activate and observe the recovery dispatcher during the authorised release. Keep weekly monitoring intake off until ownership/scheduling tests pass. After production release authorisation and successful hosted queue/quota tests:
 
 1. Configure a strong server-only `CRON_SECRET`. Vercel sends it as a Bearer token. Keep `LEGIBLY_SANDBOX_ENABLED=true` only for the tested environment.
 2. Merge the reviewed cron entry into `vercel.json` during the authorised release. Start with one invocation/minute; each handles one page/viewport, including recovery of queued/retry/expired-lease work. Do not assume the first request's `after` callback drains a crawl.
