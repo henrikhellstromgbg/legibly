@@ -553,3 +553,15 @@ textarea.tool-input { min-height: 200px; line-height: 1.6; resize: vertical; }
 .audit-tool-choice:focus-within { outline: 2px solid #2453dc; outline-offset: 2px; }
 @media(max-width:700px) { .audit-tool-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media(max-width:340px) { .audit-tool-options { grid-template-columns: minmax(0, 1fr); } }
+
+/* Align actions with their controls, rather than centring against label + field. */
+.tool-page .input:not(textarea):not([type=checkbox]):not([type=radio]) { height: 48px; min-height: 48px; font-size: 16px; line-height: 1.5; }
+.tool-page .legibly-button, .tool-page .tool-buttons button { min-height: 48px; }
+.tool-editor label:has(> .input) { display: grid; gap: 8px; min-width: 0; }
+.tool-control-row { display: grid; grid-template-columns: minmax(160px, 200px) max-content max-content; align-items: end; gap: 12px; }
+.tool-control-row > button { margin: 0; }
+@media(max-width:600px) {
+  .tool-control-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .tool-control-row > .tool-field { grid-column: 1 / -1; }
+  .tool-control-row > button { min-width: 0; padding-inline: 12px; }
+}

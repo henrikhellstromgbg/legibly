@@ -10,7 +10,7 @@ type Props = { slug: string; lang: Language; initialSettings?: Settings }
 const stack:CSSProperties={display:'grid',gap:18,minWidth:0}
 const row:CSSProperties={display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}
 const panel:CSSProperties={padding:20,border:'1px solid #ddd',borderRadius:10,minWidth:0}
-const textInput:CSSProperties={width:'100%',minHeight:44,padding:'10px 12px',font:'inherit',border:'1px solid #767676',borderRadius:6}
+const textInput:CSSProperties={width:'100%',minHeight:48,padding:'10px 12px',font:'inherit',border:'1px solid #767676',borderRadius:6}
 function Field({label,value,onChange,type='text',min,max,step}:{label:string;value:string|number;onChange:(value:string)=>void;type?:string;min?:number;max?:number;step?:number}) {
  const id=useId()
  return <label htmlFor={id} style={{display:'grid',gap:6,minWidth:0}}>{label}<input id={id} value={value} onChange={e=>onChange(e.target.value)} type={type} min={min} max={max} step={step} maxLength={type==='text'?160:undefined} spellCheck={false} style={textInput}/></label>

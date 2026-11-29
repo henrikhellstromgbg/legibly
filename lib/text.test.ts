@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { analyzeText, wordTokens, sentenceTokens, lix, englishReadability, readabilityFromCounts, estimateSyllables, readingTime, phraseFrequency, textQuality, convertCase, cleanText, inspectInvisibles, removeDuplicateLines, sortLines, extractPlainText, checkText, TEXT_LIMIT } from './text.ts'
+import { analyzeText, wordTokens, sentenceTokens, lix, englishReadability, readabilityFromCounts, estimateSyllables, readingTime, phraseFrequency, textQuality, convertCase, cleanText, inspectInvisibles, removeDuplicateLines, sortLines, extractPlainText, checkText, TEXT_LIMIT, getDefaultStopwords } from './text.ts'
 
 test('empty, whitespace and punctuation do not invent words or readability scores', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(analyzeText('')).filter(([, value]) => typeof value === 'number')), { words: 0, uniqueWords: 0, sentences: 0, paragraphs: 0, lines: 0, characters: 0, charactersWithoutWhitespace: 0, codePoints: 0, utf8Bytes: 0 })
@@ -184,4 +184,57 @@ test('repetition locations use token boundaries instead of substrings or assumed
   assert.equal(word.index, 10)
   const phrase = textQuality('small  example small\texample small\nexample', 'en').find(item => item.kind === 'repeated-phrase' && item.excerpt === 'small example')!
   assert.equal(phrase.index, 0)
+})
+
+test('local counting and timing work on Arabic, Hindi, Chinese, Japanese and Thai text', () => {
+  assert.equal(analyzeText('مرحبا بالعالم.', 'ar').words, 2)
+  assert.equal(analyzeText('مرحبا بالعالم.', 'ar').sentences, 1)
+  assert.equal(readingTime('مرحبا بالعالم.', 120, 'ar'), 2 / 120)
+  assert.equal(analyzeText('यह एक वाक्य है।', 'hi').words, 4)
+  assert.equal(analyzeText('कि', 'hi').characters, 1)
+  assert.equal(analyzeText('你好世界。', 'zh').words, 2)
+  assert.equal(analyzeText('猫がいます。', 'ja').sentences, 1)
+  assert.ok(analyzeText('สวัสดีโลก', 'th').words > 0)
+  assert.equal(analyzeText('مرحبا مرحبا', 'ar').uniqueWords, 1)
+})
+
+test('case, duplicate-line and sort operations use the requested language rules', () => {
+  assert.equal(convertCase('I İ', 'lower', 'tr'), 'ı i')
+  assert.equal(convertCase('istanbul', 'upper', 'tr'), 'İSTANBUL')
+  assert.equal(removeDuplicateLines('I\nı\nİ\ni', { locale: 'tr', caseSensitive: false }), 'I\nİ')
+  assert.equal(sortLines('z\na\nä', { locale: 'de' }), 'a\nä\nz')
+  assert.equal(sortLines('z\na\nä', { locale: 'sv' }), 'a\nz\nä')
+  assert.equal(convertCase('مرحبا', 'upper', 'ar'), 'مرحبا')
+  assert.equal(analyzeText('Hello hello.', ' EN-us ').uniqueWords, 1)
+})
+
+test('frequency and safe text transforms preserve non-Latin content', () => {
+  assert.deepEqual(phraseFrequency('مرحبا مرحبا عالم', { locale: 'ar' }).map(item => [item.phrase, item.count]), [['مرحبا', 2], ['عالم', 1]])
+  assert.equal(cleanText('مرحبا\u200f  بالعالم', { collapseSpaces: true }), 'مرحبا\u200f بالعالم')
+  assert.equal(extractPlainText('<p>مرحبا بالعالم.</p>'), 'مرحبا بالعالم.')
+  for (const operation of [() => analyzeText('', 'en_US'), () => phraseFrequency('', { locale: 'en_US' }), () => convertCase('', 'lower', 'en_US'), () => removeDuplicateLines('', { locale: 'en_US' }), () => sortLines('', { locale: 'en_US' })]) assert.throws(operation, RangeError)
+})
+
+test('unsupported content languages do not receive Swedish or English style heuristics', () => {
+  assert.throws(() => textQuality('This is written in order to help.', 'fr'), /only for Swedish and English/)
+  assert.throws(() => textQuality('Detta skrivs i syfte att hjälpa.', 'qaa'), /only for Swedish and English/)
+  assert.ok(textQuality('This is written in order to help.', 'en-GB').some(item => item.kind === 'style'))
+  assert.ok(textQuality('Detta skrivs i syfte att hjälpa.', 'sv-FI').some(item => item.kind === 'style'))
+})
+
+
+test('language-specific stopwords are optional, region-aware and returned as independent arrays', () => {
+  assert.deepEqual(getDefaultStopwords('de'), [])
+  assert.deepEqual(getDefaultStopwords('qaa'), [])
+  assert.ok(getDefaultStopwords('en-GB').includes('the'))
+  assert.ok(getDefaultStopwords('sv-FI').includes('och'))
+  const copy = getDefaultStopwords('en'); copy.push('private custom word')
+  assert.equal(getDefaultStopwords('en').includes('private custom word'), false)
+})
+
+test('valid unlisted language identifiers retain generic Unicode operations instead of being rejected', () => {
+  assert.equal(analyzeText('Hello world.', 'qaa-Latn').words, 2)
+  assert.equal(sortLines('10\n2\n1', { locale: 'qaa-Latn' }), '1\n2\n10')
+  assert.equal(convertCase('Mixed text', 'upper', 'qaa-Latn'), 'MIXED TEXT')
+  assert.equal(phraseFrequency('Hello hello.', { locale: ' EN-us ' })[0].count, 2)
 })

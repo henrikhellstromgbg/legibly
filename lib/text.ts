@@ -1,11 +1,19 @@
 /** Local text engines. No network, storage, browser parsing or authorship inference. */
-export type TextLocale = 'sv' | 'en'
+import { canonicalTextLanguage } from './text-languages.ts'
+export type TextLocale = string
+export type SupportedStyleLanguage = 'sv' | 'en'
 export const TEXT_LIMIT = 50_000
 const segmenters = new Map<string, Intl.Segmenter>()
 function segmenter(locale: TextLocale, granularity: 'word' | 'sentence' | 'grapheme') {
-  const key = `${locale}:${granularity}`
+  const canonical = canonicalTextLanguage(locale)
+  const key = `${canonical}:${granularity}`
   let cached = segmenters.get(key)
-  if (!cached) { cached = new Intl.Segmenter(locale, { granularity }); segmenters.set(key, cached) }
+  if (!cached) {
+    if (typeof Intl.Segmenter !== 'function') throw new Error('This browser does not support local Unicode text segmentation.')
+    cached = new Intl.Segmenter(canonical, { granularity })
+    if (segmenters.size >= 64) segmenters.delete(segmenters.keys().next().value!)
+    segmenters.set(key, cached)
+  }
   return cached
 }
 export function checkText(text: string): void {
@@ -28,6 +36,7 @@ export function sentenceTokens(text: string, locale: TextLocale = 'sv'): Sentenc
 }
 export function analyzeText(text: string, locale: TextLocale = 'sv') {
   checkText(text)
+  locale = canonicalTextLanguage(locale)
   const tokens = wordTokens(text, locale)
   const sentenceList = sentenceTokens(text, locale)
   const graphemes = [...segmenter(locale, 'grapheme').segment(text)]
@@ -82,12 +91,17 @@ export function readingTime(text: string, wpm = 200, locale: TextLocale = 'sv'):
   return wordTokens(text, locale).length / wpm
 }
 export type Frequency = { phrase: string; count: number; share: number }
-export const DEFAULT_STOPWORDS: Record<TextLocale, string[]> = {
+export const DEFAULT_STOPWORDS: Record<SupportedStyleLanguage, string[]> = {
   sv: ['och', 'att', 'i', 'en', 'det', 'som', 'på', 'är', 'av', 'för', 'med', 'till', 'den', 'de', 'ett', 'om', 'har', 'inte', 'vi', 'du'],
   en: ['the', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'is', 'it', 'for', 'on', 'with', 'as', 'at', 'by', 'be', 'this', 'that', 'you'],
 }
+export function getDefaultStopwords(locale: TextLocale): string[] {
+  const language = new Intl.Locale(canonicalTextLanguage(locale)).language
+  return language === 'sv' || language === 'en' ? [...DEFAULT_STOPWORDS[language]] : []
+}
 export function phraseFrequency(text: string, options: { locale?: TextLocale; size?: number; stopwords?: string[]; limit?: number } = {}): Frequency[] {
-  const { locale = 'sv', size = 1, stopwords = [], limit = 50 } = options
+  const { locale: requestedLocale = 'sv', size = 1, stopwords = [], limit = 50 } = options
+  const locale = canonicalTextLanguage(requestedLocale)
   if (!Number.isInteger(size) || size < 1 || size > 5) throw new RangeError('Phrase length must be 1 to 5 words.')
   const words = wordTokens(text, locale).map(token => token.text.toLocaleLowerCase(locale))
   const ignored = new Set(stopwords.map(word => word.trim().normalize('NFC').toLocaleLowerCase(locale)).filter(Boolean))
@@ -103,9 +117,12 @@ export function phraseFrequency(text: string, options: { locale?: TextLocale; si
     .sort((a, b) => b.count - a.count || a.phrase.localeCompare(b.phrase, locale)).slice(0, Math.min(Math.max(limit, 1), 100))
 }
 /** index is a UTF-16 offset in the NFC-normalised text, as used by wordTokens. */
-export type QualitySuggestion = { id: string; kind: string; excerpt: string; index: number; explanation: Record<TextLocale, string> }
+export type QualitySuggestion = { id: string; kind: string; excerpt: string; index: number; explanation: Record<SupportedStyleLanguage, string> }
 export function textQuality(text: string, locale: TextLocale = 'sv'): QualitySuggestion[] {
   checkText(text)
+  locale = canonicalTextLanguage(locale)
+  const language = new Intl.Locale(locale).language
+  if (language !== 'sv' && language !== 'en') throw new RangeError('Language-specific style suggestions are available only for Swedish and English.')
   const normalized = text.normalize('NFC')
   const analysis = { tokens: wordTokens(normalized, locale), sentenceList: sentenceTokens(normalized, locale) }
   const foldedTokens = analysis.tokens.map(token => token.text.toLocaleLowerCase(locale))
@@ -139,17 +156,17 @@ export function textQuality(text: string, locale: TextLocale = 'sv'): QualitySug
   }
   for (const match of normalized.matchAll(/ {2,}|\t+|[ \t]+(?=\r?\n)/g)) add('spacing', match[0].replace(/\t/g, '⇥').replace(/ /g, '·'), match.index!, 'Flera blanksteg, tabbar eller radslutsblanksteg kan vara oavsiktliga. Kontrollera formateringen.', 'Repeated spaces, tabs or trailing spaces may be unintended. Check the formatting.')
   for (const match of normalized.matchAll(/[,;:!?](?=\p{L})/gu)) add('punctuation-spacing', normalized.slice(Math.max(0, match.index! - 12), match.index! + 20), match.index!, 'Här följer en bokstav direkt efter ett skiljetecken. Kontrollera om ett blanksteg saknas; kod och förkortningar kan vara undantag.', 'A letter immediately follows punctuation. Check whether a space is missing; code and abbreviations may be exceptions.')
-  const passive = locale === 'en' ? /\b(?:is|are|was|were|be|been|being)\s+(?:[a-z]+ed|given|seen|known|written|made|shown)\b/gi : /\b[a-zåäö]+(?:ades|eras|erades|ats|its)\b/gi
+  const passive = language === 'en' ? /\b(?:is|are|was|were|be|been|being)\s+(?:[a-z]+ed|given|seen|known|written|made|shown)\b/gi : /\b[a-zåäö]+(?:ades|eras|erades|ats|its)\b/gi
   for (const match of normalized.matchAll(passive)) add('possible-passive', match[0], match.index!, 'Möjlig passiv konstruktion. Kontrollera om aktören behöver bli tydligare. Svensk s-form kan ha andra betydelser; detta är en heuristik.', 'Possible passive construction. Consider making the actor clearer. This is a language-specific heuristic, not a grammatical verdict.')
-  const vague = locale === 'sv' ? ['i syfte att', 'väldigt', 'saker', 'synergieffekter', 'på ett effektivt sätt'] : ['in order to', 'very', 'things', 'leverage', 'at the end of the day']
+  const vague = language === 'sv' ? ['i syfte att', 'väldigt', 'saker', 'synergieffekter', 'på ett effektivt sätt'] : ['in order to', 'very', 'things', 'leverage', 'at the end of the day']
   for (const phrase of vague) {
     const expression = new RegExp(`(?<![\\p{L}])${phrase}(?![\\p{L}])`, 'giu')
     for (const match of normalized.matchAll(expression)) add('style', match[0], match.index!, 'Överväg ett mer konkret eller kortare uttryck om betydelsen blir tydligare. Förslaget gäller stil, inte korrekthet eller författarskap.', 'Consider a more concrete or shorter expression if it clarifies meaning. This is a style suggestion, not correctness or authorship detection.')
   }
-  for (const item of phraseFrequency(normalized, { locale, size: 2, stopwords: DEFAULT_STOPWORDS[locale], limit: 10 }).filter(item => item.count >= 3)) {
+  for (const item of phraseFrequency(normalized, { locale, size: 2, stopwords: getDefaultStopwords(locale), limit: 10 }).filter(item => item.count >= 3)) {
     add('repeated-phrase', item.phrase, phraseIndex(item.phrase), `Frasen förekommer ${item.count} gånger. Upprepning kan hjälpa läsaren; kontrollera om den fyller en funktion.`, `This phrase occurs ${item.count} times. Repetition can help readers; check whether it serves a purpose.`)
   }
-  for (const item of phraseFrequency(normalized, { locale, stopwords: DEFAULT_STOPWORDS[locale], limit: 10 }).filter(item => item.count >= 4 && item.phrase.length > 3)) {
+  for (const item of phraseFrequency(normalized, { locale, stopwords: getDefaultStopwords(locale), limit: 10 }).filter(item => item.count >= 4 && item.phrase.length > 3)) {
     add('repeated-word', item.phrase, phraseIndex(item.phrase), `Ordet förekommer ${item.count} gånger. Kontrollera variation och konsekvent terminologi i sitt sammanhang.`, `This word occurs ${item.count} times. Check variation and consistent terminology in context.`)
   }
   return suggestions
@@ -157,6 +174,7 @@ export function textQuality(text: string, locale: TextLocale = 'sv'): QualitySug
 export type CaseMode = 'lower' | 'upper' | 'sentence' | 'title'
 export function convertCase(text: string, mode: CaseMode, locale: TextLocale = 'sv', preserveAcronyms = true): string {
   checkText(text)
+  locale = canonicalTextLanguage(locale)
   if (mode === 'lower') return text.toLocaleLowerCase(locale)
   if (mode === 'upper') return text.toLocaleUpperCase(locale)
   const normalized = text.replace(/\p{L}[\p{L}\p{M}\p{N}'’]*/gu, word => preserveAcronyms && /^[\p{Lu}\p{N}]{2,10}$/u.test(word) ? word : word.toLocaleLowerCase(locale))
@@ -186,11 +204,12 @@ export function inspectInvisibles(text: string) {
 }
 export function removeDuplicateLines(text: string, options: { caseSensitive?: boolean; trim?: boolean; keepEmptyLines?: boolean; locale?: TextLocale } = {}) {
   checkText(text)
+  const locale = canonicalTextLanguage(options.locale ?? 'sv')
   const seen = new Set<string>()
   return text.replace(/\r\n?/g, '\n').split('\n').filter(line => {
     if (!line.trim()) return options.keepEmptyLines !== false
     let key = (options.trim ? line.trim() : line).normalize('NFC')
-    if (options.caseSensitive === false) key = key.toLocaleLowerCase(options.locale ?? 'sv')
+    if (options.caseSensitive === false) key = key.toLocaleLowerCase(locale)
     if (seen.has(key)) return false
     seen.add(key); return true
   }).join('\n')
@@ -199,7 +218,7 @@ export function sortLines(text: string, options: { locale?: TextLocale; descendi
   checkText(text)
   const lines = text.replace(/\r\n?/g, '\n').split('\n')
   const blanks = lines.filter(line => !line.trim())
-  const sorted = lines.filter(line => line.trim()).sort(new Intl.Collator(options.locale ?? 'sv', { sensitivity: options.caseSensitive ? 'variant' : 'base', numeric: true }).compare)
+  const sorted = lines.filter(line => line.trim()).sort(new Intl.Collator(canonicalTextLanguage(options.locale ?? 'sv'), { sensitivity: options.caseSensitive ? 'variant' : 'base', numeric: true }).compare)
   if (options.descending) sorted.reverse()
   if (options.empty === 'remove') return sorted.join('\n')
   if (options.empty === 'first') return [...blanks, ...sorted].join('\n')

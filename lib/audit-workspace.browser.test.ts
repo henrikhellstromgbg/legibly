@@ -78,3 +78,42 @@ test('homepage prioritises scanning and audit tools reuse one captured report in
     }
   } finally { await browser.close() }
 })
+
+test('text languages preserve Unicode input, show fallback and never apply an unrelated readability formula', { skip: !origin }, async () => {
+ const browser = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })
+ try {
+  const page = await browser.newPage()
+  await page.setViewport({width:390,height:844})
+  const errors: string[] = [], leaks: string[] = []
+  page.on('pageerror', error => errors.push(String(error)))
+  page.on('request', request => { if ((request.postData() || '').includes('مرحبا بالعالم')) leaks.push(request.url()) })
+  await page.goto(`${origin}/tools/word-counter?lang=en`,{waitUntil:'networkidle0'})
+  await page.waitForFunction(()=>document.querySelectorAll('.tool-control-row select option').length>100)
+  await page.select('.tool-control-row select','ar')
+  await page.type('textarea','مرحبا بالعالم')
+  await page.waitForFunction(()=>[...document.querySelectorAll('dt')].some(node=>node.textContent==='Words'&&node.nextElementSibling?.textContent==='2'))
+  assert.equal(await page.$eval('textarea', node=>node.getAttribute('dir')),'auto')
+  const original=await page.$eval('textarea',node=>(node as HTMLTextAreaElement).value)
+  await page.select('.tool-control-row select','__custom')
+  const languageInput=await page.$('input[maxlength="256"]')
+  assert.ok(languageInput)
+  await languageInput.click({clickCount:3}); await languageInput.type('bad_tag')
+  await page.evaluate(()=>[...document.querySelectorAll('button')].find(node=>node.textContent==='Use language')!.click())
+  await page.waitForSelector('[role=alert]')
+  assert.equal(await page.$eval('textarea',node=>(node as HTMLTextAreaElement).value),original)
+  await languageInput.click({clickCount:3});await languageInput.type('tlh')
+  await page.evaluate(()=>[...document.querySelectorAll('button')].find(node=>node.textContent==='Use language')!.click())
+  await page.waitForFunction(()=>document.querySelector('.report-notice')?.textContent?.includes('does not fully support'))
+  for(const slug of ['compare','text-quality']){
+   await page.goto(`${origin}/tools/${slug}?lang=en`,{waitUntil:'networkidle0'})
+   await page.waitForFunction(()=>document.querySelectorAll('.tool-control-row select option').length>100)
+   await page.select('.tool-control-row select','ar')
+   await page.type('textarea','مرحبا بالعالم')
+   await new Promise(resolve=>setTimeout(resolve,350))
+   assert.equal(await page.$$eval('dl dt',nodes=>nodes.some(node=>/Flesch|LIX/.test(node.textContent||''))),false)
+   if(slug==='text-quality')assert.match(await page.$eval('.tool-editor',node=>node.textContent||''),/Style suggestions are available for Swedish and English/)
+  }
+  assert.deepEqual(errors,[])
+  assert.deepEqual(leaks,[])
+ }finally{await browser.close()}
+})
