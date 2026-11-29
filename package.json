@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/*.test.ts",
+    "test": "node --test lib/*.test.ts content/*.test.ts",
     "test:engine": "node --test lib/scanner.test.ts lib/scanner.browser.test.ts lib/report.test.ts",
     "worker": "node --env-file-if-exists=.env.local scripts/worker.ts",
     "egress": "node scripts/egress.ts",
@@ -15,15 +15,17 @@
     "notifications": "node --env-file-if-exists=.env.local scripts/notify.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@radix-ui/react-slot": "^1.2.4",
     "@react-pdf/renderer": "^4.3.2",
     "@sparticuz/chromium": "^143.0.4",
+    "@vercel/sandbox": "^5.0.0",
     "axe-core": "^4.11.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "geist": "^1.7.0",
     "lucide-react": "^1.8.0",
-    "next": "16.2.2",
+    "next": "16.4.6",
     "puppeteer-core": "^24.40.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -36,11 +38,16 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=24.11.0"
+    "node": "24.x"
+  },
+  "overrides": {
+    "@vercel/sandbox": {
+      "@vercel/oidc": "4.0.9"
+    }
   }
 }
