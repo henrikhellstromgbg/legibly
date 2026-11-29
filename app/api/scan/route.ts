@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import https from 'https'
+import { scanAccessibility, ScanInputError, validateScanUrl } from '@/lib/scanner'
+
+export const runtime = 'nodejs'
+export const maxDuration = 60
 
 interface PSIResult {
   lighthouseResult: {
@@ -14,29 +17,6 @@ interface PSIResult {
       displayValue?: string
     }>
   }
-}
-
-interface AxeViolation {
-  id: string
-  impact: 'critical' | 'serious' | 'moderate' | 'minor'
-  description: string
-  help: string
-  helpUrl: string
-  count: number
-  nodes: {
-    html: string
-    target: string[]
-    failureSummary: string
-  }[]
-}
-
-interface AxeResult {
-  violations: AxeViolation[]
-  violationCount: number
-  criticalCount: number
-  seriousCount: number
-  moderateCount: number
-  minorCount: number
 }
 
 const PERFORMANCE_MAP: Record<string, string> = {
@@ -54,54 +34,49 @@ function getRiskLevel(score: number): 'low' | 'medium' | 'high' {
 }
 
 async function fetchPSI(url: string, apiKey: string | undefined): Promise<PSIResult> {
-  const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=accessibility&category=performance${apiKey ? `&key=${apiKey}` : ''}`
-  return new Promise((resolve, reject) => {
-    https.get(psiUrl, (res) => {
-      let body = ''
-      res.on('data', chunk => body += chunk)
-      res.on('end', () => {
-        try { resolve(JSON.parse(body)) }
-        catch (e) { reject(e) }
-      })
-      res.on('error', reject)
-    }).on('error', reject)
-  })
-}
+  const endpoint = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed')
+  endpoint.searchParams.set('url', url)
+  endpoint.searchParams.set('strategy', 'mobile')
+  endpoint.searchParams.append('category', 'accessibility')
+  endpoint.searchParams.append('category', 'performance')
+  if (apiKey) endpoint.searchParams.set('key', apiKey)
 
-async function fetchAxe(url: string): Promise<AxeResult> {
-  const scannerUrl = process.env.SCANNER_URL || 'https://legibly-scanner.onrender.com'
-  const res = await fetch(`${scannerUrl}/scan`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
-    signal: AbortSignal.timeout(60000),
-  })
-  if (!res.ok) throw new Error(`Scanner returned ${res.status}`)
-  return res.json()
+  const response = await fetch(endpoint, { signal: AbortSignal.timeout(25000) })
+  if (!response.ok) throw new Error('PageSpeed Insights is unavailable')
+  const data: PSIResult = await response.json()
+  if (!data.lighthouseResult?.categories) throw new Error('PageSpeed returned no scores')
+  return data
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { url } = await req.json()
-    if (!url) return NextResponse.json({ error: 'URL required' }, { status: 400 })
+    const body = await req.json().catch(() => null)
+    const url = body?.url
+    if (typeof url !== 'string' || !url.trim()) {
+      return NextResponse.json({ error: 'Enter a website URL.' }, { status: 400 })
+    }
+    const target = await validateScanUrl(url)
 
     // Run both in parallel
     const [psiResult, axeResult] = await Promise.allSettled([
-      fetchPSI(url, process.env.GOOGLE_PSI_API_KEY),
-      fetchAxe(url),
+      fetchPSI(target.href, process.env.GOOGLE_PSI_API_KEY),
+      scanAccessibility(target.href),
     ])
 
     const psi = psiResult.status === 'fulfilled' ? psiResult.value : null
     const axe = axeResult.status === 'fulfilled' ? axeResult.value : null
 
-    if (!psi && !axe) {
+    if (!axe) {
+      if (axeResult.status === 'rejected') console.error('Accessibility scan failed:', axeResult.reason)
       return NextResponse.json({ error: 'Could not reach this website. Please check the URL and try again.' }, { status: 422 })
     }
 
     const lhr = psi?.lighthouseResult
-    const a11yScore = lhr?.categories?.accessibility?.score ?? 0.5
-    const perfScore = lhr?.categories?.performance?.score ?? 0.5
-    const risk = getRiskLevel(a11yScore)
+    const a11yScore = lhr?.categories?.accessibility?.score ?? null
+    const perfScore = lhr?.categories?.performance?.score ?? null
+    const risk = a11yScore !== null ? getRiskLevel(a11yScore)
+      : axe.criticalCount + axe.seriousCount > 0 ? 'high'
+      : axe.moderateCount > 0 ? 'medium' : 'low'
 
     // Map axe violations to our issue format
     const issues = (axe?.violations || []).map(v => ({
@@ -127,10 +102,10 @@ export async function POST(req: NextRequest) {
       }))
 
     return NextResponse.json({
-      url,
+      url: target.href,
       risk,
-      a11yScore: Math.round(a11yScore * 100),
-      perfScore: Math.round(perfScore * 100),
+      a11yScore: a11yScore === null ? null : Math.round(a11yScore * 100),
+      perfScore: perfScore === null ? null : Math.round(perfScore * 100),
       issueCount: issues.length,
       criticalCount: issues.filter(i => i.impact === 'critical').length,
       seriousCount: issues.filter(i => i.impact === 'serious').length,
@@ -145,6 +120,9 @@ export async function POST(req: NextRequest) {
     })
 
   } catch (err) {
+    if (err instanceof ScanInputError) {
+      return NextResponse.json({ error: err.message }, { status: 400 })
+    }
     console.error('Scan error:', err)
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 })
   }

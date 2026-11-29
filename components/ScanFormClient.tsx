@@ -15,10 +15,11 @@ export default function ScanFormClient() {
     setError('')
 
     let cleanUrl = url.trim()
-    if (!cleanUrl.startsWith('http')) cleanUrl = `https://${cleanUrl}`
+    if (!/^[a-z][a-z\d+.-]*:/i.test(cleanUrl)) cleanUrl = `https://${cleanUrl}`
 
     try {
-      new URL(cleanUrl)
+      const target = new URL(cleanUrl)
+      if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) throw new Error('Invalid URL')
     } catch {
       setError('Enter a valid URL')
       setLoading(false)
@@ -29,10 +30,12 @@ export default function ScanFormClient() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form action="/results" method="get" onSubmit={handleSubmit}>
       <div style={{ display: 'flex', gap: '8px', maxWidth: '480px', margin: '0 auto' }}>
         <input
           type="text"
+          name="url"
+          aria-label="Website URL"
           required
           placeholder="https://yourwebsite.com"
           value={url}

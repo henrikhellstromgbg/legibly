@@ -25,8 +25,8 @@ interface PerformanceSignal {
 interface ScanResult {
   url: string
   risk: RiskLevel
-  a11yScore: number
-  perfScore: number
+  a11yScore: number | null
+  perfScore: number | null
   issueCount: number
   criticalCount: number
   seriousCount: number
@@ -57,10 +57,10 @@ const IMPACT_CONFIG = {
   minor:    { label: 'Minor',    bg: '#F5F5F5', color: '#666',    border: '#E5E5E5', dot: '#aaa' },
 }
 
-function ScoreRing({ score, label, color }: { score: number; label: string; color: string }) {
+function ScoreRing({ score, label, color }: { score: number | null; label: string; color: string }) {
   const r = 28
   const circ = 2 * Math.PI * r
-  const dash = (score / 100) * circ
+  const dash = ((score ?? 0) / 100) * circ
   return (
     <div style={{ textAlign: 'center' }}>
       <div style={{ position: 'relative', width: '72px', height: '72px', margin: '0 auto 6px' }}>
@@ -72,10 +72,11 @@ function ScoreRing({ score, label, color }: { score: number; label: string; colo
             transform="rotate(-90 36 36)" />
         </svg>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ fontSize: '16px', fontWeight: 700, color }}>{score}</span>
+          <span style={{ fontSize: '16px', fontWeight: 700, color }}>{score ?? '—'}</span>
         </div>
       </div>
       <p style={{ fontSize: '11px', color: '#999', fontWeight: 500 }}>{label}</p>
+      {score === null && <p style={{ fontSize: '11px', color: '#666' }}>Unavailable</p>}
     </div>
   )
 }
@@ -106,25 +107,29 @@ function ResultsContent() {
 
   useEffect(() => {
     if (!url) { setState('result'); setError('No URL provided.'); return }
+    const controller = new AbortController()
     const interval = setInterval(() => setLoadingMsg(m => (m + 1) % LOADING_MESSAGES.length), 1400)
     fetch('/api/scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
     })
       .then(r => r.json())
       .then(data => {
         clearInterval(interval)
+        if (controller.signal.aborted) return
         if (data.error) setError(data.error)
         else setResult(data)
         setState('result')
       })
       .catch(() => {
         clearInterval(interval)
+        if (controller.signal.aborted) return
         setError('Could not scan this site. Please check the URL and try again.')
         setState('result')
       })
-    return () => clearInterval(interval)
+    return () => { clearInterval(interval); controller.abort() }
   }, [url])
 
   const handleAuditRequest = async (e: React.FormEvent) => {
@@ -197,8 +202,8 @@ function ResultsContent() {
                 <p style={{ fontSize: '11px', fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase' as const, color: '#999', marginBottom: '24px' }}>Scores</p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '32px', alignItems: 'center' }}>
                   <div style={{ display: 'flex', gap: '24px' }}>
-                    <ScoreRing score={result.a11yScore} label="Accessibility" color={result.a11yScore >= 90 ? '#16a34a' : result.a11yScore >= 60 ? '#d97706' : '#dc2626'} />
-                    <ScoreRing score={result.perfScore} label="Performance" color={result.perfScore >= 90 ? '#16a34a' : result.perfScore >= 60 ? '#d97706' : '#dc2626'} />
+                    <ScoreRing score={result.a11yScore} label="Accessibility" color={result.a11yScore === null ? '#999' : result.a11yScore >= 90 ? '#16a34a' : result.a11yScore >= 60 ? '#d97706' : '#dc2626'} />
+                    <ScoreRing score={result.perfScore} label="Performance" color={result.perfScore === null ? '#999' : result.perfScore >= 90 ? '#16a34a' : result.perfScore >= 60 ? '#d97706' : '#dc2626'} />
                   </div>
                   <div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '16px' }}>
@@ -236,6 +241,12 @@ function ResultsContent() {
                     ))}
                   </div>
                 </div>
+              )}
+
+              {!result.scanners.psi && (
+                <p role="status" style={{ fontSize: '13px', color: '#666', marginBottom: '16px' }}>
+                  Accessibility checks completed. PageSpeed scores are unavailable; the risk level is based on the accessibility issues found.
+                </p>
               )}
 
               {/* Issues */}
