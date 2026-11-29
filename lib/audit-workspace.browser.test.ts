@@ -87,6 +87,8 @@ test('text languages preserve Unicode input, show fallback and never apply an un
   const errors: string[] = [], leaks: string[] = []
   page.on('pageerror', error => errors.push(String(error)))
   page.on('request', request => { if ((request.postData() || '').includes('مرحبا بالعالم')) leaks.push(request.url()) })
+  await page.setRequestInterception(true)
+  page.on('request', request => { const headers = { ...request.headers() }; if (new URL(request.url()).origin === new URL(origin!).origin && process.env.LEGIBLY_UI_TEST_BYPASS) headers['x-vercel-protection-bypass'] = process.env.LEGIBLY_UI_TEST_BYPASS; void request.continue({ headers }) })
   await page.goto(`${origin}/tools/word-counter?lang=en`,{waitUntil:'networkidle0'})
   await page.waitForFunction(()=>document.querySelectorAll('.tool-control-row select option').length>100)
   await page.select('.tool-control-row select','ar')
@@ -94,6 +96,14 @@ test('text languages preserve Unicode input, show fallback and never apply an un
   await page.waitForFunction(()=>[...document.querySelectorAll('dt')].some(node=>node.textContent==='Words'&&node.nextElementSibling?.textContent==='2'))
   assert.equal(await page.$eval('textarea', node=>node.getAttribute('dir')),'auto')
   const original=await page.$eval('textarea',node=>(node as HTMLTextAreaElement).value)
+  await page.click('input[type=checkbox]')
+  await page.click('header nav a[href="/tools"]')
+  await page.waitForSelector('a[href="/tools/frequency"]')
+  await page.click('a[href="/tools/frequency"]')
+  await page.waitForSelector('.tool-control-row select')
+  assert.equal(await page.$eval('.tool-control-row select',node=>(node as HTMLSelectElement).value),'ar')
+  assert.equal(await page.$eval('textarea',node=>(node as HTMLTextAreaElement).value),original)
+
   await page.select('.tool-control-row select','__custom')
   const languageInput=await page.$('input[maxlength="256"]')
   assert.ok(languageInput)
