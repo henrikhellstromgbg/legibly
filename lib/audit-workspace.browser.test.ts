@@ -102,6 +102,7 @@ test('text languages preserve Unicode input, show fallback and never apply an un
   await page.click('a[href="/tools/frequency"]')
   await page.waitForSelector('.tool-control-row select')
   assert.equal(await page.$eval('.tool-control-row select',node=>(node as HTMLSelectElement).value),'ar')
+  assert.equal(await page.$$eval('label',labels=>{const label=labels.find(node=>node.textContent?.includes('Exclude common stopwords'));return label?.querySelector('input')?.disabled}),true)
   assert.equal(await page.$eval('textarea',node=>(node as HTMLTextAreaElement).value),original)
 
   await page.select('.tool-control-row select','__custom')
