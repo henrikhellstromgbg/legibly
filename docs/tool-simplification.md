@@ -1,5 +1,7 @@
 # Tool simplification
 
+Status: all six phases and the subsequent layout/cookie/content refinements are implemented and locally verified. Production remains unchanged.
+
 Owner brief: `legibly-verktyg-codex-prompt.md`, received 30 November 2026. Plan recorded before edits in draft PR1. Preserve routes, formulas, scanner isolation, private inputs and unrelated local work. Six reviewable phase commits; no production promotion.
 
 ## Phase 1: bugs and fast fixes
@@ -74,3 +76,15 @@ A broader tool accessibility sweep exposed the deliberately low-contrast colour 
 ## Follow-up: transform layout and simultaneous colour vision
 
 New owner scope: rebuild the five transformation layouts with aligned label/input/result columns, a shared toolbar, contextual settings and empty-state actions; capitalise every nonempty line in sentence case. Colour vision must show all3simulations together and add evidence-linked OKLab pair-distance warnings. Preserve other algorithms. Add the requested Playwright alignment regression and48screenshots (6tools×2states×2widths×2languages) with PR evidence. This follow-up does not authorise production deployment.
+
+## Final follow-up evidence
+
+The five transform tools now use shared label/textarea rows, a32px column gap, tinted readonly output and independent below-field controls. No result card drives the input column’s height. The toolbar spans both columns; mode controls follow it. Desktop settings stay open, mobile settings start closed, retention is last, fields are bounded and empty output actions/links are inactive/absent. Real line summaries use the requested colon and Intl.PluralRules. Sentence case capitalises each nonempty line, with the supplied multi-line example and Unicode/CRLF cases tested.
+
+Colour vision shows all four rows together. The new bounded OKLab heuristic uses normal distance>=0.20 and simulated distance<0.15; source coefficients and independent primary-colour tests are recorded in `lib/colour-distinction.ts`. The existing Brettel matrices and image limits are untouched. Computed default red/green values are0.305890normal,0.124907protan,0.067994deutan; they were not adjusted to match the requested approximate0.13deutan example. All four rows fit in1280×800, with48px swatches.
+
+Final local evidence:322default unit tests passed,9 opt-in cases skipped in that default run; full ESLint, TypeScript and production build passed. Playwright28/28passed, enforcing textarea tops/heights within2px,32px gap, tint, no left-column hole, single-row actions, field bounds, mobile order and desktop colour-row visibility. All14texttools×2locales×2widths and the duplicate transfer/undo flow passed. The broad sweep passed128page/viewport axe+overflow checks. The strictly enforced copy report now covers124states with0findings. The collector retains its visible-child anchor for display:contents result sections.
+
+The user’s three self-referential boilerplate examples were removed from the global footer, guide index and source-list ending, in Swedish and English. Preview consent UI now appears on public pages even while tracking remains disabled; it honours reject/reopen/accept and remembered preferences. A separate4-view browser fixture proved zero Google requests even after preview acceptance, and no consent UI/tracker on reports, dashboard, demo or APIs. Production analytics conditions and cookie semantics are unchanged. Local preview UI can be tested with `LEGIBLY_PREVIEW_CONSENT_UI=true`; Vercel preview enables the UI automatically.
+
+See `docs/tool-layout/README.md` for56real screenshots (48tool-state views,4directory views,4consent views). The new Playwright dependency is development-only and was explicitly requested for the alignment regression. The core CI run passed on GitHub; the final follow-up CI/deployment result is recorded with the review preview. Independent source reviews returned APPROVE/CLEAR for the layout/warning and consent boundaries. No production release, plan purchase, live payment activation or email was performed.

@@ -2,7 +2,7 @@ name: Quality
 on:
   pull_request:
   push:
-    branches: [main, feat/toolkit-launch]
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,8 @@ jobs:
       - run: npm run build
       - name: Audit Swedish and English tool copy
         run: npm run lint:copy
+      - name: Check tool alignment and capture review screenshots
+        run: npm run test:layout
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -32,3 +34,5 @@ jobs:
           path: |
             reports/copy-lint.md
             reports/copy-lint.json
+            docs/tool-layout/screenshots
+            .omx/artifacts/playwright-html

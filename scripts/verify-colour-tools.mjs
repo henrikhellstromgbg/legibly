@@ -84,7 +84,7 @@ try {
     await noOverflow()
     await visit('colour-vision')
     await page.locator('textarea').fill('#000000\n#ffffff')
-    await page.waitForFunction(() => document.querySelectorAll('[data-tool-result] li').length === 2)
+    await page.waitForFunction(() => document.querySelectorAll('[data-vision-grid] tbody tr').length === 4 && document.querySelector('[data-vision-grid] tbody tr')?.children.length === 3)
     const encoded = await page.evaluate(() => { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 2; return canvas.toDataURL('image/png').split(',')[1] })
     const image = path.join(directory, 'sample.png'); fs.writeFileSync(image, Buffer.from(encoded, 'base64'))
     await (await page.$('input[type="file"]')).uploadFile(image)

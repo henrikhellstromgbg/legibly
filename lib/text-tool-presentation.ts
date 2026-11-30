@@ -11,11 +11,11 @@ export function duplicateLineDetails(text: string, options: Parameters<typeof re
 }
 export function cleaningSummary(text: string, options: CleanOptions) {
  let current = cleanText(text)
- const counts = { spaces: 0, lineBreaks: (text.match(/\r\n?|\u2028|\u2029/gu) ?? []).length, hardSpaces: 0, invisible: 0 }
+ const counts = { duplicateSpaces: 0, tabs: 0, edgeSpaces: 0, lineBreaks: (text.match(/\r\n?|\u2028|\u2029/gu) ?? []).length, hardSpaces: 0, invisible: 0 }
  if (options.replaceNbsp) { counts.hardSpaces = (current.match(/[\u00a0\u202f]/gu) ?? []).length; current = cleanText(current, {replaceNbsp:true}) }
  if (options.removeZeroWidth) { counts.invisible = (current.match(/[\u200b\ufeff]/gu) ?? []).length; current = cleanText(current, {removeZeroWidth:true}) }
- if (options.collapseSpaces) { counts.spaces += (current.match(/[ \t]+/g) ?? []).filter(run => run !== ' ').length; current = cleanText(current, {collapseSpaces:true}) }
- if (options.trimLineEdges) { counts.spaces += current.split('\n').reduce((sum, line) => sum + (line.trim() === line ? 0 : line.trim() ? Number(/^\s/u.test(line)) + Number(/\s$/u.test(line)) : 1), 0); current = cleanText(current, {trimLineEdges:true}) }
+ if (options.collapseSpaces) { for (const run of current.match(/[ \t]+/g) ?? []) { if (run.includes('\t')) counts.tabs++; else if (run.length > 1) counts.duplicateSpaces++ } current = cleanText(current, {collapseSpaces:true}) }
+ if (options.trimLineEdges) { counts.edgeSpaces += current.split('\n').reduce((sum, line) => sum + (line.trim() === line ? 0 : line.trim() ? Number(/^\s/u.test(line)) + Number(/\s$/u.test(line)) : 1), 0); current = cleanText(current, {trimLineEdges:true}) }
  if (options.joinWrappedLines) { counts.lineBreaks += current.split(/\n{2,}/).reduce((sum, paragraph) => sum + (paragraph.match(/\n/g) ?? []).length, 0); current = cleanText(current, {joinWrappedLines:true}) }
  if (options.maxBlankLines !== undefined) { counts.lineBreaks += (current.match(/\n{2,}/g) ?? []).reduce((sum, run) => sum + Math.max(0, run.length - options.maxBlankLines! - 1), 0); current = cleanText(current, {maxBlankLines:options.maxBlankLines}) }
  return { counts, total: Object.values(counts).reduce((sum, count) => sum + count, 0), output: current }
@@ -45,4 +45,25 @@ export function qualityMessage(item: QualitySuggestion, locale: 'sv' | 'en'): st
   case 'repeated-phrase': case 'repeated-word': return sv?`Uttrycket förekommer ${count} gånger.`:`This wording appears ${count} times.`
   default: return item.explanation[locale]
  }
+}
+
+export function countedLabel(count: number, locale: 'sv' | 'en', one: string, other: string): string {
+ const label = new Intl.PluralRules(locale).select(count) === 'one' ? one : other
+ return `${new Intl.NumberFormat(locale).format(count)} ${label}`
+}
+export function textLineCount(text: string): number {
+ return text ? text.split(/\r\n|[\r\n\u2028\u2029]/u).length : 0
+}
+export function changedLineCount(before: string, after: string): number {
+ const a = before ? before.split(/\r\n|[\r\n\u2028\u2029]/u) : [], b = after ? after.split(/\r\n|[\r\n\u2028\u2029]/u) : []
+ return Array.from({length:Math.max(a.length,b.length)}, (_,index) => a[index] !== b[index]).filter(Boolean).length
+}
+export function cleanerSummaryLabel(summary: ReturnType<typeof cleaningSummary>, locale: 'sv' | 'en'): string {
+ const sv=locale==='sv'
+ const labels: [keyof typeof summary.counts,string,string][] = sv
+  ? [['duplicateSpaces','dubbelt mellanslag','dubbla mellanslag'],['tabs','tabbgrupp','tabbgrupper'],['edgeSpaces','mellanslag i en radkant','mellanslag i radkanter'],['lineBreaks','radbrytning','radbrytningar'],['hardSpaces','hårt mellanslag','hårda mellanslag'],['invisible','osynligt tecken','osynliga tecken']]
+  : [['duplicateSpaces','repeated space group','repeated space groups'],['tabs','tab group','tab groups'],['edgeSpaces','space at a line edge','spaces at line edges'],['lineBreaks','line break','line breaks'],['hardSpaces','non-breaking space','non-breaking spaces'],['invisible','invisible character','invisible characters']]
+ const parts=labels.filter(([key])=>summary.counts[key]>0).map(([key,one,other])=>countedLabel(summary.counts[key],locale,one,other))
+ const total=countedLabel(summary.total,locale,sv?'ändring':'change',sv?'ändringar':'changes')
+ return parts.length ? `${total}: ${new Intl.ListFormat(locale,{style:'long',type:'conjunction'}).format(parts)}.` : `${total}.`
 }

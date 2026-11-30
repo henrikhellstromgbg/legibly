@@ -21,7 +21,8 @@ try{
    const r=await page.goto(`${base}/tools/${slug}?lang=${lang}`,{waitUntil:'networkidle0'});assert.equal(r.status(),200)
    assert.equal(await page.$$eval('.tool-text-method[open]',els=>els.length),0)
    assert.ok(await page.$eval('.tool-text-method > ul',el=>el.children.length<=5))
-   if(width>=900)assert.ok(await page.$eval('[data-tool-result]',el=>el.getBoundingClientRect().top<800),'result is visible on initial desktop frame')
+   if(width>=900)assert.ok(await page.$eval('[data-tool-result] > h2',el=>el.getBoundingClientRect().top<800),'result is visible on initial desktop frame')
+   if(await page.$('.tool-transform-options')) { assert.equal(await page.$eval('.tool-transform-options',el=>el.open),width>=900); if(width<900)await page.click('.tool-transform-options > summary') }
    const sample=TOOL_EXAMPLES[slug][lang]
    await click(lang==='sv'?'Visa exempel':'Show example')
    await page.waitForFunction(text=>document.querySelector('textarea[id$="-text"]')?.value===text,{},sample.initial)
@@ -48,7 +49,7 @@ try{
     await output(convertCase(sample.uppercaseCase,'sentence',sample.language,true))
    }
    if(slug==='text-cleaner')await output(cleanText(sample.initial,{collapseSpaces:true,trimLineEdges:true,replaceNbsp:true,removeZeroWidth:true,maxBlankLines:1}))
-   if(slug==='duplicate-lines'){await output('anna@example.com\nkim@example.com\nsam@example.com \nlo@example.com');await waitText(lang==='sv'?'8 rader blev 4.':'8 lines became 4.')}
+   if(slug==='duplicate-lines'){await output('anna@example.com\nkim@example.com\nsam@example.com \nlo@example.com');await waitText(lang==='sv'?'8 rader blev 4:':'8 lines became 4:')}
    if(slug==='line-sorter')await output(sortLines(sample.initial,{locale:sample.language,empty:'remove',caseSensitive:false}))
    if(slug==='plain-text')await output(extractPlainText(sample.initial,'html'))
    if(slug==='word-counter'){await fill('The text is short. We read it.');await waitText('7');assert.ok((await result()).includes(lang==='sv'?'Lästid':'Reading time'))}
@@ -61,7 +62,7 @@ try{
    if(slug==='compare'){await fill('The old text.');await page.locator('textarea[id$="-other"]').fill('The new text.');await page.waitForSelector('ins');assert.ok(await page.$('.tool-score-change'));const columns=await page.$eval('.tool-text-compare-inputs',el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);assert.equal(columns,width>=900?2:1)}
    if(slug==='case-converter'){await fill('VIKTIGT: VÅR KUNDTJÄNST HAR STÄNGT. SKICKA SMS INOM EU.');await output('Viktigt: vår kundtjänst har stängt. Skicka SMS inom EU.');assert.equal(await page.$$eval('fieldset button',els=>els.length),4)}
    if(slug==='text-cleaner'){await fill(' A  text\u00a0with\u200bspace.\n\n\nNext 👩‍💻.');await output('A text withspace.\n\nNext 👩‍💻.');assert.ok((await result()).includes(lang==='sv'?'ändringar':'changes'));await page.evaluate(prefix=>[...document.querySelectorAll('#tool-input button')].find(el=>el.textContent.startsWith(prefix))?.click(),lang==='sv'?'Visa osynliga':'Show invisible');assert.ok(await page.$('.tool-text-marked mark'));assert.ok(await page.$eval('.tool-text-marked',el=>el.textContent.includes('[U+200B]')))}
-   if(slug==='duplicate-lines'){await fill('anna@example.com\nkim@example.com\nAnna@example.com\nsam@example.com \n\nkim@example.com\nlo@example.com\nsam@example.com');await output('anna@example.com\nkim@example.com\nsam@example.com \nlo@example.com');await waitText(lang==='sv'?'8 rader blev 4.':'8 lines became 4.');assert.ok((await result()).includes(lang==='sv'?'3 dubbletter och 1 tom rad':'3 duplicates and 1 blank line'));assert.ok(await page.$('a[href="/tools/line-sorter"]'))}
+   if(slug==='duplicate-lines'){await fill('anna@example.com\nkim@example.com\nAnna@example.com\nsam@example.com \n\nkim@example.com\nlo@example.com\nsam@example.com');await output('anna@example.com\nkim@example.com\nsam@example.com \nlo@example.com');await waitText(lang==='sv'?'8 rader blev 4:':'8 lines became 4:');assert.ok((await result()).includes(lang==='sv'?'3 dubbletter och 1 tom rad':'3 duplicates and 1 blank line'));assert.ok(await page.$('a[href="/tools/line-sorter"]'))}
    if(slug==='line-sorter'){await fill('line10\n\nline2\nline2');await output('line2\nline2\nline10');await toggle(lang==='sv'?'Ta bort dubbletter':'Remove duplicates');await output('line2\nline10');assert.equal(await page.$$eval('select option[value="keep"]',els=>els.length),0)}
    if(slug==='plain-text'){await fill('<ul><li>First</li><li>Second</li></ul><p><a href="/contact">Contact</a></p><script>window.__bad=true</script>');await output('- First\n- Second\n\nContact');await toggle(lang==='sv'?'Behåll länkadresser':'Keep link addresses');await output('- First\n- Second\n\nContact (/contact)');assert.equal(await page.evaluate(()=>window.__bad),undefined)}
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${lang}/${width}/${slug} overflow`)

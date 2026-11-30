@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type R
 import { buildPalette, checkPalette, contrastPair, formatHex, formatHsl, formatRgb, isLargeText, parseColour, suggestContrast } from '@/lib/colour'
 import { trackMetric } from '@/lib/analytics'
 import type { VisionType } from '@/lib/colour-vision'
+import type { VisionPaletteAnalysis, VisionPairWarning } from '@/lib/colour-distinction'
 
 type Language = 'sv' | 'en'
 type Settings = { foreground?: string; background?: string; canvas?: string; brand?: string }
@@ -223,26 +224,34 @@ const visionLabels: Record<VisionType, Record<Language, string>> = {
 }
 function VisionView({ lang }: { lang: Language }) {
   const sv = lang === 'sv', [raw, setRaw] = useState('#d83038\n#14854b\n#005fcc\n#ffffff'), [type, setType] = useState<VisionType>('protan'), [severity, setSeverity] = useState('1')
-  const [error, setError] = useState(''), [paletteError, setPaletteError] = useState(''), [palette, setPalette] = useState<{ original: string; simulated: string }[]>([])
+  const [error, setError] = useState(''), [paletteError, setPaletteError] = useState(''), [palette, setPalette] = useState<VisionPaletteAnalysis | null>(null)
   const [busy, setBusy] = useState(false), [progress, setProgress] = useState(''), [imageInfo, setImageInfo] = useState('')
   const inputRef = useRef<HTMLInputElement>(null), originalCanvas = useRef<HTMLCanvasElement>(null), simulatedCanvas = useRef<HTMLCanvasElement>(null)
-  const edited = useRef(false), measured = useRef(false)
+  const edited = useRef(false), measured = useRef(false), { copy, notice } = useCopy(lang)
+  const distance = (value: number) => value.toLocaleString(sv ? 'sv-SE' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+  const warningPairs = useMemo(() => {
+    const pairs = new Map<string, { first: number; second: number; normalDistance: number; warnings: VisionPairWarning[] }>()
+    for (const warning of palette?.warnings || []) {
+      const key = `${warning.first}:${warning.second}`
+      const pair = pairs.get(key) || { first: warning.first, second: warning.second, normalDistance: warning.normalDistance, warnings: [] }
+      pair.warnings.push(warning); pairs.set(key, pair)
+    }
+    return [...pairs.values()]
+  }, [palette])
   useEffect(() => {
     let active = true
     const timer = setTimeout(() => { void (async () => {
       try {
-        const engine = await import('@/lib/colour-vision')
+        const engine = await import('@/lib/colour-distinction')
         if (!active) return
         if (!severity.trim()) throw new Error('Missing strength.')
-        const values = colourList(raw)
-        if (!values.length) throw new Error('Missing colours.')
-        const result = values.map(value => ({ original: formatRgb(parseColour(value)), simulated: formatRgb(engine.simulateColour(parseColour(value), type, Number(severity))) }))
+        const result = engine.analyseVisionPalette(colourList(raw).map(parseColour), Number(severity))
         setPalette(result); setPaletteError('')
         if (edited.current && !measured.current) measured.current = trackMetric({ event: 'tool_success', locale: lang, toolId: 20 })
-      } catch { if (active) { setPalette([]); setPaletteError(sv ? 'Skriv 1–12 färger, en per rad.' : 'Enter 1–12 colours, one per line.') } }
+      } catch { if (active) { setPalette(null); setPaletteError(sv ? 'Skriv 1–12 färger, en per rad.' : 'Enter 1–12 colours, one per line.') } }
     })() }, 150)
     return () => { active = false; clearTimeout(timer) }
-  }, [raw, type, severity, lang, sv])
+  }, [raw, severity, lang, sv])
  async function imageRun(){
   const file=inputRef.current?.files?.[0]
   if(!file){trackMetric({event:'tool_error',locale:lang,toolId:20,code:'invalid_input'});setError(sv?'Välj en PNG- eller JPEG-bild.':'Select a PNG or JPEG image.');return}
@@ -271,16 +280,31 @@ function VisionView({ lang }: { lang: Language }) {
   }catch{trackMetric({event:'tool_error',locale:lang,toolId:20,code:'unavailable'});setError(sv?'Bilden kunde inte läsas. Se gränserna under Så räknar vi.':'Could not read the image. See the limits under How we calculate.');setProgress('')}finally{bitmap?.close();setBusy(false)}
  }
   return <div style={stack} onChangeCapture={() => { edited.current = true }}>
-    <label style={stack}>{sv ? 'Typ' : 'Type'}<select value={type} onChange={event => setType(event.target.value as VisionType)} disabled={busy} style={input}>{Object.entries(visionLabels).map(([key, labels]) => <option key={key} value={key}>{labels[lang]}</option>)}</select></label>
-    <RangeField label={sv ? 'Styrka' : 'Strength'} value={severity} onChange={setSeverity} min={0} max={1} step={0.1} lang={lang} disabled={busy} />
-    <label style={stack}>{sv ? 'Din palett, en färg per rad' : 'Your palette, one colour per line'}<textarea style={{ ...input, minHeight: 130 }} value={raw} maxLength={2000} onChange={event => setRaw(event.target.value)} disabled={busy} spellCheck={false} /></label>
-    <Result lang={lang}><ErrorMessage message={paletteError} />{palette.length > 0 && <ul style={{ display: 'grid', gap: 12, padding: 0, listStyle: 'none' }}>{palette.map((colour, index) => <li key={index} style={row}><Swatch colour={colour.original} /><span aria-label={sv ? 'blir' : 'becomes'}>→</span><Swatch colour={colour.simulated} /></li>)}</ul>}</Result>
-    <section style={{ ...stack, ...panel }}><h2 style={{ fontSize: 24 }}>{sv ? 'Prova en bild' : 'Try an image'}</h2><label style={stack}>{sv ? 'Välj bild' : 'Choose image'}<input ref={inputRef} type="file" accept="image/png,image/jpeg" disabled={busy} style={{ minHeight: 44, maxWidth: '100%' }} /></label><p>{sv ? 'PNG eller JPEG, högst 5 MB.' : 'PNG or JPEG, up to 5 MB.'}</p>
+    <div className="tool-vision-workspace"><div className="tool-vision-controls" style={stack}><RangeField label={sv ? 'Styrka' : 'Strength'} value={severity} onChange={setSeverity} min={0} max={1} step={0.1} lang={lang} disabled={busy} />
+    <label style={stack}>{sv ? 'Din palett, en färg per rad' : 'Your palette, one colour per line'}<textarea style={{ ...input, minHeight: 130 }} value={raw} maxLength={2000} onChange={event => setRaw(event.target.value)} disabled={busy} spellCheck={false} /></label></div>
+    <Result lang={lang}><ErrorMessage message={paletteError} />{palette && <>
+      <p>{sv ? 'Klicka på en färg för att kopiera RGB.' : 'Click a colour to copy its RGB value.'}</p>
+      <div style={{ overflowX: 'auto', maxWidth: '100%' }} role="region" tabIndex={0} aria-label={sv ? 'Paletten i fyra vyer' : 'Palette in four views'}>
+        <table data-vision-grid style={{ borderCollapse: 'collapse', width: '100%' }}><caption style={{ textAlign: 'left', paddingBottom: 12 }}>{sv ? 'Samma färger, fyra sätt att se dem' : 'The same colours in four views'}</caption><thead><tr><th scope="col" style={{ textAlign: 'left', padding: 8 }}>{sv ? 'Färgseende' : 'Colour vision'}</th>{palette.rows[0].colours.map((_, index) => <th scope="col" key={index} style={{ padding: 8 }}>{sv ? 'Färg' : 'Colour'} {index + 1}</th>)}</tr></thead>
+          <tbody>{palette.rows.map(view => <tr key={view.id} data-vision-row={view.id}><th scope="row" style={{ textAlign: 'left', padding: 8, minWidth: 130, maxWidth: 180 }}>{view.id === 'normal' ? (sv ? 'Normalt' : 'Normal') : visionLabels[view.id][lang]}</th>{view.colours.map((colour, index) => <td key={index} style={{ padding: 8, textAlign: 'center' }}><button type="button" onClick={() => void copy(formatRgb(colour))} aria-label={`${sv ? 'Kopiera RGB' : 'Copy RGB'}, ${view.id === 'normal' ? (sv ? 'Normalt' : 'Normal') : visionLabels[view.id][lang]}, ${sv ? 'färg' : 'colour'} ${index + 1}`} style={{ display: 'inline-grid', justifyItems: 'center', gap: 6, minWidth: 64, padding: 4, background: 'transparent', border: 0, borderRadius: 4 }}><span aria-hidden="true" style={{ display: 'block', width: 48, height: 48, background: '#fff', border: '1px solid #767676', borderRadius: 4, overflow: 'hidden' }}><span style={{ display: 'block', width: '100%', height: '100%', background: formatRgb(colour) }} /></span><code style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{formatHex(colour)}</code></button></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p role="status">{notice}</p>
+      {warningPairs.length > 0 ? <section data-vision-warnings style={stack}><h3>{sv ? 'Färger som kan se lika ut' : 'Colours that may look alike'}</h3><ul style={{ ...stack, paddingLeft: 24 }}>{warningPairs.map(pair => <li key={`${pair.first}:${pair.second}`} style={stack}>
+        <div style={row}><Swatch colour={formatRgb(palette.rows[0].colours[pair.first])} label={`${sv ? 'Färg' : 'Colour'} ${pair.first + 1}`} /><span aria-hidden="true">+</span><Swatch colour={formatRgb(palette.rows[0].colours[pair.second])} label={`${sv ? 'Färg' : 'Colour'} ${pair.second + 1}`} /></div>
+        <p>{sv ? 'Dessa färger skiljer sig normalt men blir lika i den här vyn.' : 'These colours differ normally but look alike in this view.'}</p>
+        <p>{sv ? 'Normal skillnad' : 'Normal difference'}: {distance(pair.normalDistance)}.</p>
+        <ul style={{ paddingLeft: 22 }}>{pair.warnings.map(warning => <li key={warning.type}>{visionLabels[warning.type][lang]}: {distance(warning.simulatedDistance)}.</li>)}</ul>
+      </li>)}</ul><p>{sv ? 'Lägg till text, en ikon eller ett mönster. Låt inte bara färgen bära budskapet.' : 'Add text, an icon or a pattern. Do not use colour alone to carry the message.'}</p><p>{sv ? 'Det här är ett tips att granska, inte ett konstaterat WCAG-fel.' : 'This is a prompt to review, not a confirmed WCAG failure.'}</p></section> : <p data-vision-warnings>{sv ? 'Inga par når vår varningsgräns i dessa vyer. Testa också hur färgerna används.' : 'No pairs reach our warning threshold in these views. Also test how you use the colours.'}</p>}
+    </>}</Result></div>
+    <section style={{ ...stack, ...panel }}><h2 style={{ fontSize: 24 }}>{sv ? 'Prova en bild' : 'Try an image'}</h2>
+      <More lang={lang}><label style={stack}>{sv ? 'Färgseende för bilden' : 'Colour vision for the image'}<select value={type} onChange={event => setType(event.target.value as VisionType)} disabled={busy} style={input}>{Object.entries(visionLabels).map(([key, labels]) => <option key={key} value={key}>{labels[lang]}</option>)}</select></label></More>
+      <label style={stack}>{sv ? 'Välj bild' : 'Choose image'}<input ref={inputRef} type="file" accept="image/png,image/jpeg" disabled={busy} style={{ minHeight: 44, maxWidth: '100%' }} /></label><p>{sv ? 'PNG eller JPEG, högst 5 MB.' : 'PNG or JPEG, up to 5 MB.'}</p>
       <div><Button disabled={busy} onClick={() => void imageRun()}>{sv ? 'Simulera bilden' : 'Simulate image'}</Button></div><ErrorMessage message={error} /><p role="status">{progress}</p>{imageInfo && <p>{imageInfo}</p>}
       <div style={grid}><figure style={{ display: imageInfo ? 'block' : 'none', margin: 0 }}><canvas ref={originalCanvas} width={1} height={1} role="img" aria-label={sv ? 'Din bild' : 'Your image'} style={{ maxWidth: '100%', height: 'auto', border: '1px solid #767676' }} /><figcaption>{sv ? 'Original' : 'Original'}</figcaption></figure><figure style={{ display: imageInfo ? 'block' : 'none', margin: 0 }}><canvas ref={simulatedCanvas} width={1} height={1} role="img" aria-label={sv ? 'Simulerad bild' : 'Simulated image'} style={{ maxWidth: '100%', height: 'auto', border: '1px solid #767676' }} /><figcaption>{sv ? 'Simulering' : 'Simulation'}</figcaption></figure></div>
       {imageInfo && <div><Button onClick={() => simulatedCanvas.current?.toBlob(blob => { if (!blob) return; const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'legibly-simulation.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) })}>{sv ? 'Ladda ned PNG' : 'Download PNG'}</Button></div>}
     </section>
-    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Bilden och färgerna stannar i din webbläsare.' : 'Your image and colours stay in your browser.'}</li><li>{sv ? 'Det här är en simulering, inte en viss persons syn. Prova också med användare.' : 'This is a simulation, not one person’s vision. Also test with users.'}</li><li>{sv ? 'Vi kontrollerar format och bildmått före avkodning. Högst 4 096 pixlar per sida och 4 miljoner pixlar tillåts.' : 'We check format and size before decoding. The limit is 4,096 pixels per side and 4 million pixels.'}</li><li>{sv ? 'Vyn minskas till högst 1 024 pixlar per sida. Endast första bildrutan används.' : 'The preview is resized to at most 1,024 pixels per side. Only the first frame is used.'}</li><li>{sv ? 'Teknisk detalj: Brettel 1997 i linjär sRGB, från libDaltonLens (Unlicense). Genomskinlighet bevaras. Mellanstyrkor är en linjär blandning, inte en medicinsk modell.' : 'Technical detail: Brettel 1997 in linear sRGB, from libDaltonLens (Unlicense). Alpha is preserved. Partial strength uses a linear blend, not a medical model.'}</li></ul><a href="https://daltonlens.org/understanding-cvd-simulation/">DaltonLens: Understanding colour-vision simulation</a><a href="https://github.com/DaltonLens/libDaltonLens">libDaltonLens</a></Method>
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Bilden och färgerna stannar i din webbläsare. Alla färgrutor visas på vit bakgrund.' : 'Your image and colours stay in your browser. All swatches use a white background.'}</li><li>{sv ? 'Vi jämför alla färgpar i OKLab. En varning kräver minst 0,20 i normalvyn och under 0,15 i en simulering. Gränserna är våra fasta tumregler, inte WCAG-krav eller en medicinsk bedömning.' : 'We compare all pairs in OKLab. A warning needs at least 0.20 in the normal view and below 0.15 in a simulation. These are our fixed heuristics, not WCAG rules or a clinical assessment.'}</li><li>{sv ? 'Genomskinliga färger läggs på vitt även när skillnaden mäts. Styrkan gäller alla palettrader och bilden. Välj bildens simulering under Fler inställningar.' : 'See-through colours are placed on white when we measure their difference too. Strength applies to all palette rows and the image. Choose the image simulation under More settings.'}</li><li>{sv ? 'Bilder får ha högst 4 096 pixlar per sida och 4 miljoner pixlar. Vi kontrollerar format och mått före avkodning. Vyn minskas till 1 024 pixlar per sida och bara första bildrutan används.' : 'Images allow up to 4,096 pixels per side and 4 million pixels. We check format and size before decoding. The preview shrinks to 1,024 pixels per side and uses only the first frame.'}</li><li>{sv ? 'Teknisk detalj: Brettel 1997 i linjär sRGB från libDaltonLens, med bevarad genomskinlighet. Mellanstyrkor är en linjär blandning. OKLab använder Björn Ottossons publicerade matris och euklidiskt avstånd. Det här återskapar inte en viss persons syn.' : 'Technical detail: Brettel 1997 in linear sRGB from libDaltonLens, with alpha preserved. Partial strength uses a linear blend. OKLab uses Björn Ottosson’s published matrix and Euclidean distance. This does not reproduce one person’s vision.'}</li></ul><a href="https://daltonlens.org/understanding-cvd-simulation/">DaltonLens: Understanding colour-vision simulation</a><a href="https://github.com/DaltonLens/libDaltonLens">libDaltonLens</a><a href="https://bottosson.github.io/posts/oklab/">Björn Ottosson: OKLab</a></Method>
   </div>
 }
 

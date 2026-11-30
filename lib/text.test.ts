@@ -258,3 +258,12 @@ test('plain-text extraction preserves list markers and optionally keeps inert li
  assert.equal(extractPlainText('<a href="javascript:alert(1)">text</a>','html',{keepLinkAddresses:true}),'text (javascript:alert(1))')
  assert.equal(extractPlainText('<script>fetch("https://example.com")</script><p>Safe.</p>','html',{keepLinkAddresses:true}),'Safe.')
 })
+
+
+test('sentence case capitalises the first word of each non-empty line while preserving empty lines and acronyms', () => {
+ const sample='Så Här Returnerar Du En Vara\nKontakta Oss Via SMS Eller E-post\nFri Frakt Inom EU'
+ assert.equal(convertCase(sample,'sentence','sv',true),'Så här returnerar du en vara\nKontakta oss via SMS eller e-post\nFri frakt inom EU')
+ assert.equal(convertCase('  första raden\n\n  andra raden\r\ntredje raden','sentence','sv',true),'  Första raden\n\n  Andra raden\r\nTredje raden')
+ assert.equal(convertCase('first line\u2028second line\u2029third line','sentence','en',true),'First line\u2028Second line\u2029Third line')
+ assert.equal(convertCase('one line. another sentence! last one?','sentence','en',true),'One line. Another sentence! Last one?')
+})

@@ -32,7 +32,6 @@ export default function GuideDirectory({ guides, locale, categories, initialQuer
     <section aria-labelledby="guide-results-heading">
       <div className="lg-results-heading"><h2 id="guide-results-heading">{query || topic !== 'all' ? (sv ? 'Matchande guider' : 'Matching guides') : (sv ? 'Alla guider' : 'All guides')}</h2><p role="status">{filtered.length} {sv ? 'guider' : 'guides'}</p></div>
       {filtered.length ? <ul className="lg-guide-list">{filtered.map(guide => <li key={guide.id}><Link href={guide.path}><span className="lg-guide-topic">{categories[guide.category][locale]}</span><span className="lg-guide-title">{guide.title}</span><span className="lg-guide-time">{sv ? 'ca' : 'about'} {guide.minutes} min</span></Link></li>)}</ul> : <p className="lg-catalogue-empty">{sv ? 'Ingen guide matchar sökningen. Prova ett annat ord eller välj Alla.' : 'No guides match. Try another word or choose All.'}</p>}
-      <p className="lg-reading-method">{sv ? 'Lästiderna är uppskattningar vid 200 ord per minut, beräknade från guidens text och exempel.' : 'Reading times are estimates at 200 words per minute, calculated from the guide’s text and examples.'}</p>
     </section>
   </div>
 }

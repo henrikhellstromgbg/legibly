@@ -33,8 +33,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = localeForHeaders(requestHeaders)
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || null
   const enabled = analyticsEnabled(requestHeaders.get('host') || '', measurementId, process.env)
+  const previewConsentUI = process.env.VERCEL_ENV === 'preview' || (!process.env.VERCEL && process.env.LEGIBLY_PREVIEW_CONSENT_UI === 'true')
   const initialConsent = readAnalyticsConsent((await cookies()).get(ANALYTICS_CONSENT_COOKIE)?.value)
   const articles = (['sv', 'en'] as const).flatMap(locale => publishedArticles(locale).map(article => ({ path: articlePath(article), title: article.title, locale, id: article.id })))
   const publicHost = requestHost(requestHeaders.get('host') || 'localhost')?.kind === 'public'
-  return <html lang={lang} className={atkinson.variable}><body><SiteHeader lang={lang} publicHost={publicHost} articles={articles}/><div id="legibly-main" tabIndex={-1}><TextWorkspaceProvider><WebsiteWorkspaceProvider>{children}</WebsiteWorkspaceProvider></TextWorkspaceProvider></div><SiteFooter lang={lang} publicHost={publicHost} articles={articles}/><Analytics measurementId={measurementId} enabled={enabled} initialConsent={initialConsent} articles={articles} lang={lang}/></body></html>
+  return <html lang={lang} className={atkinson.variable}><body><SiteHeader lang={lang} publicHost={publicHost} articles={articles}/><div id="legibly-main" tabIndex={-1}><TextWorkspaceProvider><WebsiteWorkspaceProvider>{children}</WebsiteWorkspaceProvider></TextWorkspaceProvider></div><SiteFooter lang={lang} publicHost={publicHost} articles={articles}/><Analytics measurementId={measurementId} enabled={enabled} previewConsentUI={previewConsentUI} initialConsent={initialConsent} articles={articles} lang={lang}/></body></html>
 }

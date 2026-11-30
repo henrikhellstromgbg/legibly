@@ -15,13 +15,15 @@ function clearAnalyticsCookies() {
 }
 
 /** Basic consent mode: the Google library is never requested before acceptance. */
-export default function Analytics({ measurementId, enabled, initialConsent, articles, lang }: { measurementId: string | null; enabled: boolean; initialConsent: AnalyticsConsent; articles: AnalyticsArticle[]; lang: 'sv' | 'en' }) {
+export default function Analytics({ measurementId, enabled, initialConsent, articles, lang, previewConsentUI = false }: { measurementId: string | null; enabled: boolean; initialConsent: AnalyticsConsent; articles: AnalyticsArticle[]; lang: 'sv' | 'en'; previewConsentUI?: boolean }) {
   const pathname = usePathname(), sv = lang === 'sv'
   const [consent, setConsent] = useState(initialConsent), [settingsOpen, setSettingsOpen] = useState(initialConsent === 'unknown')
   const settingsButton = useRef<HTMLButtonElement>(null), banner = useRef<HTMLElement>(null), spacer = useRef<HTMLDivElement>(null), configured = useRef(false)
   const runtime = useRef<ReturnType<typeof createAnalyticsSession> | null>(null)
   const publicPath = pathname === '/' || pathname === '/pricing' || pathname === '/privacy' || pathname === '/tools' || /^\/tools\/[a-z0-9-]+$/.test(pathname) || /^\/(?:guides|guider)(?:\/[a-z0-9-]+)?$/.test(pathname)
   const active = enabled && !!measurementId && validMeasurementId(measurementId) && publicPath
+  const consentUIEligible = publicPath && (active || previewConsentUI)
+  const previewOnly = previewConsentUI && !active
 
   useEffect(() => {
     if (!measurementId || !validMeasurementId(measurementId)) return
@@ -62,7 +64,7 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
   }, [active, consent, measurementId, articles, lang, pathname])
 
   useEffect(() => {
-    if (!active || !settingsOpen || !banner.current) return
+    if (!consentUIEligible || !settingsOpen || !banner.current) return
     const root = document.documentElement, before = root.style.scrollPaddingBottom
     const apply = () => {
       const height = `${banner.current!.getBoundingClientRect().height + 24}px`
@@ -72,9 +74,9 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
     apply()
     const observer = new ResizeObserver(apply); observer.observe(banner.current)
     return () => { observer.disconnect(); root.style.scrollPaddingBottom = before }
-  }, [active, settingsOpen])
+  }, [consentUIEligible, settingsOpen])
 
-  if (!active) return null
+  if (!consentUIEligible) return null
   function choose(choice: 'granted' | 'denied') {
     document.cookie = analyticsConsentCookie(choice)
     setConsent(choice); setSettingsOpen(false)
@@ -89,16 +91,16 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
     requestAnimationFrame(() => settingsButton.current?.focus())
   }
   return <div lang={lang} style={{ maxWidth: 1120, margin: '0 auto', padding: '16px', color: '#333', fontSize: 14 }}>
-    <button ref={settingsButton} type="button" className="legibly-button legibly-button-secondary" style={{ minHeight: 48 }} aria-expanded={settingsOpen} aria-controls="legibly-analytics-consent" onClick={() => setSettingsOpen(open => !open)}>{sv ? 'Analysinställningar' : 'Analytics settings'}</button>
+    <button ref={settingsButton} type="button" className="legibly-button legibly-button-secondary" style={{ minHeight: 48 }} aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'legibly-analytics-consent' : undefined} onClick={() => setSettingsOpen(open => !open)}>{sv ? 'Analysinställningar' : 'Analytics settings'}</button>
     {settingsOpen && <>
       <div ref={spacer} aria-hidden="true" style={{ height: 210 }} />
       <section ref={banner} id="legibly-analytics-consent" aria-label={sv ? 'Valfri besöksanalys' : 'Optional traffic analytics'} style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, borderTop: '1px solid #bbb', background: '#fff', padding: 16, boxShadow: '0 -4px 20px #00000012' }}>
         <div style={{ maxWidth: 1088, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-          <div style={{ flex: '1 1 420px' }}><p style={{ margin: 0 }}>{sv ? 'Får vi använda Google Analytics för att mäta besök och verktygsanvändning? Inklistrad text, skannade adresser och rapportinnehåll skickas inte.' : 'May we use Google Analytics to measure visits and tool usage? Pasted text, scanned addresses and report contents are not sent.'}</p><p style={{ margin: '8px 0 0' }}><Link href="/privacy">{sv ? 'Så hanterar vi uppgifterna' : 'How we handle this data'}</Link> · {sv ? 'Du kan ändra ditt val när som helst.' : 'You can change your choice at any time.'}</p></div>
+          <div style={{ flex: '1 1 420px' }}>{previewOnly && <p style={{ margin: '0 0 8px' }}>{sv ? 'Förhandsvisning: ingen besöksdata skickas.' : 'Preview: no visitor data is sent.'}</p>}<p style={{ margin: 0 }}>{sv ? 'Får vi använda Google Analytics för att mäta besök och verktygsanvändning? Inklistrad text, skannade adresser och rapportinnehåll skickas inte.' : 'May we use Google Analytics to measure visits and tool usage? Pasted text, scanned addresses and report contents are not sent.'}</p><p style={{ margin: '8px 0 0' }}><Link href="/privacy">{sv ? 'Så hanterar vi uppgifterna' : 'How we handle this data'}</Link> · {sv ? 'Du kan ändra ditt val när som helst.' : 'You can change your choice at any time.'}</p></div>
           <div style={{ display: 'flex', gap: 8, flex: '1 1 280px' }}><button type="button" className="legibly-button legibly-button-secondary" style={{ flex: 1, minHeight: 48 }} onClick={() => choose('denied')}>{sv ? 'Avvisa analys' : 'Reject analytics'}</button><button type="button" className="legibly-button legibly-button-secondary" style={{ flex: 1, minHeight: 48 }} onClick={() => choose('granted')}>{sv ? 'Tillåt analys' : 'Accept analytics'}</button></div>
         </div>
       </section>
     </>}
-    <span className="sr-only" role="status">{consent === 'denied' ? (sv ? 'Besöksanalys är avstängd.' : 'Traffic analytics is off.') : consent === 'granted' ? (sv ? 'Besöksanalys är tillåten.' : 'Traffic analytics is allowed.') : ''}</span>
+    <span className="sr-only" role="status">{previewOnly && consent !== 'unknown' ? (sv ? 'Ditt val är sparat. Ingen besöksdata skickas.' : 'Your choice is saved. No visitor data is sent.') : consent === 'denied' ? (sv ? 'Besöksanalys är avstängd.' : 'Traffic analytics is off.') : consent === 'granted' ? (sv ? 'Besöksanalys är tillåten.' : 'Traffic analytics is allowed.') : ''}</span>
   </div>
 }

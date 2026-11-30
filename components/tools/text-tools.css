@@ -14,11 +14,6 @@
 .tool-text-notice { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border: 1px solid var(--lg-line, #c9d1d9); border-radius: 8px; }
 .tool-text-notice p { margin: 0; }
 .tool-text-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-@media (min-width: 900px) {
- .tool-text-workspace.is-transform { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
- .tool-text-workspace.is-transform textarea { min-height: 230px; }
- .tool-text-workspace.is-transform .tool-text-input { padding-top: 20px; }
-}
 .tool-text-big-value { margin: 0; font-size: 28px; font-variant-numeric: tabular-nums; }
 .tool-text-big-value strong { font-size: 48px; line-height: 1.15; }
 .tool-text-interpretation { font-size: 20px; font-weight: 700; }
@@ -44,3 +39,52 @@
 .tool-removed-lines { padding-left: 48px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tool-score-change { font-size: 22px; font-weight: 700; }
 @media (min-width: 900px) { .tool-text-compare-inputs { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* Five transform tools share one aligned input/output workspace. */
+.tool-transform-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
+.tool-transform-toolbar > button { margin: 0; }
+.tool-transform-toolbar .tool-transform-privacy { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; }
+.tool-transform-toolbar .tool-text-language { gap: 8px; }
+.tool-text-link { display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--lg-action, #1e56b8); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tool-text-link:disabled { color: var(--lg-text-muted, #64748b); opacity: .55; cursor: default; text-decoration: none; }
+.tool-transform-result a[aria-disabled="true"] { color: var(--lg-text-muted, #64748b); cursor: default; }
+.tool-transform-mode-row:empty { display: none; }
+.tool-transform-workspace { gap: 16px 32px; align-items: start; }
+.tool-transform-input { min-width: 0; }
+.tool-transform-input > label, .tool-transform-result > h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
+.tool-transform-workspace [data-transform-input], .tool-transform-workspace [data-transform-output] { height: 240px; margin: 0; }
+.tool-transform-result.tool-result { display: grid; align-content: start; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.tool-transform-result.tool-result > * + * { margin-top: 0; }
+.tool-transform-result-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
+.tool-transform-summary { flex: 1 0 100%; margin: 0; }
+.tool-transform-result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.tool-transform-result-actions > button { margin: 0; }
+.tool-transform-result-footer > .tool-text-notice, .tool-transform-result-footer > details, .tool-transform-result-footer > a, .tool-transform-result-footer > .tool-muted { flex-basis: 100%; margin: 0; }
+.tool-transform-settings { display: grid; gap: 12px; min-width: 0; }
+.tool-transform-settings > p { margin: 0; }
+.tool-transform-options { min-width: 0; max-width: 20rem; }
+.tool-transform-options > summary { width: fit-content; }
+.tool-transform-options > .tool-text-settings { max-width: 20rem; padding-top: 4px; gap: 8px; }
+.tool-transform-options label { max-width: 20rem; }
+.tool-transform-options select { width: 20rem; max-width: 100%; }
+.tool-transform-options label > input[type="checkbox"] { align-self: center; margin: 0; min-height: 18px; height: 18px; width: 18px; flex-shrink: 0; }
+.tool-transform-small-field > input { width: 6rem; max-width: 100%; }
+.tool-invisible-toggle { width: fit-content; max-width: 100%; justify-self: start; }
+.tool-transform-retention { max-width: 20rem; margin: 0; }
+@media (min-width: 900px) {
+ .tool-transform-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto; }
+ .tool-transform-workspace > .tool-transform-input, .tool-transform-workspace > .tool-transform-result { display: contents; }
+ .tool-transform-input > label { grid-column: 1; grid-row: 1; }
+ .tool-transform-result > h2 { grid-column: 2; grid-row: 1; }
+ .tool-transform-input > [data-transform-input] { grid-column: 1; grid-row: 2; }
+ .tool-transform-result > [data-transform-output] { grid-column: 2; grid-row: 2; }
+ .tool-transform-settings { grid-column: 1; grid-row: 3; }
+ .tool-transform-options > summary { display: none; }
+ .tool-transform-result-actions { flex-wrap: nowrap; width: 100%; }
+ .tool-transform-result-footer { grid-column: 2; grid-row: 3; align-self: start; }
+}
+@media (max-width: 899px) {
+ .tool-transform-toolbar .tool-transform-privacy { flex-basis: 100%; margin-left: 0; }
+}
+
+.tool-transform-workspace [data-transform-output]::placeholder { color: #5b6775; opacity: 1; }

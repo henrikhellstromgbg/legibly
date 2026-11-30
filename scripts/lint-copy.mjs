@@ -25,7 +25,8 @@ function collectCopySnapshot() {
     const root=document.querySelector('main')
     const visible=el=>!!el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[aria-hidden=true]')&&(!el.closest('details:not([open])')||!!el.closest('summary'))
     const texts=[];const help=[]
-    const result=root.querySelector('[data-tool-result],.tool-result')
+    const resultRegion=root.querySelector('[data-tool-result],.tool-result')
+    const result=resultRegion?.getClientRects().length?resultRegion:resultRegion?.querySelector('h2,textarea')
     for(const el of root.querySelectorAll('h1,h2,h3,h4,p,li,label,button,summary,th,dt,figcaption,legend,caption')) {
      if(!visible(el)||el.closest('.lg-related-guides,[data-copy-exclude]')||el.closest('nav'))continue
      if(el.matches('li')&&el.querySelector('p,li'))continue
@@ -56,10 +57,11 @@ try {
  page.setDefaultNavigationTimeout(60000)
  // Exercise the same collector before trusting page reports: selected control copy is product copy,
  // while unselected options, closed methods and genuine user text are excluded.
- await page.setContent('<main><fieldset><legend>UTF-16</legend><label>Choice<select><option>NFC</option><option selected>BCP 47</option></select></label></fieldset><table><caption>DOM</caption></table><p data-copy-exclude>Private example text</p><details><summary>How we count</summary><p>iframe</p></details><p>Paste your text to see the result.</p><section data-tool-result>Result</section></main>')
+ await page.setContent('<main><fieldset><legend>UTF-16</legend><label>Choice<select><option>NFC</option><option selected>BCP 47</option></select></label></fieldset><table><caption>DOM</caption></table><p data-copy-exclude>Private example text</p><details><summary>How we count</summary><p>iframe</p></details><p>Paste your text to see the result.</p><section data-tool-result style="display:contents"><h2>Result</h2></section></main>')
  const fixture=await page.evaluate(collectCopySnapshot)
  for(const text of ['UTF-16','BCP 47','DOM'])assert.ok(fixture.visible.includes(text),`Missing visible copy: ${text}`)
  for(const text of ['NFC','iframe','Private example text'])assert.ok(!fixture.visible.includes(text),`Excluded content leaked: ${text}`)
+ assert.ok(fixture.help.includes('Paste your text to see the result.'), 'Display-contents results retain the help budget anchor')
  assert.ok(lintCopy({path:'/fixture',locale:'en',state:'test',...fixture}).violations.includes('Visible jargon'))
  for (const locale of ['sv','en']) for(const path of ['/tools',...TOOLS.filter(t=>t.slug!=='accessibility-scan').map(t=>`/tools/${t.slug}`)]) {
   assertOwnedServer()

@@ -39,6 +39,7 @@ try {
     await button(sv ? 'Ångra' : 'Undo').click()
     await checkResult(cleaned, sv ? '3 dubbletter och 1 tom rad' : '3 duplicates and 1 blank line')
     assert.equal(await page.$eval('textarea:not([readonly])', el => el.value), original)
+    if (!await page.$eval('.tool-transform-options', el => el.open)) await page.click('.tool-transform-options > summary')
     await page.locator('textarea:not([readonly])').fill('Anna\nanna\n\nAnna')
     await checkResult('Anna', sv ? '2 dubbletter och 1 tom rad' : '2 duplicates and 1 blank line')
     await toggle(sv ? 'Skilj på stora' : 'Match letter')

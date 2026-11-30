@@ -188,7 +188,7 @@ export function convertCase(text: string, mode: CaseMode, locale: TextLocale = '
     const upper = mostlyUppercase(paragraph)
     return paragraph.replace(/\p{L}[\p{L}\p{M}\p{N}'’]*/gu, word => preserveAcronyms && /^[\p{Lu}\p{N}]{2,10}$/u.test(word) && (!upper || commonAcronyms.has(word) || mixedContextAcronyms.has(word)) ? word : word.toLocaleLowerCase(locale))
   }).join('')
-  if (mode === 'sentence') return normalized.replace(/(^|[.!?]\s+|\n{2,})(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase(locale))
+  if (mode === 'sentence') return normalized.replace(/(^[\t ]*|[.!?]\s+|(?:\r\n|[\r\n\u2028\u2029])[\t ]*)(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase(locale))
   return normalized.replace(/(^|\s|[-–—])(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase(locale))
 }
 export type CleanOptions = { replaceNbsp?: boolean; removeZeroWidth?: boolean; collapseSpaces?: boolean; trimLineEdges?: boolean; maxBlankLines?: number; joinWrappedLines?: boolean }

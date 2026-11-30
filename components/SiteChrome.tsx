@@ -27,6 +27,5 @@ export function SiteHeader(props: Props) {
 }
 export function SiteFooter(props: Props) {
   const path = usePathname(), sv = props.lang === 'sv'
-  const toolPage = path === '/tools' || path.startsWith('/tools/')
-  return <footer className="lg-site-footer"><div className="lg-container lg-footer-inner">{!toolPage && <p>{sv ? 'En automatisk skanning testar ett sidtillstånd. Resultatet hjälper dig att åtgärda och granska, men intygar inte tillgänglighet eller juridisk efterlevnad.' : 'An automated scan tests one page state. Results support fixes and review but do not certify accessibility or legal compliance.'}</p>}<nav aria-label={sv ? 'Sidfot' : 'Footer'}><Link href="/privacy">{sv ? 'Integritet' : 'Privacy'}</Link><a href="mailto:info@legibly.eu">{sv ? 'Kontakt' : 'Contact'}</a><a href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{sv ? 'English' : 'Svenska'}</a></nav></div></footer>
+  return <footer className="lg-site-footer"><div className="lg-container lg-footer-inner"><nav aria-label={sv ? 'Sidfot' : 'Footer'}><Link href="/privacy">{sv ? 'Integritet' : 'Privacy'}</Link><a href="mailto:info@legibly.eu">{sv ? 'Kontakt' : 'Contact'}</a><a href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{sv ? 'English' : 'Svenska'}</a></nav></div></footer>
 }
