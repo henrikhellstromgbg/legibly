@@ -13,7 +13,7 @@ const entries:[number,string,ToolCategory,ToolDefinition['kind'],string,string,s
 [9,'compare','text','text','Jämför texter','Compare text','Se vad som ändrats och jämför läsbarhet.','See changes and compare readability.','jamfor-texter.svg'],
 [10,'case-converter','text','text','Ändra skiftläge','Case converter','Förhandsgranska versaler, gemener och meningsfall.','Preview uppercase, lowercase and sentence case.','skiftlage.svg'],
 [11,'text-cleaner','text','text','Rensa text','Text cleaner','Förhandsgranska blanksteg, radbrytningar och osynliga tecken.','Preview whitespace, line breaks and invisible characters.','rensa-text.svg'],
-[12,'duplicate-lines','text','text','Ta bort dubbla rader','Remove duplicate lines','Välj hur skiftläge och blanksteg ska jämföras.','Choose how case and whitespace are compared.','dubbla-rader.svg'],
+[12,'duplicate-lines','text','text','Ta bort dubbla rader','Remove duplicate lines','Rensa en lista från upprepade rader. Behåll den första av varje och kopiera resultatet.','Remove repeated lines from a list. Keep the first copy of each and copy the result.','dubbla-rader.svg'],
 [13,'line-sorter','text','text','Sortera rader','Line sorter','Sortera med svenska eller engelska språkregler.','Sort with Swedish or English locale rules.'],
 [14,'plain-text','text','text','Extrahera vanlig text','Plain-text extractor','Gör HTML eller Markdown till text utan att köra innehållet.','Turn HTML or Markdown into text without executing it.'],
 [15,'contrast','colour','colour','Kontrastkontroll','Contrast checker','Kontrollera färgpar, genomskinlighet och AA/AAA-gränser.','Check colour pairs, transparency and AA/AAA thresholds.','kontrastkontroll.svg'],

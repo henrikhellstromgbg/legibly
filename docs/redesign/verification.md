@@ -61,3 +61,9 @@ The owner-supplied icon pack is integrated in preview <https://legibly-qnrzh0su9
 Local and hosted Chrome checks across sv/en at 1280/390px verified all 32 cards, 30 distinct successfully loaded images, empty alternatives/aria-hidden, exact preview dimensions/colour, two fallbacks, correct contact links, no horizontal overflow and zero tested axe violations. The test explicitly loaded offscreen lazy images before checking them. Static SVG inspection found only allowed drawing/text elements and no active/external references. Existing catalogue tests (4/4), targeted ESLint, TypeScript and local/hosted builds passed. See `verification/tool-icons.json`.
 
 Contact and privacy links in both languages use `info@legibly.eu`. Production has not been promoted by this preview update.
+
+## Duplicate-line tool clarity
+
+The list-cleaning purpose is now explained in Swedish and English, with an email-list example containing two repeated lines. Input and cleaned output have distinct labels. A live summary reports duplicate removals separately from optional blank-line removals and explicitly reports when no duplicates match the current options. The replace action names what it replaces; copy, download and undo remain available. Engine comparison rules are unchanged.
+
+Production build, TypeScript, targeted ESLint and all 31 text-engine tests passed. `node scripts/verify-duplicate-lines.mjs` passed on Swedish mobile (390px) and English desktop (1280px): example counts, preserved input, replace/undo, unique input, case/whitespace options, separate blank-line counts and no horizontal overflow. The browser test uses a local server and sends no scans. This change is prepared on the existing review branch; production remains unchanged.
