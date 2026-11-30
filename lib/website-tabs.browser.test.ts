@@ -22,10 +22,9 @@ const report = createReport([pageScan])
 const routes = ['heading-outline', 'image-alternatives', 'link-text', 'form-labels', 'page-metadata', 'page-readability', 'broken-links']
 
 async function openReadabilityView(page: Page) {
-  const trigger = '.lg-scan-audit-tools [data-slot=collapsible-trigger]'
   const radio = '.audit-tool-picker [role=radio][data-value="page-readability"]'
-  await page.waitForSelector(trigger, { visible: true })
-  if (await page.$eval(trigger, node => node.getAttribute('aria-expanded')) !== 'true') await page.locator(trigger).click()
+  await page.waitForSelector('.lg-scan-audit-tools', { visible: true })
+  assert.equal(await page.$('.lg-scan-audit-tools [data-slot=collapsible-trigger]'), null)
   await page.waitForSelector(radio, { visible: true })
   await page.locator(radio).click()
   await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-checked') === 'true', {}, radio)
@@ -72,7 +71,8 @@ test('seven website landings share a report and hand the URL to the scanner only
         assert.equal(starts, 1, 'tab navigation must not create a new scan')
         assert.equal(linkChecks, 0, 'link checking is an explicit separate action')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
-        assert.equal(await page.$('.tool-website .tool-method [data-slot=accordion-trigger][aria-expanded=true]'), null)
+        assert.equal(await page.$('.tool-website [data-slot=accordion-trigger], .tool-website [data-slot=collapsible-trigger]'), null)
+        assert.ok(await page.$eval('.tool-website .tool-method', node => node.getClientRects().length > 0))
       }
       await page.locator('.tool-website [role=checkbox]').click()
       await page.waitForFunction(() => document.querySelector('.tool-website [role=checkbox]')?.getAttribute('aria-checked') === 'true')

@@ -26,7 +26,10 @@ function collectCopySnapshot() {
     const visible=el=>!!el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[aria-hidden=true]')&&(!el.closest('details:not([open])')||!!el.closest('summary'))
     const texts=[];const help=[]
     const resultRegion=root.querySelector('[data-tool-result],.tool-result')
-    const result=resultRegion?.getClientRects().length?resultRegion:resultRegion?.querySelector('h2,textarea')
+    const result=resultRegion?.getClientRects().length?resultRegion:[...(resultRegion?.querySelectorAll('h2,textarea')||[])].find(visible)
+    const primaryForm=root.querySelector('#tool-input form')
+    // Reference text below a tool is not introductory help, even before it has a result.
+    const helpEnd=result?result.getBoundingClientRect().top:primaryForm&&visible(primaryForm)?primaryForm.getBoundingClientRect().bottom:null
     for(const el of root.querySelectorAll('h1,h2,h3,h4,p,li,label,button,summary,th,dt,figcaption,legend,caption')) {
      if(!visible(el)||el.closest('.lg-related-guides,[data-copy-exclude]')||el.closest('nav'))continue
      if(el.matches('li')&&el.querySelector('p,li'))continue
@@ -34,7 +37,7 @@ function collectCopySnapshot() {
      const text=clone.textContent.replace(/\s+/g,' ').trim()
      if(!text)continue
      texts.push(text)
-     if(el.matches('p')&&!el.closest('.tool-result,[data-tool-result]')&&(!result||el.getBoundingClientRect().top<result.getBoundingClientRect().top)&&!el.closest('details')&&!el.closest('.lg-tool-card'))help.push(text)
+     if(el.matches('p')&&!el.closest('.tool-result,[data-tool-result]')&&(helpEnd===null||el.getBoundingClientRect().top<helpEnd)&&!el.closest('details')&&!el.closest('.lg-tool-card'))help.push(text)
     }
     for (const select of root.querySelectorAll('select')) {
      if(!visible(select)||select.closest('[data-copy-exclude]'))continue
@@ -56,37 +59,31 @@ try {
  await page.setViewport({width:1280,height:800})
  page.setDefaultNavigationTimeout(60000)
  // Exercise the same collector before trusting page reports: selected control copy is product copy,
- // while unselected options, closed methods and genuine user text are excluded.
- await page.setContent('<main><fieldset><legend>UTF-16</legend><label>Choice<select><option>NFC</option><option selected>BCP 47</option></select></label></fieldset><table><caption>DOM</caption></table><p data-copy-exclude>Private example text</p><details><summary>How we count</summary><p>iframe</p></details><p>Paste your text to see the result.</p><section data-tool-result style="display:contents"><h2>Result</h2></section></main>')
+ // while unselected options, explicitly hidden content and genuine user text are excluded.
+ await page.setContent('<main><fieldset><legend>UTF-16</legend><label>Choice<select><option>NFC</option><option selected>BCP 47</option></select></label></fieldset><table><caption>DOM</caption></table><p data-copy-exclude>Private example text</p><section data-text-disclosure><h2>How we count</h2><div data-text-disclosure-content><p>iframe</p></div></section><p hidden>Hidden copy</p><p>Paste your text to see the result.</p><section data-tool-result style="display:contents"><h2>Result</h2></section></main>')
  const fixture=await page.evaluate(collectCopySnapshot)
- for(const text of ['UTF-16','BCP 47','DOM'])assert.ok(fixture.visible.includes(text),`Missing visible copy: ${text}`)
- for(const text of ['NFC','iframe','Private example text'])assert.ok(!fixture.visible.includes(text),`Excluded content leaked: ${text}`)
+ for(const text of ['UTF-16','BCP 47','DOM','iframe'])assert.ok(fixture.visible.includes(text),`Missing visible copy: ${text}`)
+ for(const text of ['NFC','Hidden copy','Private example text'])assert.ok(!fixture.visible.includes(text),`Excluded content leaked: ${text}`)
  assert.ok(fixture.help.includes('Paste your text to see the result.'), 'Display-contents results retain the help budget anchor')
  assert.ok(lintCopy({path:'/fixture',locale:'en',state:'test',...fixture}).violations.includes('Visible jargon'))
+ await page.setContent('<main><p>Choose a draft for your service.</p><div id="tool-input"><form><label>Your name<input></label><p>Check your answers.</p><button>Create draft</button></form><section><h2>Reference</h2><p>This reference mentions iframe and uses a deliberately long sentence so the audit can prove that every visible word is still checked.</p></section></div></main>')
+ const formFixture=await page.evaluate(collectCopySnapshot)
+ const reference='This reference mentions iframe and uses a deliberately long sentence so the audit can prove that every visible word is still checked.'
+ assert.ok(formFixture.visible.includes(reference), 'Below-form reference copy remains fully audited')
+ assert.ok(formFixture.help.includes('Choose a draft for your service.'))
+ assert.ok(formFixture.help.includes('Check your answers.'))
+ assert.ok(!formFixture.help.includes(reference), 'Below-form reference is outside introductory help')
+ const formAudit=lintCopy({path:'/form-fixture',locale:'en',state:'test',...formFixture})
+ assert.ok(formAudit.violations.includes('Visible jargon'))
+ assert.ok(formAudit.violations.includes('Sentence >20 words'))
+ assert.ok(formAudit.words>20, 'Reference prose still enters readability scoring')
+
  for (const locale of ['sv','en']) for(const path of ['/tools',...TOOLS.filter(t=>t.slug!=='accessibility-scan').map(t=>`/tools/${t.slug}`)]) {
   assertOwnedServer()
   const response=await page.goto(`${base}${path}?lang=${locale}`,{waitUntil:'networkidle0'})
   if(response.status()!==200)throw new Error(`Copy route failed: ${locale}${path} (${response.status()})`)
   if(await page.$eval('html',el=>el.lang)!==locale)throw new Error(`Wrong copy locale: ${locale}${path}`)
-  for(const state of ['empty','example','settings']) {
-   if(state==='settings') {
-    const opened=await page.evaluate(()=>{
-     let count=0
-     for(const details of document.querySelectorAll('#tool-input details')) {
-      const label=details.querySelector(':scope > summary')?.textContent.trim()||''
-      if(/^(Så |How |Teknisk|Technical)/i.test(label)||details.closest('[data-copy-exclude]'))continue
-      details.open=true;count++
-     }
-     for(const trigger of document.querySelectorAll('#tool-input [data-slot=collapsible-trigger], #tool-input [data-slot=accordion-trigger]')) {
-      const label=trigger.textContent.trim()
-      if(/^(Så |How |Teknisk|Technical)/i.test(label)||trigger.closest('[data-copy-exclude]')||trigger.getAttribute('aria-expanded')==='true'||!trigger.getClientRects().length)continue
-      trigger.click();count++
-     }
-     return count
-    })
-    if(!opened)continue
-    await new Promise(resolve=>setTimeout(resolve,250))
-   }
+  for(const state of ['initial','example']) {
    if(state==='example') {
     const used=await page.evaluate(()=>{const button=[...document.querySelectorAll('#tool-input button')].find(el=>/^(Visa exempel|Prova ett exempel|Show example|Try an example)$/.test(el.textContent.trim()));if(!button)return false;button.click();return true})
     if(!used)continue
@@ -101,7 +98,7 @@ try {
  const table=rows.map(r=>({page:`${r.locale}${r.path} (${r.state})`,LIX:n(r.lix),Flesch:n(r.flesch),Grade:n(r.grade),Help:r.helpWords,Issues:r.violations.join(', ')||'OK'}))
  console.table(table)
  fs.mkdirSync('reports',{recursive:true})
- fs.writeFileSync('reports/copy-lint.md',`# Tool copy lint\n\nRendered Swedish and English public tool copy, initial, available text-example and non-method settings states. Methods remain closed and are excluded; user input, captured customer evidence, form values, code and shared navigation are excluded. Only strings with at least six words contribute to prose readability. Short labels still receive jargon checks. Every page must load successfully; no scan is submitted. Reports use the actual LIX/Flesch engines.\n\nMode: ${strict?'enforced':'report only'}.\n\n| Page/state | LIX | Flesch | Grade | Help words | Findings |\n|---|---:|---:|---:|---:|---|\n`+table.map(r=>`| ${r.page} | ${r.LIX} | ${r.Flesch} | ${r.Grade} | ${r.Help} | ${r.Issues} |`).join('\n')+'\n\n## Examples to revise\n\n'+rows.filter(r=>r.violations.length).map(r=>`### ${r.locale}${r.path} (${r.state})\n\n${r.examples.map(t=>`- ${t}`).join('\n')}`).join('\n\n')+'\n')
+ fs.writeFileSync('reports/copy-lint.md',`# Tool copy lint\n\nRendered Swedish and English public tool copy in initial and available text-example states. All visible settings and method sections are included directly; no duplicate settings snapshot is created. User input, captured customer evidence, form values, code and shared navigation are excluded. Help ends at the result, or at the primary form’s bottom before a result exists. All visible reference prose still enters the full audit. Only strings with at least six words contribute to prose readability. Short labels still receive jargon checks. Every page must load successfully; no scan is submitted. Reports use the actual LIX/Flesch engines.\n\nMode: ${strict?'enforced':'report only'}.\n\n| Page/state | LIX | Flesch | Grade | Help words | Findings |\n|---|---:|---:|---:|---:|---|\n`+table.map(r=>`| ${r.page} | ${r.LIX} | ${r.Flesch} | ${r.Grade} | ${r.Help} | ${r.Issues} |`).join('\n')+'\n\n## Examples to revise\n\n'+rows.filter(r=>r.violations.length).map(r=>`### ${r.locale}${r.path} (${r.state})\n\n${r.examples.map(t=>`- ${t}`).join('\n')}`).join('\n\n')+'\n')
  fs.writeFileSync('reports/copy-lint.json',JSON.stringify(rows,null,2)+'\n')
  const failures=rows.filter(r=>r.violations.length)
  console.log(`${rows.length} page states audited; ${failures.length} need changes (${strict?'enforced':'report only'}).`)

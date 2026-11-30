@@ -1,0 +1,232 @@
+/* Shared audit/documentation layouts; component data never determines static design values. */
+.audit-stack {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.audit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.audit-field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.audit-inset {
+  padding: var(--space-6);
+  border: 1px solid var(--lg-line);
+  border-radius: var(--lg-radius);
+  min-width: 0;
+}
+.audit-list {
+  padding-left: var(--space-6);
+}
+.audit-explanation {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-top: var(--space-4);
+}
+.audit-heading {
+  font: var(--lg-h3);
+}
+.audit-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-block: var(--space-3);
+}
+.audit-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--audit-field-width, 14rem)), 1fr)
+  );
+  gap: var(--space-4);
+}
+.audit-checkbox-label {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  line-height: 1.5;
+  gap: var(--space-3);
+  min-height: var(--lg-control-h);
+}
+.audit-full-width {
+  width: 100%;
+}
+.audit-legend {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+.audit-inset > legend {
+  padding-inline: var(--space-2);
+  font-weight: 700;
+}
+.audit-error {
+  color: var(--lg-critical);
+}
+.audit-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.audit-checkbox-start {
+  align-items: flex-start;
+}
+.audit-checkbox-offset {
+  margin-top: var(--space-1);
+}
+.audit-result {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--lg-line);
+  border-radius: var(--lg-radius);
+  min-width: 0;
+}
+.audit-text-evidence {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.audit-tabs {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.audit-radio-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.audit-radio-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--lg-control-h);
+  cursor: pointer;
+}
+.audit-radio-card {
+  align-items: flex-start;
+  padding: var(--space-4);
+  border: 1px solid var(--lg-input-border);
+  border-radius: var(--lg-radius);
+}
+.audit-radio-card[data-selected] {
+  border-color: var(--lg-action);
+  background: var(--lg-tint);
+}
+.audit-radio-card [data-slot="radio-group-item"] {
+  margin-top: var(--space-1);
+}
+.audit-choice-description {
+  display: block;
+  color: var(--lg-text-muted);
+  font-weight: 400;
+  margin-top: var(--space-2);
+}
+.audit-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.audit-actions-separated {
+  margin-top: var(--space-6);
+}
+.audit-spaced {
+  margin-top: var(--space-3);
+}
+.audit-panel {
+  border-top: 1px solid var(--lg-line);
+  padding-top: var(--space-6);
+  margin-top: var(--space-6);
+  min-width: 0;
+}
+.audit-disclosure-spaced {
+  margin-block: var(--space-4);
+}
+.audit-wrap {
+  overflow-wrap: anywhere;
+}
+.audit-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.audit-table-cell {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--lg-line);
+  overflow-wrap: anywhere;
+}
+.audit-textarea {
+  min-height: var(--audit-editor-height, 15rem);
+  width: 100%;
+  height: auto;
+}
+.audit-link-choice {
+  display: flex;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  overflow-wrap: anywhere;
+  min-height: var(--lg-control-h);
+  align-items: flex-start;
+}
+.audit-link-choice [data-slot="checkbox"] {
+  margin-top: var(--space-1);
+}
+.audit-code {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.audit-select {
+  width: 100%;
+  min-height: var(--lg-control-h);
+  max-width: var(--audit-select-width, 20rem);
+  white-space: normal;
+}
+.audit-disclosure {
+  min-width: 0;
+}
+
+.audit-field:has(> [data-slot="select-trigger"]),
+.audit-field:has(> [data-slot="input"]),
+.audit-field:has(> [data-slot="textarea"]) {
+  font-weight: 400;
+}
+.audit-spacing-preview {
+  width: var(--preview-width);
+  max-width: 100%;
+  font-size: var(--preview-font-size);
+  line-height: var(--preview-line-height);
+  letter-spacing: var(--preview-letter-spacing);
+  word-spacing: var(--preview-word-spacing);
+  overflow-wrap: normal;
+  min-width: 0;
+  color: var(--lg-ink);
+  background: var(--lg-surface);
+}
+.audit-spacing-preview[data-wrap] {
+  overflow-wrap: anywhere;
+}
+.audit-spacing-preview p {
+  margin: 0 0 var(--preview-paragraph-spacing);
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: inherit;
+}

@@ -5,16 +5,13 @@ export const sharedText = {
   "reportview-px": " px",
   "workspace-https-exempel-se": "https://exempel.se",
   "guidedirectory-min": " min",
-  "articleindex-praktiska": "Praktiska ",
-  "articleindex-guider": "guider",
-  "articleindex-practical": "Practical ",
-  "articleindex-guides": "guides",
   "tools-texttool-lix": " LIX",
   "tools-websitetool-url": "URL",
   "tools-colourtool-aaa": "AAA ",
   "tools-colourtool-w3c-contrast-minimum": "W3C: Contrast (Minimum)",
   "tools-colourtool-w3c-non-text-contrast": "W3C: Non-text contrast",
-  "tools-colourtool-daltonlens-understanding-colour-vision-simulation": "DaltonLens: Understanding colour-vision simulation",
+  "tools-colourtool-daltonlens-understanding-colour-vision-simulation":
+    "DaltonLens: Understanding colour-vision simulation",
   "tools-colourtool-libdaltonlens": "libDaltonLens",
   "tools-colourtool-bj-rn-ottosson-oklab": "Björn Ottosson: OKLab",
   "tools-colourtool-w3c-text-spacing": "W3C: Text spacing",
@@ -22,22 +19,23 @@ export const sharedText = {
   "page-h1": "H1",
   "page-h2": "H2",
   "page-h4": "H4",
-  "page-alt": "alt=\"\"",
+  "page-alt": 'alt=""',
   "page-aa": "Aa",
-  "results-page-laddar-rapport-loading-report": "Laddar rapport / Loading report…",
-  "share-token-page-delad-rapport-shared-report": "Delad rapport / Shared report",
-  "share-token-page-den-som-har-l-nken-kan-l-sa-denna-rapport-fram-till-l-nkens-utg-ng-a": "Den som har länken kan läsa denna rapport fram till länkens utgång. Anyone with this link can read the report until it expires.",
-  "verify-email-page-verifiera-e-post-verify-email": "Verifiera e-post / Verify email",
-  "verify-email-page-bekr-fta-adressen-f-r-ditt-legibly-konto-detta-aktiverar-inte-e-pos": "Bekräfta adressen för ditt Legibly-konto. Detta aktiverar inte e-postsammanfattningar automatiskt. Confirm your address; summaries remain opt-in.",
+  "results-page-laddar-rapport-loading-report":
+    "Laddar rapport / Loading report…",
+  "share-token-page-delad-rapport-shared-report":
+    "Delad rapport / Shared report",
+  "share-token-page-den-som-har-l-nken-kan-l-sa-denna-rapport-fram-till-l-nkens-utg-ng-a":
+    "Den som har länken kan läsa denna rapport fram till länkens utgång. Anyone with this link can read the report until it expires.",
+  "verify-email-page-verifiera-e-post-verify-email":
+    "Verifiera e-post / Verify email",
+  "verify-email-page-bekr-fta-adressen-f-r-ditt-legibly-konto-detta-aktiverar-inte-e-pos":
+    "Bekräfta adressen för ditt Legibly-konto. Detta aktiverar inte e-postsammanfattningar automatiskt. Confirm your address; summaries remain opt-in.",
   "verify-email-page-bekr-fta-confirm": "Bekräfta / Confirm",
-  "verify-email-page-till-arbetsytan-open-workspace": "Till arbetsytan / Open workspace",
+  "verify-email-page-till-arbetsytan-open-workspace":
+    "Till arbetsytan / Open workspace",
   "verify-email-page-laddar-loading": "Laddar / Loading…",
-  "tools-page-gratis-verktyg-f-r-text-och": "Gratis verktyg för text och ",
-  "tools-page-tillg-nglighet": "tillgänglighet",
-  "tools-page-free-tools-for-text-and": "Free tools for text and ",
-  "tools-page-accessibility": "accessibility",
-  "privacy-page-info-legibly-eu": "info@legibly.eu",
   "privacy-page-vercel": "Vercel",
   "privacy-page-neon": "Neon",
-  "privacy-page-google": "Google"
-}
+  "privacy-page-google": "Google",
+};

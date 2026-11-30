@@ -21,7 +21,7 @@ export const words = {
   sv: {
     url: 'Sidans webbadress', viewport: 'Skärmstorlek', desktop: 'Dator', mobile: 'Mobil', scan: 'Granska', running: 'Granskar sidan…', queued: 'Väntar på att börja…',
     error: 'Sidan kunde inte granskas.', initial: 'Sidans första vy', scope: 'Det här kontrollerades', clear: 'Töm', results: 'Resultat',
-    load: 'Vi hämtar sidan när du klickar på Granska. Ingen e-post behövs. Rapportlänken gäller i 24 timmar.',
+    load: 'Klicka på Granska för att hämta sidan. Rapportlänken gäller i 24 timmar.',
     download: 'Ladda ned JSON', unknown: 'Ej angivet', source: 'Namnet hämtas från', browser: 'Webbläsaren', estimate: 'Sidans text och etiketter', unexposed: 'Inget namn',
     code: 'Visa underlag', warnings: 'Att granska', failures: 'Fynd från skanningen', noFailures: 'Inga sådana regelfel hittades.',
     none: 'Inga poster hittades.', date: 'Kontrollerad', final: 'Adress efter omdirigering', headings: 'Rubriker', images: 'Bilder', links: 'Länkar', forms: 'Formulär', metadata: 'Metadata', text: 'Sidans text',
@@ -34,7 +34,7 @@ export const words = {
   en: {
     url: 'Page URL', viewport: 'Screen size', desktop: 'Desktop', mobile: 'Mobile', scan: 'Check page', running: 'Checking page…', queued: 'Waiting to start…',
     error: 'The page could not be checked.', initial: 'First page view', scope: 'What we checked', clear: 'Clear', results: 'Results',
-    load: 'We fetch the page when you click Check page. No email needed. The report link lasts 24 hours.',
+    load: 'Click Check page to fetch it. The report link lasts 24 hours.',
     download: 'Download JSON', unknown: 'Not set', source: 'Name taken from', browser: 'The browser', estimate: 'Page text and labels', unexposed: 'No name',
     code: 'Show evidence', warnings: 'Review prompts', failures: 'Scan findings', noFailures: 'No matching rule failures found.',
     none: 'No items found.', date: 'Checked', final: 'URL after redirects', headings: 'Headings', images: 'Images', links: 'Links', forms: 'Forms', metadata: 'Metadata', text: 'Page text',

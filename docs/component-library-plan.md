@@ -5,7 +5,7 @@ Owner scope,30 November2026: use actual shadcn/ui rather than unstyled native ad
 ## Cleanup plan
 
 1. Replace adapter primitives with official current new-york-v4 shadcn sources and existing Radix stack. No unstyled escape hatch. Document deliberate small accessibility/semantic adaptations.
-2. Move feature-specific repeated forms/layout/preview/disclosure patterns into components/ui. Feature implementations supply data and callbacks. Keep literal CSS values in shared styles/tokens; dynamic captured colour, scale and typography values are data applied only inside library renderers.
+2. Move feature-specific repeated forms/layout/preview/disclosure patterns into components/patterns; keep canonical shadcn primitives in components/ui. Feature implementations supply data and callbacks. Keep literal CSS values in shared styles/tokens; dynamic captured colour, scale and typography values are data applied only inside library renderers.
 3. Centralise existing Swedish/English labels and method copy without rewriting claims. Move single-language account copy and local bilingual dictionaries to i18n modules. Resource limits, identifiers, URLs, formulas/engine constants remain in their appropriate data/engine modules.
 4. Preserve regressions with existing engine/browser fixtures. Update DOM selectors to actual ARIA radio/checkbox/combobox/slider/collapsible semantics; do not weaken expected outputs, private access or scan request assertions.
 5. Fix global reset/theme conflicts before visual review: semantic Tailwind theme must compile with its import; base reset and generic link colour belong in base layer, allowing component utilities to apply. Internal radio/checkbox visuals stay16px with a44px label target.

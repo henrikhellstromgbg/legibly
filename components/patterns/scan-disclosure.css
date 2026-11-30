@@ -1,0 +1,3 @@
+.scan-section-content > * + * {
+  margin-top: var(--space-3);
+}

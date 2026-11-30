@@ -9,6 +9,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".omx/**", // Generated browser traces/reports, never product source.
     "out/**",
     "build/**",
     "next-env.d.ts",
