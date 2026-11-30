@@ -4,7 +4,7 @@ These sources come from the official shadcn/ui `new-york-v4` registry, retrieved
 `https://ui.shadcn.com/r/styles/new-york-v4/<component>.json`.
 The installed CLI's `add --help`, `add --dry-run` and `add --view` were checked first. Project configuration remains `new-york`; the current CLI resolves its Tailwind 4 registry to `new-york-v4`.
 
-Button, Input, Textarea, Label, Card, Badge, Table, Checkbox, Select, NativeSelect, Accordion, Slider, RadioGroup, Toggle/ToggleGroup, Collapsible, Progress and Separator are locally owned official component sources. Radix-backed primitives use `radix-ui`. Existing `lib/utils.ts` supplies `cn`, avoiding an additional duplicate utility package. Registry source imports are adapted to project aliases.
+Button, Input, Textarea, Label, Card, Badge, Table, Checkbox, Select, Accordion, Slider, RadioGroup, Collapsible and Progress are locally owned official component sources. Radix-backed primitives use `radix-ui`. Existing `lib/utils.ts` supplies `cn`, avoiding an additional duplicate utility package. Registry source imports are adapted to project aliases.
 
 Local adaptations:
 - Table accepts `container={false}` when the caller already supplies an accessible scrolling region.
@@ -17,4 +17,6 @@ Use semantic theme variables rather than page-specific colour values. Native lab
 - Card accepts asChild for semantic links/articles; informational cards have no shared shadow. Clickable-card elevation comes from the shared site token.
 - Default Button targets are at least44px; Input keeps16px text on desktop and mobile.
 - Progress preserves actual-count maxima and bounds its indicator to finite values.
-- All product layout/style sources live here; app/globals.css owns the global reset and theme compiler entry point. Base reset/link rules stay in the base cascade layer so component utilities work.
+- Product compositions and styles live in `components/patterns`; `components/ui` contains the canonical primitives only. `app/globals.css` owns the global reset and theme compiler entry point. Base reset/link rules stay in the base cascade layer so component utilities work.
+
+The shared theme lives in `app/theme.css`; legacy token names alias its semantic variables. Button variants own fills, borders and link treatment; sizes own control/hero/inline/swatch dimensions. Input `scale` selects control or hero height without replacing the native `size` attribute; Textarea `size="editor"` supplies the shared editor minimum height. Only captured colour previews use data-driven colours. The four global reduced-motion `!important` declarations are an intentional accessibility exception, not component styling.

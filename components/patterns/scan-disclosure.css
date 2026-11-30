@@ -1,0 +1,31 @@
+/* Shared report and account disclosure, backed by shadcn Collapsible. */
+.scan-disclosure-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--lg-control-h);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  color: var(--lg-action);
+  font: var(--lg-body);
+  font-weight: 700;
+  text-align: left;
+  white-space: normal;
+}
+.scan-disclosure-trigger > svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+.scan-disclosure-trigger[data-state="open"] > svg {
+  transform: rotate(180deg);
+}
+.lg-report-scope > h2 {
+  margin: 0;
+}
+.lg-report-scope > h2 .scan-disclosure-trigger {
+  font: var(--lg-h3);
+}
+.lg-scan-audit-tools > .scan-disclosure-trigger {
+  font: var(--lg-h3);
+}

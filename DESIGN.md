@@ -16,13 +16,13 @@ Make the scanner the primary entry point, keep useful findings free, and let rel
 Small web agencies and website owners need to understand findings, share a bounded report and make fixes. Developers need selectors, HTML and rule references. Desktop and mobile, keyboard and assistive technology are primary contexts.
 
 ## Information architecture
-Global Scan, Tools, Guides, Pricing navigation, reciprocal language switch, Privacy and Contact footer. `/report/[id]` holds pending and final states with an explicit private capability fragment. Existing tool and localised guide URLs stay stable. Private paths have no indexing, shared caching or Google collection.
+Global Scan, Tools, Guides navigation, reciprocal language switch, Privacy and Contact footer. `/report/[id]` holds pending and final states with an explicit private capability fragment. Existing tool and localised guide URLs stay stable. Private paths have no indexing, shared caching or Google collection.
 
 ## Design principles
 Use the reference hierarchy and token scale; adapt copy only for factual accuracy, localisation and existing capabilities. Keep inconclusive checks, failed pages and limited states visible. Useful functionality takes precedence over decorative parity or unsupported sales claims.
 
 ## Visual language
-Use `docs/redesign/tokens.css` values verbatim via production CSS variables. Atkinson Hyperlegible 400/700 through next/font/google; monospace only for evidence/code. Container1120px, gutter32px, sections64px, hero72px/48px, intro56px/32px, card radius16px and control height48px (hero56px). Mobile headings scale down to avoid overflow. One dark band per page maximum; underlining rather than full yellow blocks.
+Use `app/theme.css` as the semantic palette, radius and control-size source; legacy `--lg-*` names are aliases. Product compositions/styles belong in `components/patterns`; `components/ui` contains the shadcn primitives. Atkinson Hyperlegible 400/700 through next/font/google; monospace only for evidence/code. Container1120px, gutter32px, sections64px, hero72px/48px, intro56px/32px, card radius16px and control height48px (hero56px). Mobile headings scale down to avoid overflow. One dark band per page maximum; underlining rather than full yellow blocks.
 
 ## Components
 Global SiteHeader/SiteFooter, ScanLauncher, ScanJourney, ReportView, existing ColourTool and all other tool engines, existing article renderer. Root owns shared tokens/chrome/home/pricing; bounded lanes own scan navigation, report presentation and catalogue/article surfaces. Reuse source engines and APIs rather than copying mockup scripts.

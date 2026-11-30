@@ -1,0 +1,90 @@
+/* Shared account/workspace presentation. Product behavior stays in Workspace. */
+.workspace-panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--lg-line);
+  min-width: 0;
+}
+.workspace-layout-1 {
+  font: var(--lg-h3);
+  overflow-wrap: anywhere;
+}
+.workspace-stack {
+  display: grid;
+  gap: var(--space-4);
+}
+.workspace-wrap {
+  overflow-wrap: anywhere;
+}
+.workspace-layout-2 {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--lg-input-border);
+  border-radius: var(--space-2);
+  font: inherit;
+  font-size: inherit;
+}
+.workspace-fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.workspace-layout-3 {
+  margin-bottom: var(--space-2);
+}
+.workspace-row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.workspace-checkbox {
+  display: flex;
+  gap: var(--lg-radius);
+  align-items: flex-start;
+  min-height: var(--lg-control-h);
+}
+.workspace-layout-4 {
+  margin-top: var(--space-1);
+}
+.workspace-layout-5 {
+  margin-bottom: var(--space-3);
+}
+.workspace-layout-6 {
+  display: flex;
+  gap: var(--lg-radius);
+  align-items: flex-start;
+  min-height: var(--lg-control-h);
+  overflow-wrap: anywhere;
+}
+.workspace-layout-7 {
+  margin-top: var(--space-1);
+  flex-shrink: 0;
+}
+.workspace-layout-8 {
+  padding-left: var(--space-6);
+}
+.workspace-layout-9 {
+  padding-block: var(--space-8);
+}
+.workspace-layout-10 {
+  font: var(--lg-h1);
+}
+.workspace-layout-11 {
+  font: var(--lg-h3);
+}
+.workspace-layout-12 {
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.workspace-layout-13 {
+  padding-block: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.workspace-checkbox [data-slot="checkbox"],
+.workspace-layout-6 [data-slot="checkbox"] {
+  min-height: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+}
