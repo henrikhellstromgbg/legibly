@@ -46,7 +46,13 @@ for (const locale of ["sv", "en"])
       expect(button.fontWeight).toBe(700);
       expect(button.padding).toBeGreaterThanOrEqual(12);
       expect(button.height).toBeGreaterThanOrEqual(44);
-      expect(Math.abs(button.centre - width / 2)).toBeLessThanOrEqual(2);
+      const actionCentre = await page
+        .locator(".ui-section-action")
+        .evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return r.x + r.width / 2;
+        });
+      expect(Math.abs(button.centre - actionCentre)).toBeLessThanOrEqual(2);
       expect(
         await page
           .locator("a.lg-card")
