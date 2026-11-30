@@ -232,3 +232,8 @@ The new supplied design and durable private `/report/[id]` journey are prepared 
 Contact update, 30 November 2026: the owner selected `info@legibly.eu` for contact, support and privacy enquiries on both language domains. Application links are updated; this change does not configure mailbox delivery or alter DNS/email records.
 
 Email observation, 30 November 2026: a public MX query for `legibly.eu` now returns priority10 `mx01.mail.icloud.com` and `mx02.mail.icloud.com`. This supersedes the historical null-MX observation for that domain; do not restore its old null MX during a website rollback. No DNS or mailbox settings were changed for the contact/icon updates, and no message was sent. Public MX discovery does not verify the individual inbox or provide a complete zone backup.
+
+
+### Component-library review preview,30 November2026
+
+Verified protected preview:https://legibly-r7iuqyeqa-henrikhellstromgbgs-projects.vercel.app (e2f57b3, existing Legibly project/team). Both language routes and private metadata/consent boundaries pass. One actual Neon/Sandbox-backed desktop job completed with explicit partial coverage and useful evidence; details are in docs/scanner-runtime.md. No DNS, nameserver, production alias, email, plan or live-billing changes were made. Existing Vercel Pro/Neon infrastructure was reused; this verification does not estimate provider billing from request counts. No new paid service was purchased.

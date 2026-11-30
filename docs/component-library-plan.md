@@ -38,4 +38,13 @@ The initial migration exposed genuine legacy-CSS conflicts: generic reset suppre
 
 Independent reviews: Card composition/keys and actual primitive migration reviewed; one Progress accessible-name defect was corrected with aria-labelledby and then the full tool axe sweep passed. Scanner recovery reviewed with no remaining P1/P2 finding. A pre-main image-budget fixture race was corrected using a held deferred script, retaining failure/no-pass expectations; the engine policy was not weakened.
 
-See docs/scanner-runtime.md for the exact Chrome incident, bounded partial results and one successful local heavy-page retest. The new Sandbox partial-result branch has not yet been executed in a hosted VM; neither local success nor a UI preview is a claim of paid/production readiness. No production deploy, merge, DNS change or paid-service activation is authorised by this UI work.
+See docs/scanner-runtime.md for the exact Chrome incident, bounded partial results and one successful local heavy-page retest. The new Sandbox partial-result branch was subsequently verified in one actual hosted desktop job, with its private report also rendered; see the hosted record below. This is not a paid or production release. No production deploy, merge, DNS change or paid-service activation is authorised by this UI work.
+
+
+## Review preview and CI
+
+Verified implementation:e2f57b3236f2d97229be71c7739f19b9a03362c6.
+Preview:https://legibly-r7iuqyeqa-henrikhellstromgbgs-projects.vercel.app (protected,noindex).
+CI:https://github.com/henrikhellstromgbg/legibly/actions/runs/46441022862 (passed).
+
+Hosted Swedish/English page smoke passed public OG/X/canonical metadata, logo/icons, compact black acceptance, remembered choice and0Google requests; private dashboard remained without consent UI/social metadata. Actual hosted scanner and private report also passed the bounded verification in docs/scanner-runtime.md. No credentials, capabilities or customer report bodies are committed here. The screenshot gallery is updated for the actual component controls. Production/DNS/billing remain unchanged.

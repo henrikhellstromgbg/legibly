@@ -98,3 +98,6 @@ Latest protected review deployment: https://legibly-md5qwn1jq-henrikhellstromgbg
 ## Actual shadcn and local scanner recovery
 
 The owner rejected the earlier compatibility-only migration. It has been replaced with actual official shadcn/Radix controls, no unstyled escape hatch, central presentation and i18n catalogs. See docs/component-library-plan.md for the exact final owner refinements and fresh32Playwright/128axe/331unit/126copy-state evidence. Scope/link-lifetime notes are now at the report bottom, and the local worker has been refreshed with bounded partial scanning. See docs/scanner-runtime.md. These changes do not constitute a production release.
+
+
+Current verified preview: https://legibly-r7iuqyeqa-henrikhellstromgbgs-projects.vercel.app (e2f57b3). Code CI passed. Actual hosted Sandbox scan and private-report rendering now pass as recorded in docs/scanner-runtime.md; the earlier unverified-hosted limitation is resolved for this one bounded desktop test. Production is not changed.

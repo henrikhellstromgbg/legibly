@@ -1,6 +1,6 @@
 # Local scanner recovery and bounded partial coverage
 
-Verified 30 November 2026. This record does not claim new hosted Sandbox behavior has been exercised or production released.
+Verified 30 November 2026. Local recovery and the new hosted Sandbox path are verified below. No production release was performed.
 
 ## Observed local failure
 
@@ -25,7 +25,7 @@ At the resource limit, further outgoing requests are blocked and loading stops. 
 
 The200request/15MiB limits and all DNS/socket, method, origin, gateway and VM protections are unchanged. The attempted-request metric includes requests rejected after the limit; it is not a count of outbound sockets. A deterministic fixture verifies at most200outbound requests despite additional attempts.
 
-The Sandbox runner uses the same post-load/usable-DOM conditions and shared scope note, retaining its existing VM/gateway/runtime limits. Its new branch has source, syntax and integration-fixture verification; actual hosted VM execution of this change remains unverified.
+The Sandbox runner uses the same post-load/usable-DOM conditions and shared scope note, retaining its existing VM/gateway/runtime limits. Its new branch has source, syntax and integration-fixture verification, followed by the actual protected-preview Sandbox execution recorded below.
 
 ## Verification
 
@@ -41,3 +41,14 @@ The browser fixtures include a known missing label after delayed resource exhaus
 One coordinated Aftonbladet desktop retest after those checks completed in about8seconds, with5998ms of engine work. It returned1successful page test,2failed rules,16affected elements,2review checks,32passed checks within the captured state, and25captured headings. Coverage was explicitly partial. Transfer was5,516,856bytes;219attempts include blocked extra requests. These are one observed page state, not a website-wide or legal evaluation. No automatic external retries were added.
 
 Temporary local evidence logs, which contain no access tokens: `/tmp/legibly-resource-partial-final.log`, `/tmp/legibly-resource-partial-lint.log`, `/tmp/legibly-resource-partial-types.log`, `/tmp/legibly-bounded-scanner-retest.log`. The watch worker remains available; test browsers were closed.
+
+## Hosted verification
+
+Implementation e2f57b3236f2d97229be71c7739f19b9a03362c6, protected Vercel preview:
+https://legibly-r7iuqyeqa-henrikhellstromgbgs-projects.vercel.app
+
+One bounded Aftonbladet desktop job returned202, then completed through the actual hosted Sandbox with1completed/0failed page tests and explicit partial coverage. It captured2failed rules,16affected elements,2review checks,32scoped passes and25headings. Engine time10,166ms;5,440,182bytes;208attempts include requests blocked after the outbound budget. Engine tags include WCAG2/2.1/2.2AA as implemented. The same-origin boundary first rejected a non-browser probe without Origin (403); the normal same-origin request was accepted. No policy was weakened for testing.
+
+The actual private report was rendered in a browser: both findings appeared, report filter indicators were16px circles, scope/access qualifications were at the bottom, and viewing it created0new scan POSTs/0Google requests. Private consent UI and social metadata were absent. Capabilities and bypass credentials remain outside the repository. These observations verify one captured desktop state, not other pages or accessibility conformance. No further external jobs were created.
+
+Implementation CI passed: https://github.com/henrikhellstromgbg/legibly/actions/runs/46441022862 . The local development worker and UI remain available; hosted success does not publish the preview to the production domains.
