@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import puppeteer, { type Browser, type BrowserContext, type Page } from 'puppeteer-core'
+import puppeteer, { type Browser, type BrowserContext, type CDPSession, type Page } from 'puppeteer-core'
 import chromium from '@sparticuz/chromium'
 import axe, { type AxeResults, type Result } from 'axe-core'
 import { RULE_TAGS, VIEWPORTS, type Finding, type PageScan, type ScanOptions } from './scan-types.ts'
@@ -18,7 +18,12 @@ export const UNTESTED_SCOPE = [
 ]
 
 export class ScanInputError extends Error {}
+class ResourceBudgetError extends NetworkPolicyError {}
 
+// Browser startup has its own bounded budget; it must not borrow from page execution.
+// Local dev compilation or other browser work can exceed Puppeteer's former 8s limit.
+export const RESOURCE_LIMIT_SCOPE_NOTE = 'Further network requests were blocked at the resource limit. Findings and passed checks describe only the already loaded page state; omitted resources and later content were not tested.'
+export const SCAN_BROWSER_STARTUP_TIMEOUT_MS = 20000
 export const SCAN_REQUEST_LIMIT = 200
 export const SCAN_BYTE_LIMIT = 15 * 1024 * 1024
 
@@ -111,7 +116,7 @@ async function launchBrowser(proxy?: string): Promise<{ browser: Browser; remote
       ...(proxy ? [`--proxy-server=${proxy}`, '--proxy-bypass-list=<-loopback>'] : []),
     ],
     headless: true,
-    timeout: 8000,
+    timeout: SCAN_BROWSER_STARTUP_TIMEOUT_MS,
     protocolTimeout: 10000,
   })
   return { browser, remote: false }
@@ -131,6 +136,12 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
   let page: Page | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let inspection: PageInspection | undefined
+  let network: CDPSession | undefined
+  let mainLoaded = false, budgetAfterMainLoad = false
+  let checksPromise: Promise<AxeResults> | undefined
+  let inspectionPromise: Promise<PageInspection> | undefined
+  let executionDeadline: Promise<never> | undefined
+  let executionDeadlineAt = 0
   const metrics = { requests: 0, bytes: 0 }
   const blockedResources = new Set<string>()
   const inventoryNotes = new Set<string>()
@@ -138,9 +149,17 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
   let rejectPolicy!: (error: Error) => void
   const policyViolation = new Promise<never>((_, reject) => { rejectPolicy = reject })
   const stopForPolicy = (message: string) => {
-    if (policyError) return
+    if (policyError && !(policyError instanceof ResourceBudgetError)) return
     policyError = new NetworkPolicyError(message)
     rejectPolicy(policyError)
+  }
+  const stopForBudget = (message: string) => {
+    if (policyError) return
+    budgetAfterMainLoad = mainLoaded
+    policyError = new ResourceBudgetError(message)
+    blockedResources.add(message)
+    rejectPolicy(policyError)
+    void network?.send('Page.stopLoading').catch(() => {})
   }
   try {
     const session = await launchBrowser(proxy)
@@ -171,7 +190,7 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       page.on('dialog', dialog => { void dialog.dismiss().catch(() => {}) })
       page.on('requestfailed', () => { blockedResources.add('Some page resources failed to load; affected content was not fully tested.') })
       page.on('response', response => { if (response.status() >= 400) blockedResources.add('Some page resources returned an error; affected content was not fully tested.') })
-      const network = await page.createCDPSession()
+      network = await page.createCDPSession()
       await network.send('Network.enable')
       const received = new Map<string, number>()
       const countBytes = (requestId: string, bytes: number, final = false) => {
@@ -180,22 +199,22 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
         metrics.bytes += next - previous
         received.set(requestId, next)
         if (metrics.bytes > SCAN_BYTE_LIMIT) {
-          stopForPolicy('The page exceeded the 15 MiB scan byte budget.')
-          void network.send('Page.stopLoading').catch(() => {})
+          stopForBudget('The page exceeded the 15 MiB scan byte budget.')
         }
       }
       network.on('Network.dataReceived', event => countBytes(event.requestId, Math.max(event.dataLength, event.encodedDataLength)))
       network.on('Network.loadingFinished', event => countBytes(event.requestId, event.encodedDataLength, true))
       network.on('Network.responseReceived', event => {
         const length = Object.entries(event.response.headers).find(([name]) => name.toLowerCase() === 'content-length')?.[1]
-        if (Number(length) > SCAN_BYTE_LIMIT) stopForPolicy('The page exceeded the 15 MiB scan byte budget.')
+        if (Number(length) > SCAN_BYTE_LIMIT) stopForBudget('The page exceeded the 15 MiB scan byte budget.')
       })
       await page.setRequestInterception(true)
       const origins = new Map<string, Promise<URL>>()
       page.on('request', request => {
         metrics.requests++
+        if (request.isNavigationRequest() && request.frame() === page?.mainFrame()) mainLoaded = false
         void (async () => {
-          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForPolicy('The page exceeded the 200 request scan budget.')
+          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForBudget('The page exceeded the 200 request scan budget.')
           if (policyError || !['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') {
             blockedResources.add('Requests using mutation methods, media resources or exhausted budgets were blocked.')
             await request.abort(); return
@@ -221,27 +240,53 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       })
       const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 25000 })
       if (!response || response.status() >= 400) throw new Error(`The page could not be loaded${response ? ` (HTTP ${response.status()})` : ''}.`)
+      mainLoaded = true
+      if (policyError) throw policyError
       await page.waitForNetworkIdle({ idleTime: 500, timeout: 3000 }).catch(() => { blockedResources.add('Some page requests had not settled before testing; affected content may not have been tested.') })
-      const checks = await runPageChecks(page)
+      if (policyError) throw policyError
+      checksPromise = runPageChecks(page)
+      const checks = await checksPromise
+      if (policyError) throw policyError
       if (options.includeInspection !== false) {
-        try { inspection = await inspectPage(page) } catch { inventoryNotes.add('Page inventories could not be captured; they are not covered by this report.') }
+        try { inspectionPromise = inspectPage(page); inspection = await inspectionPromise } catch { inventoryNotes.add('Page inventories could not be captured; they are not covered by this report.') }
       } else { inventoryNotes.add('Detailed page inventories were not captured in this bounded monitoring run.') }
       return checks
     }
-    const result: AxeResults = await Promise.race([
-      run(),
-      policyViolation,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('The scan timed out.')), 30000)
-      }),
-    ])
+    executionDeadlineAt = Date.now() + 30000
+    executionDeadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('The scan timed out.')), 30000)
+    })
+    const result: AxeResults = await Promise.race([run(), policyViolation, executionDeadline])
     const summary = summarizeResults(result, { url: url.href, finalUrl: page?.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
     summary.inspection = inspection
     summary.coverage = blockedResources.size ? 'partial' : 'complete'
     summary.notTested.push(...blockedResources, ...inventoryNotes)
     return summary
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'The scan could not be completed.'
+    let failure = error
+    // A successfully loaded public document remains useful when later resources
+    // exhaust the budget. Never salvage failed navigation or a security boundary.
+    if (error instanceof ResourceBudgetError && budgetAfterMainLoad && mainLoaded && page && executionDeadline && Date.now() < executionDeadlineAt) {
+      const capturedPage = page
+      try {
+        return await Promise.race([(async () => {
+          await network?.send('Page.stopLoading')
+          const usable = await capturedPage.evaluate(() => document.readyState !== 'loading' && !!document.body?.innerText?.trim() && document.body.childElementCount > 0)
+          if (!usable || !mainLoaded || !(policyError instanceof ResourceBudgetError)) throw policyError || error
+          const checks = await (checksPromise || runPageChecks(capturedPage))
+          if (options.includeInspection !== false) {
+            try { inspection = await (inspectionPromise || inspectPage(capturedPage)) } catch { inventoryNotes.add('Page inventories could not be captured; they are not covered by this report.') }
+          } else inventoryNotes.add('Detailed page inventories were not captured in this bounded monitoring run.')
+          if (!mainLoaded || !(policyError instanceof ResourceBudgetError)) throw policyError || error
+          const summary = summarizeResults(checks, { url: url.href, finalUrl: capturedPage.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
+          summary.inspection = inspection
+          summary.coverage = 'partial'
+          summary.notTested.push(...blockedResources, ...inventoryNotes, RESOURCE_LIMIT_SCOPE_NOTE)
+          return summary
+        })(), executionDeadline])
+      } catch (recoveryError) { failure = recoveryError }
+    }
+    const message = failure instanceof Error ? failure.message : 'The scan could not be completed.'
     const status = /timeout|timed out/i.test(message) ? 'timeout' : /blocked|budget|ERR_BLOCKED|ERR_FAILED/i.test(message) ? 'blocked' : 'failed'
     return {
       schemaVersion: 1, url: url.href, finalUrl: page?.url() && page.url() !== 'about:blank' ? page.url() : null,

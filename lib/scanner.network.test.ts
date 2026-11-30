@@ -19,7 +19,7 @@ const original = { nodeEnv: process.env.NODE_ENV, proxy: process.env.SCAN_EGRESS
 let daemon: Browser
 const observed: { path: string; method: string; address: string }[] = []
 const html = (body: string) => `<!doctype html><html lang="en"><head><title>Read-only fixture</title></head><body><main><h1>Fixture</h1>${body}</main></body></html>`
-function fixture(path: string): { status: number; content: string; headers: Record<string, string> } {
+function fixture(path: string): { status: number; content: string; headers: Record<string, string>; holdOpen?: boolean } {
   let status = 200
   let content = html('<p>Loaded through the gateway.</p>')
   let headers: Record<string, string> = { 'content-type': 'text/html' }
@@ -39,7 +39,26 @@ function fixture(path: string): { status: number; content: string; headers: Reco
       try { navigator.serviceWorker.register('/service-worker.js') } catch {}
     </script><img src="http://127.0.0.1/private.png" alt="">`)
   } else if (path === '/request-budget') {
-    content = html(Array.from({ length: 205 }, (_, i) => `<img alt="" src="/image-${i}.gif">`).join(''))
+    // Keep DOMContentLoaded pending until the resource-budget abort stops the
+    // deferred script. Image request ordering must not decide the scan outcome.
+    content = html('<script defer src="/hold-dcl.js"></script>' + Array.from({ length: 205 }, (_, i) => `<img alt="" src="/image-${i}.gif">`).join(''))
+  } else if (path === '/hold-dcl.js') {
+    return { status: 200, content: '', headers: { 'content-type': 'application/javascript' }, holdOpen: true }
+  } else if (path === '/loaded-request-budget') {
+    content = html(`<label for="known">Known field</label><input id="known"><input id="missing-label"><script>
+      window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+        for (let i = 0; i < 205; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/late-image-' + i + '.gif'; document.body.append(image) }
+      }, 100));
+    </script>`)
+  } else if (path === '/blank-loaded-request-budget') {
+    content = `<!doctype html><html lang="en"><head><title>Blank resource fixture</title></head><body><script>
+      window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+        for (let i = 0; i < 205; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/blank-image-' + i + '.gif'; document.body.append(image) }
+      }, 100));
+    </script></body></html>`
+  } else if (path === '/denied-budget') {
+    status = 403
+    content = html('<input id="must-not-test">' + Array.from({ length: 205 }, (_, i) => `<img alt="" src="/denied-image-${i}.gif">`).join(''))
   } else if (path === '/byte-budget') {
     content = html(`<p>${'X'.repeat(16 * 1024 * 1024)}</p>`)
   } else if (path.endsWith('.gif')) {
@@ -55,7 +74,7 @@ const upstream: RequestFunction = (options, callback) => {
   req.end = (() => {
     queueMicrotask(() => {
       const result = fixture(path)
-      const response = Readable.from([Buffer.from(result.content)]) as IncomingMessage
+      const response = (result.holdOpen ? new Readable({ read() {} }) : Readable.from([Buffer.from(result.content)])) as IncomingMessage
       response.statusCode = result.status; response.headers = result.headers
       callback(response)
     })
@@ -70,7 +89,9 @@ execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days
 const tls = createTlsServer({ key: readFileSync(join(certificates, 'key.pem')), cert: readFileSync(join(certificates, 'cert.pem')) }, (req, res) => {
   observed.push({ path: req.url ?? '/', method: req.method ?? 'GET', address: '8.8.8.8' })
   const result = fixture(req.url ?? '/')
-  res.writeHead(result.status, result.headers); res.end(result.content)
+  res.writeHead(result.status, result.headers)
+  if (result.holdOpen) res.flushHeaders()
+  else res.end(result.content)
 })
 const proxy = createEgressProxy({
   // Do not fabricate a working origin for Chrome's unrelated background services.
@@ -138,6 +159,7 @@ test('a private DNS redirect is blocked by the actual gateway without reaching a
   const beforeCount = observed.length
   const result = await scanAccessibility('https://public.example.net/private-redirect')
   assert.notEqual(result.status, 'completed')
+  assert.notEqual(result.coverage, 'partial')
   assert.equal(result.violations.length, 0)
   assert.equal(result.passes.length, 0)
   assert.ok(!observed.slice(beforeCount).some(item => item.path === '/secret'))
@@ -155,9 +177,12 @@ test('public scans block POST, beacons, popups, WebSockets, workers and private 
   assert.ok(result.notTested.some(item => /blocked/i.test(item)))
 })
 
-test('request and byte budgets terminate scans instead of returning false passes', async () => {
+test('pre-navigation request and main-document byte budgets fail closed without accessibility passes', async () => {
+  const beforeCount = observed.length
   const requests = await scanAccessibility('https://public.example.net/request-budget')
+  assert.ok(observed.slice(beforeCount).some(request => request.path === '/hold-dcl.js'), 'the deferred script must hold main-document readiness')
   assert.equal(requests.status, 'blocked', requests.error)
+  assert.notEqual(requests.coverage, 'partial')
   assert.match(requests.error ?? '', /request.*budget/)
   assert.equal(requests.passes.length, 0)
   const bytes = await scanAccessibility('https://public.example.net/byte-budget')
@@ -174,4 +199,34 @@ test('site-scoped monitoring blocks cross-origin redirects before scanning the d
   assert.match(result.error ?? '', /outside the selected site/)
   assert.equal(result.passes.length, 0)
   assert.ok(!observed.slice(beforeCount).some(item => item.path === '/outside'))
+})
+
+
+test('loaded public DOM retains deterministic findings with explicit partial coverage at the request budget', async () => {
+  const beforeCount = observed.length
+  const result = await scanAccessibility('https://public.example.net/loaded-request-budget')
+  assert.equal(result.status, 'completed', result.error)
+  assert.equal(result.coverage, 'partial')
+  assert.ok(result.violations.some(finding => finding.id === 'label' && finding.nodes.some(node => node.html.includes('missing-label'))))
+  assert.ok(result.notTested.some(reason => /200 request scan budget/.test(reason)))
+  assert.ok(result.notTested.some(reason => /already loaded page state/.test(reason)))
+  assert.ok(result.inspection)
+  assert.ok(observed.slice(beforeCount).length <= 200, 'the partial scan cannot open more than the original outbound request allowance')
+})
+
+test('an HTTP-denied main page never becomes partial coverage or receives accessibility passes', async () => {
+  const result = await scanAccessibility('https://public.example.net/denied-budget')
+  assert.notEqual(result.status, 'completed')
+  assert.notEqual(result.coverage, 'partial')
+  assert.equal(result.violations.length, 0)
+  assert.equal(result.passes.length, 0)
+})
+
+
+test('a blank loaded document cannot be salvaged as a partial accessibility result', async () => {
+  const result = await scanAccessibility('https://public.example.net/blank-loaded-request-budget')
+  assert.equal(result.status, 'blocked')
+  assert.notEqual(result.coverage, 'partial')
+  assert.equal(result.violations.length, 0)
+  assert.equal(result.passes.length, 0)
 })
