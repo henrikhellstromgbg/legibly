@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import type { AnalyticsArticle } from '@/lib/analytics'
 
@@ -19,7 +20,7 @@ export function SiteHeader(props: Props) {
   return <>
     <a href="#legibly-main" className="legibly-skip-link" onClick={event => { event.preventDefault(); const target = document.getElementById('legibly-main'); target?.focus(); target?.scrollIntoView() }}>{sv ? 'Till innehållet' : 'Skip to content'}</a>
     <header className="lg-site-header"><nav className="lg-container lg-site-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}>
-      <Link className="lg-logo" href="/" aria-label={sv ? 'Legibly, startsida' : 'Legibly, home'}><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="currentColor"/><path d="M9 7v14h10" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><span>legibly</span></Link>
+      <Link className="lg-logo" href="/" aria-label={sv ? 'Legibly, startsida' : 'Legibly, home'}><Image src="/legibly-logo.svg" alt="" width={329} height={104} className="lg-logo-image" priority /></Link>
       <div className="lg-nav-links">{[['scan', '/', sv ? 'Skanna' : 'Scan'], ['tools', '/tools', sv ? 'Verktyg' : 'Tools'], ['guides', sv ? '/guider' : '/guides', sv ? 'Guider' : 'Guides'], ['pricing', '/pricing', sv ? 'Priser' : 'Pricing']].map(([key, href, title]) => <Link key={key} href={href} aria-current={section === key ? 'page' : undefined}>{title}</Link>)}</div>
       <a className="lg-language" href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{sv ? 'English' : 'Svenska'}</a>
     </nav></header>

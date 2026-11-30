@@ -65,7 +65,7 @@ h1,h2,h3 { color: var(--lg-ink); font-weight: 700; }
 .lg-site-header { background: var(--lg-surface); border-bottom: 1px solid var(--lg-line); }
 .lg-site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding-block: 20px; }
 .lg-logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-.lg-logo span { color: var(--lg-ink); }
+.lg-logo-image { display: block; width: 126px; height: auto; }
 .lg-nav-links { display: flex; flex: 1; flex-wrap: wrap; gap: 28px; }
 .lg-nav-links a,.lg-language { display: inline-flex; align-items: center; min-height: 44px; color: var(--lg-text-muted); text-decoration: none; }
 .lg-nav-links a[aria-current] { color: var(--lg-ink); font-weight: 700; }
