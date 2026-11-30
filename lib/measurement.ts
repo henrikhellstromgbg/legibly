@@ -1,5 +1,5 @@
 /** Prepared first-party aggregate events. No collector, storage, cookies or network is installed. */
-export const MEASURED_ARTICLES = ['lix-meaning', 'calculate-lix', 'improve-readability', 'counting-rules', 'reading-speaking-time', 'contrast-requirements', 'fix-contrast', 'palette-contrast', 'automated-scan-scope', 'check-accessibility', 'wcag-versions', 'ai-authorship', 'eaa-scope'] as const
+export const MEASURED_ARTICLES = ['flesch-readability', 'lix-meaning', 'calculate-lix', 'improve-readability', 'counting-rules', 'reading-speaking-time', 'contrast-requirements', 'fix-contrast', 'palette-contrast', 'automated-scan-scope', 'check-accessibility', 'wcag-versions', 'ai-authorship', 'eaa-scope'] as const
 type ArticleId = typeof MEASURED_ARTICLES[number]
 type Locale = 'sv' | 'en'
 type ToolEvent = { event: 'tool_open' | 'tool_start' | 'tool_success' | 'return_use'; locale: Locale; toolId: number }

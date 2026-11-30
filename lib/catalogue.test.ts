@@ -1,4 +1,5 @@
 import test from'node:test'
+import {existsSync} from 'node:fs'
 import assert from'node:assert/strict'
 import{TOOLS,availableTools,toolPath}from'./tool-registry.ts'
 import{ARTICLES}from'../content/articles.ts'
@@ -19,4 +20,13 @@ test('scanner links use the homepage and its alternative tool route is excluded 
  assert.equal(toolPath('accessibility-scan'),'/')
  assert.equal(toolPath('heading-outline'),'/tools/heading-outline')
  for(const locale of ['sv','en'] as const) assert.ok(buildSitemap(locale,['sv','en']).every(entry=>!entry.url.endsWith('/tools/accessibility-scan')))
+})
+
+
+test('every registered tool has a real decorative icon file', () => {
+ for (const tool of TOOLS) {
+  assert.ok(tool.icon, `${tool.slug} needs an icon`)
+  assert.match(tool.icon!, /^[a-z0-9-]+\.svg$/)
+  assert.ok(existsSync(new URL(`../public/tool-icons/${tool.icon}`, import.meta.url)), `${tool.slug}: missing icon file`)
+ }
 })

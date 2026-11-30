@@ -68,6 +68,21 @@ test('one hosted public unit awaits claim, captured evidence and final persisten
   assert.equal(f.report()?.summary.completed, 1)
 })
 
+test('public page inventory survives the checkpoint and report JSON transport', async () => {
+  const f = fixture()
+  const inspection = {
+    version: 1 as const, headings: [{ level: 1, text: 'Captured page heading', selector: 'h1', html: '<h1>Captured page heading</h1>' }],
+    images: [], links: [], forms: [], metadata: { title: 'Page', description: [], language: 'en', canonical: [], viewport: [], robots: [] },
+    mainText: 'Captured page heading', textSource: 'main' as const, totals: { headings: 1, images: 0, links: 0, forms: 0 }, truncated: [], limitations: [],
+  }
+  await processHostedJob(f.store, { scan: async (_url, options) => {
+    assert.equal(options.includeInspection, true)
+    return JSON.parse(JSON.stringify({ ...page, inspection }))
+  } })
+  assert.deepEqual(f.job.completedPages?.[0].inspection, inspection)
+  assert.deepEqual(JSON.parse(JSON.stringify(f.report())).pages[0].inspection, inspection)
+})
+
 test('multi-page job executes one missing viewport, checkpoints and stops without premature completion', async () => {
   const f = fixture({ urls: [page.url, 'https://example.com/other'], viewports: ['desktop', 'mobile'], completedPages: [page] })
   let runs = 0

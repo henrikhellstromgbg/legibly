@@ -177,7 +177,17 @@ export function convertCase(text: string, mode: CaseMode, locale: TextLocale = '
   locale = canonicalTextLanguage(locale)
   if (mode === 'lower') return text.toLocaleLowerCase(locale)
   if (mode === 'upper') return text.toLocaleUpperCase(locale)
-  const normalized = text.replace(/\p{L}[\p{L}\p{M}\p{N}'’]*/gu, word => preserveAcronyms && /^[\p{Lu}\p{N}]{2,10}$/u.test(word) ? word : word.toLocaleLowerCase(locale))
+  const commonAcronyms = new Set(['EU', 'SMS', 'PDF', 'AB', 'VD', 'USA', 'FAQ', 'WCAG', 'EAA'])
+  const paragraphs = text.split(/(\n\s*\n|\u2029)/u)
+  const mostlyUppercase = (value: string) => {
+    const letters = value.match(/\p{L}/gu) ?? []
+    return letters.length > 0 && (value.match(/\p{Lu}/gu)?.length ?? 0) > letters.length / 2
+  }
+  const mixedContextAcronyms = new Set(paragraphs.filter(part => !mostlyUppercase(part)).flatMap(part => part.match(/\b[A-Z]{2,10}\b/g) ?? []))
+  const normalized = paragraphs.map(paragraph => {
+    const upper = mostlyUppercase(paragraph)
+    return paragraph.replace(/\p{L}[\p{L}\p{M}\p{N}'’]*/gu, word => preserveAcronyms && /^[\p{Lu}\p{N}]{2,10}$/u.test(word) && (!upper || commonAcronyms.has(word) || mixedContextAcronyms.has(word)) ? word : word.toLocaleLowerCase(locale))
+  }).join('')
   if (mode === 'sentence') return normalized.replace(/(^|[.!?]\s+|\n{2,})(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase(locale))
   return normalized.replace(/(^|\s|[-–—])(\p{L})/gu, (_, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase(locale))
 }

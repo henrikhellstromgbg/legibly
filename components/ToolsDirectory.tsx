@@ -4,13 +4,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { toolPath, CATEGORIES, type ToolDefinition, type ToolLocale, type ToolCategory } from '@/lib/tool-registry'
 
-function Preview({ tool, lang }: { tool: ToolDefinition; lang: ToolLocale }) {
-  const { category, icon } = tool
-  if (icon) return <div className="lg-tool-mini lg-tool-mini-illustrated" aria-hidden="true"><Image src={`/tool-icons/${icon}`} width={240} height={100} alt="" aria-hidden="true" unoptimized draggable={false} /></div>
-  if (category === 'website') return <div className="lg-tool-mini" aria-hidden="true"><b>H1</b><span>›</span><b>H2</b><span>›</span><b className="lg-highlight">H3</b></div>
-  if (category === 'colour') return <div className="lg-tool-mini lg-tool-mini-palette" aria-hidden="true"><span /><span /><span /></div>
-  if (category === 'documentation') return <div className="lg-tool-mini" aria-hidden="true"><span className="lg-mini-check">✓</span><span>{lang === 'sv' ? 'Testa. Anteckna. Förbättra.' : 'Test. Record. Improve.'}</span></div>
-  return <div className="lg-tool-mini" aria-hidden="true"><span>{lang === 'sv' ? <>Gör texten <span className="lg-highlight">lättare att läsa</span>.</> : <>Make your text <span className="lg-highlight">easier to read</span>.</>}</span></div>
+function Preview({ tool }: { tool: ToolDefinition; lang: ToolLocale }) {
+  return <div className="lg-tool-mini lg-tool-mini-illustrated" aria-hidden="true">{tool.icon && <Image src={`/tool-icons/${tool.icon}`} width={240} height={100} alt="" aria-hidden="true" unoptimized draggable={false} />}</div>
 }
 export default function ToolsDirectory({ tools, lang }: { tools: ToolDefinition[]; lang: ToolLocale }) {
   const id = useId(), sv = lang === 'sv'

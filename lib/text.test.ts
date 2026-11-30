@@ -86,7 +86,7 @@ test('quality punctuation heuristics do not flag decimal digits as missing space
   assert.ok(textQuality('Hej,världen','sv').some(item=>item.kind==='punctuation-spacing'))
 })
 test('case conversion previews locale transformations and optionally preserves acronyms', () => {
-  assert.equal(convertCase('Hej API. NÄSTA text!','sentence','sv'), 'Hej API. NÄSTA text!')
+  assert.equal(convertCase('Hej API. NÄSTA text!','sentence','sv'), 'Hej api. Nästa text!')
   assert.equal(convertCase('Hej API. NÄSTA text!','sentence','sv',false), 'Hej api. Nästa text!')
   assert.equal(convertCase('hej världen','upper','sv'),'HEJ VÄRLDEN')
   assert.equal(convertCase('THE API GUIDE','title','en',false),'The Api Guide')
@@ -237,4 +237,13 @@ test('valid unlisted language identifiers retain generic Unicode operations inst
   assert.equal(sortLines('10\n2\n1', { locale: 'qaa-Latn' }), '1\n2\n10')
   assert.equal(convertCase('Mixed text', 'upper', 'qaa-Latn'), 'MIXED TEXT')
   assert.equal(phraseFrequency('Hello hello.', { locale: ' EN-us ' })[0].count, 2)
+})
+
+
+test('sentence case lowers uppercase paragraphs while retaining common acronyms and mixed-case acronyms', () => {
+  assert.equal(convertCase('VIKTIGT: VÅR KUNDTJÄNST HAR STÄNGT. SKICKA SMS INOM EU.', 'sentence', 'sv'), 'Viktigt: vår kundtjänst har stängt. Skicka SMS inom EU.')
+  assert.equal(convertCase('Kontakta NASA via SMS inom EU.', 'sentence', 'sv'), 'Kontakta NASA via SMS inom EU.')
+  assert.equal(convertCase('PLEASE READ THE PDF. CONTACT OUR TEAM.', 'sentence', 'en'), 'Please read the PDF. Contact our team.')
+  assert.equal(convertCase('SKICKA SMS INOM EU.', 'sentence', 'sv', false), 'Skicka sms inom eu.')
+  assert.equal(convertCase('VIKTIG INFORMATION.\n\nKontakta NASA via SMS.', 'sentence', 'sv'), 'Viktig information.\n\nKontakta NASA via SMS.')
 })

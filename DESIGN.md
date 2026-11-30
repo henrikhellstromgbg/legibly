@@ -49,3 +49,7 @@ Next16/React19, existing CSS/Tailwind and libraries only. Read installed Next do
 
 
 Tool-card illustrations: use the supplied SVG files from `public/tool-icons/`, mapped by the optional tool registry `icon` field. Each is decorative, centred in a 100px grey preview area with an empty alternative. Both locales share the same asset. Keep the existing fallback for Line sorter and Plain-text extractor, which have no supplied illustration.
+
+## Tool simplification, 30 November 2026
+
+The owner’s `legibly-verktyg-codex-prompt.md` supersedes earlier tool-page layout details. Keep every route and the shared visual tokens. Show a one-sentence intro, input and immediate results; place methods in closed disclosures. Transform tools use two columns from 900px, stacked on mobile. Copy and download are primary result actions; continuing with output offers a timed undo notice. Keep Swedish and English aligned, plain-language labels and short help (40 words above results). No visible technical jargon or prose dashes; explain technical details within methods. Preserve keyboard access, announcements, private text handling, engine logic and bounded scanner isolation. Tool-card illustrations now cover all 32 tools; missing artwork gets an empty decorative surface, never fallback prose. Numerical interpretation is descriptive, never a comprehension or compliance certificate.
