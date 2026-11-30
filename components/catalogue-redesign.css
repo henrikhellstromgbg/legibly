@@ -104,3 +104,6 @@
 .lg-compact-contrast-sample > p:first-child { margin: 0; font-size: 28px; font-weight: 700; }
 .lg-compact-contrast-sample > p + p { margin-top: 12px; font: var(--lg-body); }
 @media (max-width: 760px) { .lg-compact-contrast { grid-template-columns: minmax(0, 1fr); } }
+
+.lg-tool-mini-illustrated { height: 100px; min-height: 100px; padding: 0; }
+.lg-tool-mini-illustrated img { display: block; width: 240px; max-width: 100%; height: auto; }

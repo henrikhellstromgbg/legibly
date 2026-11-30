@@ -3,7 +3,7 @@
 ## Source of truth
 - Status: Active. Last refreshed: 2026-11-30.
 - Primary surfaces: home scanner, running/completed report, tools, guides, pricing; Swedish and English from one application.
-- Evidence: `docs/redesign/HANDOFF.md`, supplied `tokens.css`, seven `reference/*.dc.html` files; existing scanner/report models, tool catalogue, article system, privacy and analytics boundaries.
+- Evidence: `docs/redesign/tool-icons/README.md` and its supplied decorative SVGs; `docs/redesign/HANDOFF.md`, supplied `tokens.css`, seven `reference/*.dc.html` files; existing scanner/report models, tool catalogue, article system, privacy and analytics boundaries.
 - The supplied references are the approved direction. Their invented sample findings are illustrative. The handoff's Railway description is obsolete: retain Vercel Sandbox and Neon.
 
 ## Brand
@@ -46,3 +46,6 @@ Next16/React19, existing CSS/Tailwind and libraries only. Read installed Next do
 - Payment methods, tax presentation, paid entitlement/PDF offer and rescan allowance need owner confirmation before any paid offer ships; checkout remains unavailable.
 - Real screenshot geometry is not captured by the scanner; show captured element evidence, not invented on-page pins.
 - Private report navigation intentionally stops Google tracking; scan starts are measured on the public launcher, completion counts remain in the job store.
+
+
+Tool-card illustrations: use the supplied SVG files from `public/tool-icons/`, mapped by the optional tool registry `icon` field. Each is decorative, centred in a 100px grey preview area with an empty alternative. Both locales share the same asset. Keep the existing fallback for Line sorter and Plain-text extractor, which have no supplied illustration.
