@@ -76,6 +76,33 @@ function colourList(value: string) {
   return colours
 }
 
+/** A colour sample is a user-controlled graphic; the ratio and verdict stay readable outside it. */
+function ColourSample({ foreground, background, size, weight }: { foreground: string; background: string; size: number; weight: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const element = canvas.current
+    if (!element) return
+    let active = true
+    const draw = () => {
+      if (!active) return
+      const width = Math.max(1, element.clientWidth), height = Math.max(1, element.clientHeight)
+      const scale = window.devicePixelRatio || 1
+      element.width = Math.ceil(width * scale); element.height = Math.ceil(height * scale)
+      const context = element.getContext('2d')
+      if (!context) return
+      context.scale(scale, scale)
+      context.fillStyle = background; context.fillRect(0, 0, width, height)
+      context.fillStyle = foreground
+      context.font = `${weight} ${size}px ${getComputedStyle(element).fontFamily}`
+      context.textBaseline = 'middle'; context.fillText('Aa', 16, height / 2)
+    }
+    const observer = new ResizeObserver(draw); observer.observe(element)
+    draw(); void document.fonts.ready.then(draw)
+    return () => { active = false; observer.disconnect() }
+  }, [foreground, background, size, weight])
+  return <canvas ref={canvas} aria-hidden="true" data-contrast-sample style={{ display: 'block', width: '100%', height: size * 1.5 + 32, border: '1px solid var(--lg-line)', borderRadius: 8 }} />
+}
+
 /** Both public routes use the same inputs, verdicts and bounded suggestion engine. */
 function ContrastView({ lang, initialSettings, suggestionMode = false }: Omit<Props, 'slug'> & { suggestionMode?: boolean }) {
   const sv = lang === 'sv'
@@ -104,15 +131,15 @@ function ContrastView({ lang, initialSettings, suggestionMode = false }: Omit<Pr
   }
   function sample(fore: string, back: string) {
     const colours = contrastPair(fore, back, base)
-    return <div style={{ ...panel, color: formatRgb(colours.foreground), background: formatRgb(colours.background), fontSize: Number(px), fontWeight: Number(bold), lineHeight: 1.5, overflowWrap: 'anywhere' }}>{sv ? 'Så här syns texten.' : 'This is how the text looks.'}</div>
+    return <ColourSample foreground={formatRgb(colours.foreground)} background={formatRgb(colours.background)} size={Number(px)} weight={Number(bold)} />
   }
   return <div style={stack} onChangeCapture={edited}>
     <div style={grid}><ColourField label={sv ? 'Textfärg' : 'Text colour'} value={foreground} onChange={setForeground} lang={lang} /><ColourField label={sv ? 'Bakgrund' : 'Background'} value={background} onChange={setBackground} lang={lang} /></div>
     <Result lang={lang}>
       <ErrorMessage message={error} />
       {pair && <><p style={{ fontSize: 40, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>{ratio(pair.ratio, lang)}:1</p>
-        <p>{sv ? 'Brödtext' : 'Body text'}: <strong>{pair.aa ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}</strong>, {sv ? 'behöver' : 'needs'} {sv ? '4,5' : '4.5'}:1</p>
-        <p>{sv ? 'Stor text' : 'Large text'}: <strong>{pair.aaLarge ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}</strong>, {sv ? 'behöver' : 'needs'} 3:1</p>
+        <p>{sv ? 'Brödtext' : 'Body text'}: <strong>{pair.aa ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}</strong>, {sv ? 'kräver' : 'needs'} {sv ? '4,5' : '4.5'}:1</p>
+        <p>{sv ? 'Stor text' : 'Large text'}: <strong>{pair.aaLarge ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}</strong>, {sv ? 'kräver' : 'needs'} 3:1</p>
         {!suggestionMode && sample(fg, bg)}
         {!showSuggestion && !pair.aa && <div><Button onClick={() => setShowSuggestion(true)}>{sv ? 'Föreslå godkänd färg' : 'Suggest a passing colour'}</Button></div>}
         {showSuggestion && (suggestion ? <div style={stack}>
@@ -132,7 +159,7 @@ function ContrastView({ lang, initialSettings, suggestionMode = false }: Omit<Pr
       <label style={stack}>{sv ? 'Krav för färgförslaget' : 'Suggestion target'}<select value={target} onChange={event => setTarget(event.target.value)} style={input}>{[3, 4.5, 7].map(value => <option key={value} value={value}>{threshold(value, lang)}:1</option>)}</select></label>
     </More>
     <Method lang={lang}><ul style={{ paddingLeft: 22 }}>
-      <li>{sv ? 'Brödtext behöver 4,5:1. Stor text behöver 3:1. Det är kontrastkrav, inte ett intyg för hela sidan.' : 'Body text needs 4.5:1. Large text needs 3:1. A passing pair does not certify the page.'}</li>
+      <li>{sv ? 'Brödtext kräver 4,5:1. Stor text kräver 3:1. Det är kontrastkrav, inte ett intyg för hela sidan.' : 'Body text needs 4.5:1. Large text needs 3:1. A passing pair does not certify the page.'}</li>
       <li>{sv ? 'Stor text är minst 24 px, eller minst 18,67 px med teckenvikt 700. Logotyper och viss annan text har undantag.' : 'Large text is at least 24 px, or 18.67 px at weight 700. Logos and some other text have exceptions.'}</li>
       <li>{sv ? 'Vi lägger först bakgrunden över den täckande färgen, sedan texten över bakgrunden. Bedömningen använder värdet före avrundning.' : 'We place the background over the solid base, then the text over that background. Verdicts use the unrounded ratio.'}</li>
       <li>{sv ? 'Färgförslaget behåller färgton, mättnad och genomskinlighet. Vi provar 2 049 ljushetssteg och väljer närmast av de testade färger som klarar kravet.' : 'Suggestions keep hue, saturation and alpha. We test 2,049 lightness steps and choose the nearest tested colour that meets the target.'}</li>
@@ -150,7 +177,7 @@ function PaletteCheckerView({ lang }: { lang: Language }) {
     <label style={stack}>{sv ? 'Din palett, en färg per rad' : 'Your palette, one colour per line'}<textarea style={{ ...input, minHeight: 130 }} value={raw} maxLength={2000} onChange={event => setRaw(event.target.value)} spellCheck={false} /></label>
     <Result lang={lang}><ErrorMessage message={error} />{result && <>
       <label style={row}><input type="checkbox" checked={onlyPassing} onChange={event => setOnlyPassing(event.target.checked)} />{sv ? 'Visa bara par som klarar brödtext' : 'Show only pairs that pass for body text'}</label>
-      <div style={{ overflowX: 'auto', maxWidth: '100%' }} role="region" tabIndex={0} aria-label={sv ? 'Kontrastmatris' : 'Contrast matrix'}><table style={{ borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}><caption style={{ textAlign: 'left', paddingBottom: 12 }}>{sv ? 'Brödtext behöver 4,5:1.' : 'Body text needs 4.5:1.'}</caption><thead><tr><th scope="col" style={{ padding: 8 }}>{sv ? 'Färgpar' : 'Colour pair'}</th>{result.colours.map((colour, index) => <th scope="col" key={index} style={{ padding: 8 }}><Swatch colour={colour} label={`${index + 1}: ${colour}`} /></th>)}</tr></thead><tbody>{result.colours.map((colour, i) => <tr key={i}><th scope="row" style={{ padding: 8, textAlign: 'left' }}><Swatch colour={colour} label={`${i + 1}: ${colour}`} /></th>{result.colours.map((_, j) => {
+      <div style={{ overflowX: 'auto', maxWidth: '100%' }} role="region" tabIndex={0} aria-label={sv ? 'Kontrastmatris' : 'Contrast matrix'}><table style={{ borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}><caption style={{ textAlign: 'left', paddingBottom: 12 }}>{sv ? 'Brödtext kräver 4,5:1.' : 'Body text needs 4.5:1.'}</caption><thead><tr><th scope="col" style={{ padding: 8 }}>{sv ? 'Färgpar' : 'Colour pair'}</th>{result.colours.map((colour, index) => <th scope="col" key={index} style={{ padding: 8 }}><Swatch colour={colour} label={`${index + 1}: ${colour}`} /></th>)}</tr></thead><tbody>{result.colours.map((colour, i) => <tr key={i}><th scope="row" style={{ padding: 8, textAlign: 'left' }}><Swatch colour={colour} label={`${i + 1}: ${colour}`} /></th>{result.colours.map((_, j) => {
         const pair = result.pairs.find(value => value.i === Math.min(i, j) && value.j === Math.max(i, j)), hidden = onlyPassing && pair && !pair.aa
         return <td key={j} style={{ padding: 12, textAlign: 'center', whiteSpace: 'nowrap', border: '1px solid var(--lg-line)' }} aria-label={i === j ? (sv ? 'Samma färg' : 'Same colour') : hidden ? (sv ? 'Dolt par under kravet' : 'Hidden pair below target') : undefined}>{!pair || hidden ? '·' : <><span aria-label={pair.aa ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}>{pair.aa ? '✓' : '✗'}</span> {ratio(pair.ratio, lang)}:1</>}</td>
       })}</tr>)}</tbody></table></div>

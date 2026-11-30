@@ -55,3 +55,22 @@ The14 text tools receive their own Swedish/English synthetic examples from a tes
 `/exempel/demosida` is an inert, explicitly labelled fixture with deliberately missing alt/label, heading skip, ambiguous links, broken link, missing description and the same Swedish LIX passage. It is noindex, has no canonical/hreflang and is not included in sitemaps. The URL tools fill the example address without scanning automatically. Protected previews and localhost cannot be scanned as public customer targets; the UI states the demo needs public publication there. No production fixture is published or scanner isolation bypassed.
 
 Phase5 validation:315 unit tests passed,8 opt-in skips; lint/build passed. The56-case text matrix and duplicate flow passed with the new examples, including70.5→38,98/104-second reading and57/60-second speaking estimates, uppercase handling and8→4list cleaning. Colour defaults passed all4views, with actual mixed contrast outcomes and black text on green. Local demo200/noindex/no description/no canonical, missing label/alt evidence, broken404 and actual LIX70.5 were verified in both languages using the inspection engine and axe. The example button was proven fill-only with zero scan POSTs. The demo remains absent from both sitemaps.
+
+## Phase 6: enforced copy checks and CI
+
+`npm run lint:copy` is now strict and included in `.github/workflows/quality.yml` after tests/lint/build. The final core audit covers114initial/example/settings states across both languages with0findings, versus90of92baseline states. Selected option labels, legends and captions are included. Genuine user previews/evidence and closed methods are excluded; a browser fixture exercises the exact collector to prevent those exclusions from hiding product copy. The managed audit uses a free OS-assigned loopback port and fails on unexpected child exit, so an old local server cannot provide a false pass. An explicit `COPY_LINT_ORIGIN` remains available for an intentionally selected review server.
+
+| Page | Measure | Before | After | Help words before → after |
+|---|---|---:|---:|---:|
+| sv word counter | LIX |31.8|29.6|83 →7|
+| sv duplicate lines | LIX |30.7|22.7|150 →18|
+| sv broken links | LIX |40.6|23.1|51 →23|
+| en page metadata | Flesch |63.5|92.2|53 →25|
+
+Reports remain in `reports/copy-lint-before.*` and `reports/copy-lint.*`. The final collector audits more states/semantic fields than the baseline; these are scoped UI-copy checks, not a census of every possible customer result/error. No thresholds were loosened. Local315unit tests, lint and production build pass. Independent final code review APPROVE and architecture CLEAR after the collector fixes.
+
+A broader tool accessibility sweep exposed the deliberately low-contrast colour sample as text. It is now a visual colour graphic, with the actual ratio and pass/fail result retained as ordinary readable text. The low-contrast customer pair is still reported as failing. The tool footer no longer repeats the methods disclaimer. Full-surface verification and the owner’s subsequent layout refinement below remain to be completed before the final preview is recorded.
+
+## Follow-up: transform layout and simultaneous colour vision
+
+New owner scope: rebuild the five transformation layouts with aligned label/input/result columns, a shared toolbar, contextual settings and empty-state actions; capitalise every nonempty line in sentence case. Colour vision must show all3simulations together and add evidence-linked OKLab pair-distance warnings. Preserve other algorithms. Add the requested Playwright alignment regression and48screenshots (6tools×2states×2widths×2languages) with PR evidence. This follow-up does not authorise production deployment.

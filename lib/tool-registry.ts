@@ -6,7 +6,7 @@ const entries:[number,string,ToolCategory,ToolDefinition['kind'],string,string,s
 [2,"character-counter","text","text","Räkna tecken","Count characters","Tecken med och utan mellanslag.","Count characters with and without spaces.","rakna-tecken.svg"],
 [3,"reading-time","text","text","Beräkna lästid","Estimate reading time","Hur lång tid tar texten att läsa?","See how long your text may take to read.","lastid.svg"],
 [4,"speaking-time","text","text","Beräkna taltid","Estimate speaking time","Hur lång tid tar det att läsa upp texten?","See how long your script may take to say.","taltid.svg"],
-[5,"lix","text","text","LIX-räknare","LIX calculator","Hur lättläst är din svenska text?","See how easy your Swedish text is to read.","lix.svg"],
+[5,"lix","text","text","LIX-räknare","LIX calculator","Hur lätt är din svenska text att läsa?","See how easy your Swedish text is to read.","lix.svg"],
 [6,"readability","text","text","Engelsk läsbarhet","English readability","Flesch och Flesch–Kincaid för engelsk text.","Check English text with Flesch and Flesch–Kincaid.","engelsk-lasbarhet.svg"],
 [7,"text-quality","text","text","Granska textens stil","Review your writing","Hitta upprepningar, långa meningar och dubbla ord.","Find repeated words, long sentences and extra spaces.","textens-stil.svg"],
 [8,"frequency","text","text","Ord- och frasfrekvens","Word and phrase frequency","Se vilka ord och fraser du upprepar.","See which words and phrases you repeat.","frekvens.svg"],

@@ -31,6 +31,8 @@ try {
     const defaultContrast = await page.$eval('[data-tool-result]', el => el.textContent)
     assert.match(defaultContrast, sv ? /Brödtext: Underkänd/ : /Body text: Fail/)
     assert.match(defaultContrast, sv ? /Stor text: Godkänd/ : /Large text: Pass/)
+    assert.ok(await page.$$eval('[data-contrast-sample]', samples => samples.length > 0 && samples.every(sample => sample.getAttribute('aria-hidden') === 'true')))
+    assert.ok(await page.$$eval('[data-tool-result] > p', paragraphs => paragraphs.some(paragraph => /Underkänd|Fail/.test(paragraph.textContent) && !paragraph.closest('[aria-hidden=true]'))))
     await visit('contrast', '&foreground=%23777777&background=%23ffffff')
     await page.waitForFunction(value => document.querySelector('[data-tool-result]')?.textContent.includes(value), {}, sv ? '4,5:1' : '4.5:1')
     assert.match(await page.$eval('[data-tool-result]', el => el.textContent), sv ? /Brödtext: Underkänd/ : /Body text: Fail/)
