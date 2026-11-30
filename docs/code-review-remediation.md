@@ -51,3 +51,9 @@ Final checks completed:
 - After deleting obsolete native-summary styles, rebuilt production and repeated Playwright: **34/34 passed**. Final TypeScript, ESLint and diff whitespace checks passed. Full tool and copy checks used the preceding build; the subsequent CSS deletion affects only native summary elements that no longer exist in the product. Report/consent/layout checks used the final build.
 
 No new dependency was installed in the project. The numeric engines, worker architecture, quotas, scan networking and release gates are unchanged. The preview smoke result and review URL follow in the final delivery record.
+
+## Follow-up: homepage illustration cards and All tools
+
+Removed the inherited registry Card padding/gap from the five illustration cards using a shared `layout="media"` option. Illustrations now meet the top border directly, while the copy retains its own content padding. Other Card layouts keep their default spacing. The centred All tools action now uses Button `size="control"`: 16px, weight700.
+
+Verified the regression first against the old rendered button (failed at14px), then passed all four site-control browser cases (Swedish/English,390/1280), including all five illustration top offsets≤1px and zero illustration/content gap. Production build, ESLint and UI guard passed; local screenshot inspected. No engine or production change.

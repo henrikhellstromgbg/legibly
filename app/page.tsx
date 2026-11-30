@@ -65,8 +65,8 @@ export default async function Home() {
           <h2>{uiCopy("page-what-the-scan-checks", sv)}</h2>
           <div className="lg-check-grid">
             {checks.map(([title, description, visual]) => (
-              <Card asChild key={title}>
-                <article className="lg-check-card" key={title}>
+              <Card asChild layout="media" key={title}>
+                <article className="lg-check-card">
                   <div
                     className={`lg-mini lg-mini-${title === checks[0][0] ? "headings" : title === checks[1][0] ? "image" : title === checks[2][0] ? "form" : title === checks[3][0] ? "link" : "text"}`}
                     aria-hidden="true"
@@ -170,7 +170,7 @@ export default async function Home() {
           ))}
         </div>
         <div className="ui-section-action">
-          <Button asChild>
+          <Button asChild size="control">
             <Link href="/tools">{uiCopy("page-all-tools", sv)}</Link>
           </Button>
         </div>

@@ -20,3 +20,5 @@ Use semantic theme variables rather than page-specific colour values. Native lab
 - Product compositions and styles live in `components/patterns`; `components/ui` contains the canonical primitives only. `app/globals.css` owns the global reset and theme compiler entry point. Base reset/link rules stay in the base cascade layer so component utilities work.
 
 The shared theme lives in `app/theme.css`; legacy token names alias its semantic variables. Button variants own fills, borders and link treatment; sizes own control/hero/inline/swatch dimensions. Input `scale` selects control or hero height without replacing the native `size` attribute; Textarea `size="editor"` supplies the shared editor minimum height. Only captured colour previews use data-driven colours. The four global reduced-motion `!important` declarations are an intentional accessibility exception, not component styling.
+
+Card `layout="media"` removes outer vertical padding and inter-section gaps for edge-to-edge illustrations; the content section supplies its own padding. Default cards retain registry spacing.
