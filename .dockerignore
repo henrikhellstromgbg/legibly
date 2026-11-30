@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.data
+.env*
+*.log
+*.tsbuildinfo
+research
+legibly-prompt.txt
+CLAUDE.md
+docs/compliance-memory-plan.md

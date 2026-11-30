@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legibly home and scan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFCFB}
+a{color:#1E56B8}a:hover{color:#163F8A}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1E56B8;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#17212B;background:#FBFCFB;min-height:100vh">
+
+<header style="border-bottom:1px solid #E6EAEE;background:#FFFFFF">
+<nav aria-label="Main" style="max-width:1120px;margin:0 auto;padding:20px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:32px">
+<a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#17212B;font-weight:700;font-size:22px;letter-spacing:-0.01em">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#1E56B8"></rect><path d="M9 7v14h10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+legibly</a>
+<div style="display:flex;flex-wrap:wrap;gap:28px;font-size:16px;flex-grow:1">
+<a href="Main.dc.html" aria-current="page" style="color:#17212B;text-decoration:none;font-weight:700">Scan</a>
+<a href="Tools.dc.html" style="color:#4A5866;text-decoration:none">Tools</a>
+<a href="Guides.dc.html" style="color:#4A5866;text-decoration:none">Guides</a>
+<a href="Pricing.dc.html" style="color:#4A5866;text-decoration:none">Pricing</a>
+</div>
+<a href="#" lang="sv" style="color:#4A5866;text-decoration:none;font-size:15px">Svenska</a>
+</nav>
+</header>
+
+<main>
+<section style="max-width:760px;margin:0 auto;padding:72px 32px 48px;text-align:center">
+<h1 style="margin:0;font-size:64px;line-height:1.05;letter-spacing:-0.03em;font-weight:700">Find accessibility <mark style="background:transparent;color:inherit;box-shadow:inset 0 -0.34em 0 #FFE27A;padding:0 4px">issues</mark> on your website</h1>
+<p style="margin:16px auto 0;max-width:520px;font-size:20px;line-height:1.5;color:#4A5866">Free page scan. No account, no email. Results in under a minute.</p>
+
+<form id="scanner" onSubmit="{{ submit }}" style="margin:32px auto 0;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(23,33,43,0.04),0 12px 32px rgba(23,33,43,0.06);text-align:left;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="url" style="font-size:15px;font-weight:700">Page URL</label>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<input id="url" type="url" placeholder="https://example.com" style="flex:1 1 320px;min-width:0;height:56px;box-sizing:border-box;padding:0 18px;font:inherit;font-size:18px;color:#17212B;border:1px solid #C9D1D9;border-radius:10px;background:#FFFFFF">
+<a href="Scanning.dc.html" style="height:56px;padding:0 28px;display:flex;align-items:center;font-size:18px;font-weight:700;color:#FFFFFF;background:#1E56B8;border-radius:10px;text-decoration:none">Check the page</a>
+</div>
+</div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+<legend style="float:left;font-size:15px;color:#4A5866;margin-right:8px">Viewport</legend>
+<div style="display:flex;gap:4px;padding:4px;background:#F1F4F7;border-radius:10px">
+<button type="button" onClick="{{ pickDesktop }}" aria-pressed="{{ desktopPressed }}" style="{{ desktopStyle }}">Desktop 1280</button>
+<button type="button" onClick="{{ pickMobile }}" aria-pressed="{{ mobilePressed }}" style="{{ mobileStyle }}">Mobile 390</button>
+</div>
+</fieldset>
+</form>
+<p style="margin:20px 0 0;font-size:14px;color:#5B6875">We open no menus, click no buttons and submit no forms. Reports are stored privately for a limited time.</p>
+</section>
+
+<section aria-label="Example of a scanned page" style="max-width:1080px;margin:0 auto;padding:0 32px 72px">
+<div style="background:#FFFFFF;border:1px solid #E1E6EB;border-radius:20px;box-shadow:0 24px 60px rgba(23,33,43,0.08);overflow:hidden">
+<div aria-hidden="true" style="height:44px;background:#F4F6F8;border-bottom:1px solid #E6EAEE;display:flex;align-items:center;gap:8px;padding:0 18px">
+<span style="width:10px;height:10px;border-radius:5px;background:#D5DCE3"></span><span style="width:10px;height:10px;border-radius:5px;background:#D5DCE3"></span><span style="width:10px;height:10px;border-radius:5px;background:#D5DCE3"></span>
+<span style="margin-left:16px;padding:4px 14px;border-radius:999px;background:#FFFFFF;font-size:13px;color:#5B6875">example.com/contact</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:40px;padding:36px">
+<div aria-hidden="true" style="flex:2 1 420px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="height:24px;width:70%;border-radius:6px;background:#DDE3E9"></div>
+<div style="height:10px;width:95%;border-radius:5px;background:#F0F2F5"></div>
+<div style="height:10px;width:80%;border-radius:5px;background:#F0F2F5"></div>
+<div style="position:relative;margin-top:12px;height:150px;border-radius:12px;background:#EEF1F4">
+<span style="position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:15px;background:#A3241A;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #FFFFFF">2</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="position:relative;height:44px;border:1px solid #C9D1D9;border-radius:8px;box-shadow:0 0 0 3px #FFE27A">
+<span style="position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:15px;background:#A3241A;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #FFFFFF">1</span>
+</div>
+<div style="height:44px;border:1px solid #C9D1D9;border-radius:8px"></div>
+<div style="height:44px;width:50%;border-radius:8px;background:#C7D6F2"></div>
+<div style="position:relative;margin-top:8px;display:flex;flex-direction:column;gap:10px">
+<div style="height:10px;width:90%;border-radius:5px;background:#F6F7F9"></div>
+<div style="height:10px;width:70%;border-radius:5px;background:#F6F7F9"></div>
+<span style="position:absolute;top:-16px;right:-12px;width:30px;height:30px;border-radius:15px;background:#9A4A00;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #FFFFFF">3</span>
+</div>
+</div>
+</div>
+<ol style="flex:1 1 260px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px">
+<li style="display:flex;gap:12px"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:13px;background:#A3241A;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div><p style="margin:0;font-size:13px;font-weight:700;color:#A3241A">Critical</p><p style="margin:2px 0 0;font-size:16px">Email field has no label</p></div></li>
+<li style="display:flex;gap:12px"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:13px;background:#A3241A;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div><p style="margin:0;font-size:13px;font-weight:700;color:#A3241A">Critical</p><p style="margin:2px 0 0;font-size:16px">Image is missing alt text</p></div></li>
+<li style="display:flex;gap:12px"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:13px;background:#9A4A00;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div><p style="margin:0;font-size:13px;font-weight:700;color:#9A4A00">Serious</p><p style="margin:2px 0 0;font-size:16px">Text contrast 2.9:1</p></div></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="checks" style="background:#FFFFFF;border-top:1px solid #E6EAEE;border-bottom:1px solid #E6EAEE">
+<div style="max-width:1120px;margin:0 auto;padding:64px 32px">
+<h2 id="checks" style="margin:0;font-size:36px;letter-spacing:-0.01em">What the scan checks</h2>
+<div style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px">
+<div style="border:1px solid #E1E6EB;border-radius:16px;overflow:hidden">
+<div aria-hidden="true" style="height:120px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:18px"><span>H1</span><span style="color:#8995A1">›</span><span>H2</span><span style="color:#8995A1">›</span><span style="padding:2px 6px;border-radius:6px;box-shadow:inset 0 -0.4em 0 #FFE27A">H4</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px">Headings</h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Skipped levels and empty headings.</p></div></div>
+<div style="border:1px solid #E1E6EB;border-radius:16px;overflow:hidden">
+<div aria-hidden="true" style="height:120px;background:#F4F6F8;display:flex;align-items:center;justify-content:center"><div style="width:96px;height:64px;border-radius:8px;background:#DDE3E9;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-sizing:border-box"><span style="font-family:monospace;font-size:13px;background:#FFE27A;padding:1px 5px;border-radius:4px">alt=""</span></div></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px">Images</h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Missing or unhelpful alt text.</p></div></div>
+<div style="border:1px solid #E1E6EB;border-radius:16px;overflow:hidden">
+<div aria-hidden="true" style="height:120px;background:#F4F6F8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span style="width:120px;height:10px;border-radius:4px;border:2px dashed #E0A400;box-sizing:border-box"></span><span style="width:120px;height:32px;border-radius:6px;background:#FFFFFF;border:1px solid #C9D1D9"></span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px">Forms</h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Labels, errors and required fields.</p></div></div>
+<div style="border:1px solid #E1E6EB;border-radius:16px;overflow:hidden">
+<div aria-hidden="true" style="height:120px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;font-size:20px;color:#1E56B8;text-decoration:underline"><span style="box-shadow:inset 0 -0.4em 0 #FFE27A;padding:0 4px">Click here</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px">Links</h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Vague link text and empty links.</p></div></div>
+<div style="border:1px solid #E1E6EB;border-radius:16px;overflow:hidden">
+<div aria-hidden="true" style="height:120px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;gap:16px;font-size:40px;font-weight:700"><span style="color:#C3CAD1">Aa</span><span style="color:#17212B">Aa</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px">Text</h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Contrast, language and sizing.</p></div></div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="how" style="background:#17212B;color:#FFFFFF">
+<div style="max-width:1120px;margin:0 auto;padding:64px 32px">
+<h2 id="how" style="margin:0;font-size:36px;letter-spacing:-0.01em">How it works</h2>
+<ol style="list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px">
+<li style="display:flex;gap:16px"><span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:20px;background:#FFE27A;color:#17212B;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><div><h3 style="margin:6px 0 0;font-size:19px">Scan a page</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#B9C3CD">Paste a public URL and pick desktop or mobile.</p></div></li>
+<li style="display:flex;gap:16px"><span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:20px;background:#FFE27A;color:#17212B;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><div><h3 style="margin:6px 0 0;font-size:19px">Review by priority</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#B9C3CD">Issues grouped by area, most serious first.</p></div></li>
+<li style="display:flex;gap:16px"><span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:20px;background:#FFE27A;color:#17212B;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><div><h3 style="margin:6px 0 0;font-size:19px">Fix and rescan</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#B9C3CD">Use the tools and guides, then check again.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section aria-labelledby="pricing" style="background:#FFFFFF;border-top:1px solid #E6EAEE;border-bottom:1px solid #E6EAEE">
+<div style="max-width:1120px;margin:0 auto;padding:64px 32px">
+<h2 id="pricing" style="margin:0;font-size:36px;letter-spacing:-0.01em">Free to start, one price for the full report</h2>
+<div style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
+<div style="border:1px solid #E1E6EB;border-radius:16px;padding:28px">
+<h3 style="margin:0;font-size:22px">Free scan</h3>
+<p style="margin:8px 0 0;font-size:32px;font-weight:700">€0</p>
+<ul style="margin:16px 0 0;padding-left:20px;font-size:16px;line-height:1.8;color:#2E3B47">
+<li>Issue count per area</li>
+<li>Top issues with fixes</li>
+<li>No account needed</li>
+</ul>
+</div>
+<div style="border:2px solid #1E56B8;border-radius:16px;padding:27px">
+<h3 style="margin:0;font-size:22px">Full report</h3>
+<p style="margin:8px 0 0;font-size:32px;font-weight:700">€9.90 <span style="font-size:16px;font-weight:400;color:#4A5866">per page</span></p>
+<ul style="margin:16px 0 0;padding-left:20px;font-size:16px;line-height:1.8;color:#2E3B47">
+<li>Every issue with the affected element</li>
+<li>Fix guidance for developers</li>
+<li>PDF to share with your team</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="tools" style="max-width:1120px;margin:0 auto;padding:64px 32px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:16px">
+<h2 id="tools" style="margin:0;font-size:36px;letter-spacing:-0.01em">Tools for the fixes</h2>
+<a href="Tools.dc.html" style="font-size:17px;font-weight:700;text-decoration:none">All tools</a>
+</div>
+<div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+<a href="Tools.dc.html" style="display:block;padding:28px;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;text-decoration:none;color:#17212B"><h3 style="margin:0;font-size:19px">Colour contrast</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Test text and background pairs.</p></a>
+<a href="#" style="display:block;padding:28px;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;text-decoration:none;color:#17212B"><h3 style="margin:0;font-size:19px">Text readability</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Check plain language and length.</p></a>
+<a href="Guides.dc.html" style="display:block;padding:28px;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;text-decoration:none;color:#17212B"><h3 style="margin:0;font-size:19px">Practical guides</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Short how-tos for common fixes.</p></a>
+</div>
+<p style="margin:16px 0 0;font-size:14px;color:#5B6875">Text and images you paste stay in your browser.</p>
+</section>
+</main>
+
+<footer style="border-top:1px solid #E6EAEE;background:#FFFFFF">
+<div style="max-width:1120px;margin:0 auto;padding:40px 32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;font-size:14px;color:#5B6875">
+<p style="margin:0;max-width:560px;line-height:1.6">An automated scan tests one page state. Results support fixes and review but do not certify accessibility or legal compliance.</p>
+<div style="display:flex;gap:24px"><a href="#" style="color:#4A5866">Privacy</a><a href="#" style="color:#4A5866">Contact</a><a href="#" lang="sv" style="color:#4A5866">Svenska</a></div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const vp = (this.state && this.state.vp) || 'desktop';
+    const on = 'height:40px;padding:0 16px;font:inherit;font-size:15px;font-weight:700;border:0;border-radius:8px;cursor:pointer;background:#FFFFFF;color:#17212B;box-shadow:0 1px 2px rgba(23,33,43,0.12)';
+    const off = 'height:40px;padding:0 16px;font:inherit;font-size:15px;border:0;border-radius:8px;cursor:pointer;background:transparent;color:#4A5866';
+    return {
+      desktopStyle: vp === 'desktop' ? on : off,
+      mobileStyle: vp === 'mobile' ? on : off,
+      desktopPressed: vp === 'desktop' ? 'true' : 'false',
+      mobilePressed: vp === 'mobile' ? 'true' : 'false',
+      viewportLabel: vp === 'desktop' ? 'desktop' : 'mobile',
+      scanned: !!(this.state && this.state.scanned),
+      pickDesktop: () => this.setState({ vp: 'desktop' }),
+      pickMobile: () => this.setState({ vp: 'mobile' }),
+      submit: (e) => { e.preventDefault(); this.setState({ scanned: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

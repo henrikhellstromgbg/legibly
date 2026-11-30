@@ -1,0 +1,805 @@
+{
+  "observedAt": "2026-11-29T18:18:30.170497+00:00",
+  "scope": "Bounded public DNS lookup before authorised cutover; not a complete zone export",
+  "records": [
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tNS\tns01.one.com.\nlegibly.se.\t\t14400\tIN\tNS\tns02.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110801 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.se CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com resend._domainkey.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com _dmarc.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; connection timed out; no servers could be reached",
+      "status": 9,
+      "retry": {
+        "at": "2026-11-29T18:26:40.873Z",
+        "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com _dmarc.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+        "status": 0
+      }
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tNS\tns01.one.com.\nlegibly.se.\t\t14400\tIN\tNS\tns02.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110801 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.se CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com resend._domainkey.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com _dmarc.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; connection timed out; no servers could be reached",
+      "status": 9,
+      "retry": {
+        "at": "2026-11-29T18:26:40.916Z",
+        "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com _dmarc.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+        "status": 0
+      }
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tNS\tns01.one.com.\nlegibly.se.\t\t14400\tIN\tNS\tns02.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110801 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.se CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 resend._domainkey.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 _dmarc.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tNS\tns01.one.com.\nlegibly.se.\t\t14400\tIN\tNS\tns02.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110801 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.se A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.se.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.se AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.se CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.se MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 resend._domainkey.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 _dmarc.legibly.se TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tNS\tns01.one.com.\nlegibly.eu.\t\t14400\tIN\tNS\tns02.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110601 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.eu CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com resend._domainkey.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com _dmarc.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tNS\tns02.one.com.\nlegibly.eu.\t\t14400\tIN\tNS\tns01.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110601 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.eu CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com resend._domainkey.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com _dmarc.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; connection timed out; no servers could be reached",
+      "status": 9,
+      "retry": {
+        "at": "2026-11-29T18:26:40.946Z",
+        "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com _dmarc.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+        "status": 0
+      }
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tNS\tns01.one.com.\nlegibly.eu.\t\t14400\tIN\tNS\tns02.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110601 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.eu CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 resend._domainkey.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 _dmarc.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "NS",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu NS +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tNS\tns02.one.com.\nlegibly.eu.\t\t14400\tIN\tNS\tns01.one.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "SOA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu SOA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t14400\tIN\tSOA\tns01.one.com. hostmaster.one.com. 2026110601 14400 3600 1209600 600",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu CAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.eu A +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd\nwww.legibly.eu.\t\t600\tIN\tA\t46.30.211.38",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.eu AAAA +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.eu CNAME +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.eu MX +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 resend._domainkey.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 _dmarc.legibly.eu TXT +noall +answer +time=3 +tries=1\n; (1 server found)\n;; global options: +cmd",
+      "status": 0
+    }
+  ]
+}

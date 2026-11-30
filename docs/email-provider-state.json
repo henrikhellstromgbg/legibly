@@ -1,0 +1,39 @@
+{
+  "source": "Read-only existing Resend integration; no messages sent",
+  "domains": [
+    {
+      "name": "legibly.se",
+      "status": "verified",
+      "region": "eu-west-1",
+      "records": [
+        {
+          "record": "DKIM",
+          "name": "resend._domainkey",
+          "value": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB",
+          "type": "TXT",
+          "status": "verified",
+          "ttl": "Auto"
+        },
+        {
+          "record": "SPF",
+          "name": "send",
+          "type": "MX",
+          "ttl": "Auto",
+          "status": "verified",
+          "value": "feedback-smtp.eu-west-1.amazonses.com",
+          "priority": 10
+        },
+        {
+          "record": "SPF",
+          "name": "send",
+          "value": "v=spf1 include:amazonses.com ~all",
+          "type": "TXT",
+          "ttl": "Auto",
+          "status": "verified"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "error": null
+}

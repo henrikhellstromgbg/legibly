@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legibly guides</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFCFB}
+a{color:#1E56B8}a:hover{color:#163F8A}
+summary{cursor:pointer}
+</style>
+</helmet>
+<div style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#17212B;background:#FBFCFB;min-height:100vh">
+<header style="border-bottom:1px solid #E6EAEE;background:#FFFFFF">
+<nav aria-label="Main" style="max-width:1120px;margin:0 auto;padding:18px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:32px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#17212B;font-weight:700;font-size:22px">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#1E56B8"></rect><path d="M9 7v14h10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+legibly</a>
+<div style="display:flex;flex-wrap:wrap;gap:28px;font-size:16px;flex-grow:1">
+<a href="Main.dc.html" style="color:#4A5866;text-decoration:none">Scan</a>
+<a href="Tools.dc.html" style="color:#4A5866;text-decoration:none">Tools</a>
+<a href="Guides.dc.html" aria-current="page" style="color:#17212B;text-decoration:none;font-weight:700">Guides</a>
+<a href="Pricing.dc.html" style="color:#4A5866;text-decoration:none">Pricing</a>
+</div>
+<a href="#" lang="sv" style="color:#4A5866;text-decoration:none;font-size:15px">Svenska</a>
+</nav>
+</header>
+<section style="max-width:1120px;margin:0 auto;padding:56px 32px 32px">
+<h1 style="margin:0;font-size:48px;letter-spacing:-0.02em;line-height:1.1">Practical <span style="box-shadow:inset 0 -0.34em 0 #FFE27A;padding:0 4px">guides</span></h1>
+<p style="margin:12px 0 0;max-width:600px;font-size:19px;line-height:1.5;color:#4A5866">Short how-tos for the issues the scan finds. Each report issue links to its guide.</p>
+</section>
+<main style="max-width:1120px;margin:0 auto;padding:0 32px 64px;display:flex;flex-direction:column;gap:28px">
+<form role="search" onSubmit="{{ noop }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:6px"><label for="q" style="font-size:15px;font-weight:700">Search guides</label>
+<input id="q" type="search" placeholder="For example: alt text" style="height:52px;box-sizing:border-box;padding:0 16px;font:inherit;font-size:17px;border:1px solid #C9D1D9;border-radius:10px"></div>
+</form>
+<div role="group" aria-label="Filter by topic" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" aria-pressed="true" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#17212B;color:#FFFFFF;border:1px solid #17212B;font-weight:700">All</button><button type="button" aria-pressed="false" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#FFFFFF;color:#2E3B47;border:1px solid #C9D1D9">Forms</button><button type="button" aria-pressed="false" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#FFFFFF;color:#2E3B47;border:1px solid #C9D1D9">Images</button><button type="button" aria-pressed="false" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#FFFFFF;color:#2E3B47;border:1px solid #C9D1D9">Text</button><button type="button" aria-pressed="false" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#FFFFFF;color:#2E3B47;border:1px solid #C9D1D9">Links</button><button type="button" aria-pressed="false" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#FFFFFF;color:#2E3B47;border:1px solid #C9D1D9">Headings</button><button type="button" aria-pressed="false" style="height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer;background:#FFFFFF;color:#2E3B47;border:1px solid #C9D1D9">EU law</button></div>
+<a href="#" style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:28px;border-radius:16px;background:#17212B;color:#FFFFFF;text-decoration:none">
+<div aria-hidden="true" style="flex:none;width:120px;height:120px;border-radius:14px;background:#FFE27A;display:flex;align-items:center;justify-content:center;color:#17212B;font-size:34px;font-weight:700">EAA</div>
+<div style="flex:1 1 360px"><p style="margin:0;font-size:14px;color:#B9C3CD">EU law · 8 min</p><h2 style="margin:6px 0 0;font-size:28px;letter-spacing:-0.01em">The European Accessibility Act for small businesses</h2><p style="margin:8px 0 0;font-size:17px;line-height:1.5;color:#D3DAE1">Who it covers, what it requires and where to start.</p></div>
+</a>
+<section aria-labelledby="all"><h2 id="all" style="margin:0 0 8px;font-size:24px">All guides</h2>
+<ul style="list-style:none;margin:0;padding:0;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;overflow:hidden"><li><a href="#" style="display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:#17212B;border-top:1px solid #EEF1F4">
+<span style="flex:none;width:84px;font-size:14px;color:#4A5866">Forms</span><span style="flex:1;font-size:18px;font-weight:700">How to label form fields</span><span style="font-size:14px;color:#4A5866">4 min</span></a></li><li><a href="#" style="display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:#17212B;border-top:1px solid #EEF1F4">
+<span style="flex:none;width:84px;font-size:14px;color:#4A5866">Images</span><span style="flex:1;font-size:18px;font-weight:700">Writing useful alt text</span><span style="font-size:14px;color:#4A5866">5 min</span></a></li><li><a href="#" style="display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:#17212B;border-top:1px solid #EEF1F4">
+<span style="flex:none;width:84px;font-size:14px;color:#4A5866">Text</span><span style="flex:1;font-size:18px;font-weight:700">Fixing low colour contrast</span><span style="font-size:14px;color:#4A5866">3 min</span></a></li><li><a href="#" style="display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:#17212B;border-top:1px solid #EEF1F4">
+<span style="flex:none;width:84px;font-size:14px;color:#4A5866">Links</span><span style="flex:1;font-size:18px;font-weight:700">Link text that makes sense alone</span><span style="font-size:14px;color:#4A5866">3 min</span></a></li><li><a href="#" style="display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:#17212B;border-top:1px solid #EEF1F4">
+<span style="flex:none;width:84px;font-size:14px;color:#4A5866">Headings</span><span style="flex:1;font-size:18px;font-weight:700">Building a logical heading order</span><span style="font-size:14px;color:#4A5866">4 min</span></a></li><li><a href="#" style="display:flex;align-items:center;gap:16px;padding:18px 20px;text-decoration:none;color:#17212B;border-top:1px solid #EEF1F4">
+<span style="flex:none;width:84px;font-size:14px;color:#4A5866">Forms</span><span style="flex:1;font-size:18px;font-weight:700">Error messages everyone can use</span><span style="font-size:14px;color:#4A5866">5 min</span></a></li></ul></section>
+</main>
+<footer style="border-top:1px solid #E6EAEE;background:#FFFFFF">
+<div style="max-width:1120px;margin:0 auto;padding:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;font-size:14px;color:#5B6875">
+<p style="margin:0;max-width:560px;line-height:1.6">An automated scan tests one page state. Results support fixes and review but do not certify accessibility or legal compliance.</p>
+<div style="display:flex;gap:24px"><a href="#" style="color:#4A5866">Privacy</a><a href="#" style="color:#4A5866">Contact</a><a href="#" lang="sv" style="color:#4A5866">Svenska</a></div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() { return { noop: (e) => e.preventDefault() }; }
+}
+</script>
+</body>
+</html>

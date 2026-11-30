@@ -1,0 +1,17 @@
+.content-section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+.content-section > .content-section-heading {
+  margin: 0;
+  font: var(--lg-h3);
+  color: var(--foreground);
+}
+
+.content-section-body {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}

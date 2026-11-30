@@ -1,0 +1,10 @@
+.git
+.data
+.env*
+research
+legibly-prompt.txt
+CLAUDE.md
+docs
+*.log
+*.tsbuildinfo
+.omx/

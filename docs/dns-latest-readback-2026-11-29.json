@@ -1,0 +1,135 @@
+{
+  "checkedAt": "2026-11-29T18:51:59.281Z",
+  "results": [
+    {
+      "server": "ns01.one.com",
+      "host": "legibly.se",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "ns01.one.com",
+      "host": "legibly.eu",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "ns02.one.com",
+      "host": "legibly.se",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "ns02.one.com",
+      "host": "legibly.eu",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "1.1.1.1",
+      "host": "legibly.se",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "1.1.1.1",
+      "host": "legibly.eu",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "8.8.8.8",
+      "host": "legibly.se",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    },
+    {
+      "server": "8.8.8.8",
+      "host": "legibly.eu",
+      "answers": [
+        "216.150.1.1",
+        "216.150.16.1"
+      ]
+    }
+  ],
+  "previous": {
+    "checkedAt": "2026-11-29T18:48:07.564Z",
+    "results": [
+      {
+        "server": "ns01.one.com",
+        "host": "legibly.se",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      },
+      {
+        "server": "ns01.one.com",
+        "host": "legibly.eu",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      },
+      {
+        "server": "ns02.one.com",
+        "host": "legibly.se",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      },
+      {
+        "server": "ns02.one.com",
+        "host": "legibly.eu",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      },
+      {
+        "server": "1.1.1.1",
+        "host": "legibly.se",
+        "answers": []
+      },
+      {
+        "server": "1.1.1.1",
+        "host": "legibly.eu",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      },
+      {
+        "server": "8.8.8.8",
+        "host": "legibly.se",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      },
+      {
+        "server": "8.8.8.8",
+        "host": "legibly.eu",
+        "answers": [
+          "216.150.1.1",
+          "216.150.16.1"
+        ]
+      }
+    ]
+  }
+}

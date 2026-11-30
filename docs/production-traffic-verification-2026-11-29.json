@@ -1,0 +1,240 @@
+{
+  "checkedAt": "2026-11-29T18:51:41.719Z",
+  "deployment": "dpl_Ffx5k49sGdaXLvtKnnBm9EYYALGT",
+  "analytics": [
+    {
+      "host": "legibly.eu",
+      "noGoogleBeforeConsent": true,
+      "events": [
+        "page_view",
+        "tool_open",
+        "tool_success"
+      ],
+      "locations": [
+        "https://legibly.eu/tools/contrast",
+        "https://legibly.eu/tools/contrast",
+        "https://legibly.eu/tools/contrast"
+      ],
+      "collectorStatuses": [
+        204,
+        204,
+        204
+      ],
+      "consentCookieHostOnly": true
+    },
+    {
+      "host": "legibly.se",
+      "noGoogleBeforeConsent": true,
+      "events": [
+        "page_view",
+        "tool_open",
+        "tool_success"
+      ],
+      "locations": [
+        "https://legibly.se/tools/contrast",
+        "https://legibly.se/tools/contrast",
+        "https://legibly.se/tools/contrast"
+      ],
+      "collectorStatuses": [
+        204,
+        204,
+        204
+      ],
+      "consentCookieHostOnly": true
+    }
+  ],
+  "pages": [
+    {
+      "host": "legibly.se",
+      "path": "/",
+      "width": 390,
+      "lang": "sv",
+      "canonical": "https://legibly.se/",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Hitta tillgänglighetsproblem på din webbplats",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/privacy",
+      "width": 390,
+      "lang": "sv",
+      "canonical": "https://legibly.se/privacy",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Integritet och kakor",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/tools/contrast",
+      "width": 390,
+      "lang": "sv",
+      "canonical": "https://legibly.se/tools/contrast",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Kontrastkontroll",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/guider",
+      "width": 390,
+      "lang": "sv",
+      "canonical": "https://legibly.se/guider",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Guider för tydligare text och mer användbara webbplatser",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/",
+      "width": 1280,
+      "lang": "sv",
+      "canonical": "https://legibly.se/",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Hitta tillgänglighetsproblem på din webbplats",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/privacy",
+      "width": 1280,
+      "lang": "sv",
+      "canonical": "https://legibly.se/privacy",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Integritet och kakor",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/tools/contrast",
+      "width": 1280,
+      "lang": "sv",
+      "canonical": "https://legibly.se/tools/contrast",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Kontrastkontroll",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.se",
+      "path": "/guider",
+      "width": 1280,
+      "lang": "sv",
+      "canonical": "https://legibly.se/guider",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Guider för tydligare text och mer användbara webbplatser",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/",
+      "width": 390,
+      "lang": "en",
+      "canonical": "https://legibly.eu/",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Find accessibility issues on your website",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/privacy",
+      "width": 390,
+      "lang": "en",
+      "canonical": "https://legibly.eu/privacy",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Privacy and cookies",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/tools/contrast",
+      "width": 390,
+      "lang": "en",
+      "canonical": "https://legibly.eu/tools/contrast",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Contrast checker",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/guides",
+      "width": 390,
+      "lang": "en",
+      "canonical": "https://legibly.eu/guides",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Guides for clearer writing and more usable websites",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/",
+      "width": 1280,
+      "lang": "en",
+      "canonical": "https://legibly.eu/",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Find accessibility issues on your website",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/privacy",
+      "width": 1280,
+      "lang": "en",
+      "canonical": "https://legibly.eu/privacy",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Privacy and cookies",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/tools/contrast",
+      "width": 1280,
+      "lang": "en",
+      "canonical": "https://legibly.eu/tools/contrast",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Contrast checker",
+      "axeViolations": 0
+    },
+    {
+      "host": "legibly.eu",
+      "path": "/guides",
+      "width": 1280,
+      "lang": "en",
+      "canonical": "https://legibly.eu/guides",
+      "overflow": false,
+      "noindex": false,
+      "banner": true,
+      "h1": "Guides for clearer writing and more usable websites",
+      "axeViolations": 0
+    }
+  ]
+}

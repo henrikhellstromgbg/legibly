@@ -1,0 +1,223 @@
+{
+  "source": "Authenticated Vercel API; domain attachment only, authoritative DNS not changed",
+  "project": "prj_TbRsLvng8vNXbj4DetXZtiCdh33D",
+  "domains": [
+    {
+      "name": "www.legibly.eu",
+      "apexName": "legibly.eu",
+      "projectId": "prj_TbRsLvng8vNXbj4DetXZtiCdh33D",
+      "redirect": "legibly.eu",
+      "redirectStatusCode": 308,
+      "gitBranch": null,
+      "customEnvironmentId": null,
+      "updatedAt": 1795968378197,
+      "createdAt": 1795968258750,
+      "verified": true
+    },
+    {
+      "name": "www.legibly.se",
+      "apexName": "legibly.se",
+      "projectId": "prj_TbRsLvng8vNXbj4DetXZtiCdh33D",
+      "redirect": "legibly.se",
+      "redirectStatusCode": 308,
+      "gitBranch": null,
+      "customEnvironmentId": null,
+      "updatedAt": 1795968377032,
+      "createdAt": 1795968255338,
+      "verified": true
+    },
+    {
+      "name": "legibly.eu",
+      "apexName": "legibly.eu",
+      "projectId": "prj_TbRsLvng8vNXbj4DetXZtiCdh33D",
+      "redirect": null,
+      "redirectStatusCode": null,
+      "gitBranch": null,
+      "customEnvironmentId": null,
+      "updatedAt": 1795968251013,
+      "createdAt": 1795968251013,
+      "verified": true
+    },
+    {
+      "name": "legibly.se",
+      "apexName": "legibly.se",
+      "projectId": "prj_TbRsLvng8vNXbj4DetXZtiCdh33D",
+      "redirect": null,
+      "redirectStatusCode": null,
+      "gitBranch": null,
+      "customEnvironmentId": null,
+      "updatedAt": 1795968246817,
+      "createdAt": 1795968246817,
+      "verified": true
+    },
+    {
+      "name": "legibly-eight.vercel.app",
+      "apexName": "vercel.app",
+      "projectId": "prj_TbRsLvng8vNXbj4DetXZtiCdh33D",
+      "redirect": null,
+      "gitBranch": null,
+      "customEnvironmentId": null,
+      "updatedAt": 1776072092954,
+      "createdAt": 1776072092954,
+      "verified": true
+    }
+  ],
+  "dnsRecommendations": {
+    "legibly.se": {
+      "nameservers": [
+        "ns01.one.com",
+        "ns02.one.com"
+      ],
+      "configuredBy": null,
+      "serviceType": "external",
+      "aValues": [
+        "46.30.211.38"
+      ],
+      "cnames": [],
+      "recommendedIPv4": [
+        {
+          "rank": 1,
+          "value": [
+            "216.150.1.1",
+            "216.150.16.1"
+          ]
+        },
+        {
+          "rank": 2,
+          "value": [
+            "76.76.21.21"
+          ]
+        }
+      ],
+      "recommendedCNAME": [
+        {
+          "rank": 1,
+          "value": "a9db790bf7b6ce11.vercel-dns-017.com."
+        },
+        {
+          "rank": 2,
+          "value": "cname.vercel-dns.com."
+        }
+      ],
+      "misconfigured": true,
+      "conflicts": []
+    },
+    "legibly.eu": {
+      "nameservers": [
+        "ns01.one.com",
+        "ns02.one.com"
+      ],
+      "configuredBy": null,
+      "serviceType": "external",
+      "aValues": [
+        "46.30.211.38"
+      ],
+      "cnames": [],
+      "recommendedIPv4": [
+        {
+          "rank": 1,
+          "value": [
+            "216.150.1.1",
+            "216.150.16.1"
+          ]
+        },
+        {
+          "rank": 2,
+          "value": [
+            "76.76.21.21"
+          ]
+        }
+      ],
+      "recommendedCNAME": [
+        {
+          "rank": 1,
+          "value": "a9db790bf7b6ce11.vercel-dns-017.com."
+        },
+        {
+          "rank": 2,
+          "value": "cname.vercel-dns.com."
+        }
+      ],
+      "misconfigured": true,
+      "conflicts": []
+    },
+    "www.legibly.se": {
+      "nameservers": [
+        "ns01.one.com",
+        "ns02.one.com"
+      ],
+      "configuredBy": null,
+      "serviceType": "external",
+      "aValues": [
+        "46.30.211.38"
+      ],
+      "cnames": [],
+      "recommendedIPv4": [
+        {
+          "rank": 1,
+          "value": [
+            "216.150.1.1",
+            "216.150.16.1"
+          ]
+        },
+        {
+          "rank": 2,
+          "value": [
+            "76.76.21.21"
+          ]
+        }
+      ],
+      "recommendedCNAME": [
+        {
+          "rank": 1,
+          "value": "a9db790bf7b6ce11.vercel-dns-017.com."
+        },
+        {
+          "rank": 2,
+          "value": "cname.vercel-dns.com."
+        }
+      ],
+      "misconfigured": true,
+      "conflicts": []
+    },
+    "www.legibly.eu": {
+      "nameservers": [
+        "ns01.one.com",
+        "ns02.one.com"
+      ],
+      "configuredBy": null,
+      "serviceType": "external",
+      "aValues": [
+        "46.30.211.38"
+      ],
+      "cnames": [],
+      "recommendedIPv4": [
+        {
+          "rank": 1,
+          "value": [
+            "216.150.1.1",
+            "216.150.16.1"
+          ]
+        },
+        {
+          "rank": 2,
+          "value": [
+            "76.76.21.21"
+          ]
+        }
+      ],
+      "recommendedCNAME": [
+        {
+          "rank": 1,
+          "value": "a9db790bf7b6ce11.vercel-dns-017.com."
+        },
+        {
+          "rank": 2,
+          "value": "cname.vercel-dns.com."
+        }
+      ],
+      "misconfigured": true,
+      "conflicts": []
+    }
+  }
+}

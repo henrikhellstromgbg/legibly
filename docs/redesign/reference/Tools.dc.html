@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legibly tools</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFCFB}
+a{color:#1E56B8}a:hover{color:#163F8A}
+summary{cursor:pointer}
+</style>
+</helmet>
+<div style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#17212B;background:#FBFCFB;min-height:100vh">
+<header style="border-bottom:1px solid #E6EAEE;background:#FFFFFF">
+<nav aria-label="Main" style="max-width:1120px;margin:0 auto;padding:18px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:32px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#17212B;font-weight:700;font-size:22px">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#1E56B8"></rect><path d="M9 7v14h10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+legibly</a>
+<div style="display:flex;flex-wrap:wrap;gap:28px;font-size:16px;flex-grow:1">
+<a href="Main.dc.html" style="color:#4A5866;text-decoration:none">Scan</a>
+<a href="Tools.dc.html" aria-current="page" style="color:#17212B;text-decoration:none;font-weight:700">Tools</a>
+<a href="Guides.dc.html" style="color:#4A5866;text-decoration:none">Guides</a>
+<a href="Pricing.dc.html" style="color:#4A5866;text-decoration:none">Pricing</a>
+</div>
+<a href="#" lang="sv" style="color:#4A5866;text-decoration:none;font-size:15px">Svenska</a>
+</nav>
+</header>
+<section style="max-width:1120px;margin:0 auto;padding:56px 32px 32px">
+<h1 style="margin:0;font-size:48px;letter-spacing:-0.02em;line-height:1.1">Tools for the <span style="box-shadow:inset 0 -0.34em 0 #FFE27A;padding:0 4px">fixes</span></h1>
+<p style="margin:12px 0 0;max-width:600px;font-size:19px;line-height:1.5;color:#4A5866">Free checks you can run on their own. Text and colours you paste stay in your browser.</p>
+</section>
+<main style="max-width:1120px;margin:0 auto;padding:0 32px 64px;display:flex;flex-direction:column;gap:40px">
+<section aria-labelledby="contrast" style="border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;padding:28px;display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">
+<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:18px">
+<h2 id="contrast" style="margin:0;font-size:26px">Colour contrast</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="fg" style="font-size:15px;font-weight:700">Text</label>
+<div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid #C9D1D9;border-radius:10px"><input id="fg" type="color" value="{{ fg }}" onChange="{{ setFg }}" style="width:28px;height:28px;border:0;padding:0;background:none"><span style="font-family:monospace;font-size:15px">{{ fg }}</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="bg" style="font-size:15px;font-weight:700">Background</label>
+<div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid #C9D1D9;border-radius:10px"><input id="bg" type="color" value="{{ bg }}" onChange="{{ setBg }}" style="width:28px;height:28px;border:0;padding:0;background:none"><span style="font-family:monospace;font-size:15px">{{ bg }}</span></div></div>
+</div>
+<div role="status" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:16px"><span style="font-size:44px;font-weight:700;letter-spacing:-0.02em">{{ ratio }}:1</span>
+<span style="{{ normalStyle }}">{{ normalLabel }}</span><span style="{{ largeStyle }}">{{ largeLabel }}</span></div>
+</div>
+<div style="flex:1 1 300px;min-height:180px;border-radius:12px;padding:24px;box-sizing:border-box;{{ sampleStyle }}">
+<p style="margin:0;font-size:28px;font-weight:700">Large heading text</p>
+<p style="margin:10px 0 0;font-size:16px;line-height:1.5">Body text needs 4.5:1. Large text, 24 px or 19 px bold, needs 3:1.</p>
+</div>
+</section>
+<section aria-labelledby="more">
+<h2 id="more" style="margin:0;font-size:28px">More tools</h2>
+<div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+<a href="#" style="display:block;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;overflow:hidden;text-decoration:none;color:#17212B">
+<div aria-hidden="true" style="height:100px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:15px;line-height:1.4;max-width:150px;text-align:left">This sentence is <span style="box-shadow:inset 0 -0.34em 0 #FFE27A;padding:0 4px">far too long to read</span> easily.</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px;display:flex;align-items:center">Text readability</h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Sentence length and plain language.</p></div></a>
+<a href="#" style="display:block;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;overflow:hidden;text-decoration:none;color:#17212B">
+<div aria-hidden="true" style="height:100px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-weight:700">H1</span><span style="color:#8995A1">›</span><span style="font-weight:700">H2</span><span style="color:#8995A1">›</span><span style="font-weight:700">H3</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px;display:flex;align-items:center">Heading outline<span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#EEF1F4;font-size:13px;color:#3D4B59;font-weight:700">Soon</span></h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">See the heading structure of any text.</p></div></a>
+<a href="#" style="display:block;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;overflow:hidden;text-decoration:none;color:#17212B">
+<div aria-hidden="true" style="height:100px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;gap:8px"><span style="color:#1E56B8;text-decoration:underline;box-shadow:inset 0 -0.34em 0 #FFE27A;padding:0 4px">Read more</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px;display:flex;align-items:center">Link text<span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#EEF1F4;font-size:13px;color:#3D4B59;font-weight:700">Soon</span></h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Find links like Read more and Click here.</p></div></a>
+<a href="#" style="display:block;border:1px solid #E1E6EB;border-radius:16px;background:#FFFFFF;overflow:hidden;text-decoration:none;color:#17212B">
+<div aria-hidden="true" style="height:100px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:monospace;font-size:15px">&lt;html <span style="box-shadow:inset 0 -0.34em 0 #FFE27A;padding:0 4px">lang="sv"</span>&gt;</span></div>
+<div style="padding:20px"><h3 style="margin:0;font-size:19px;display:flex;align-items:center">Page language<span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#EEF1F4;font-size:13px;color:#3D4B59;font-weight:700">Soon</span></h3><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A5866">Check that the page declares its language.</p></div></a>
+</div>
+</section>
+</main>
+<footer style="border-top:1px solid #E6EAEE;background:#FFFFFF">
+<div style="max-width:1120px;margin:0 auto;padding:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;font-size:14px;color:#5B6875">
+<p style="margin:0;max-width:560px;line-height:1.6">An automated scan tests one page state. Results support fixes and review but do not certify accessibility or legal compliance.</p>
+<div style="display:flex;gap:24px"><a href="#" style="color:#4A5866">Privacy</a><a href="#" style="color:#4A5866">Contact</a><a href="#" lang="sv" style="color:#4A5866">Svenska</a></div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1050}}'>
+class Component extends DCLogic {
+  lum(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  renderVals() {
+    const fg = (this.state && this.state.fg) || '#8A94A0';
+    const bg = (this.state && this.state.bg) || '#FFFFFF';
+    const a = this.lum(fg), b = this.lum(bg);
+    const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const pill = (ok) => 'padding:4px 12px;border-radius:999px;font-size:15px;font-weight:700;' + (ok ? 'background:#E6F4EC;color:#1D6B45' : 'background:#FDECEA;color:#A3241A');
+    return {
+      fg, bg, ratio: r.toFixed(2),
+      normalLabel: (r >= 4.5 ? 'Pass' : 'Fail') + ' body text',
+      largeLabel: (r >= 3 ? 'Pass' : 'Fail') + ' large text',
+      normalStyle: pill(r >= 4.5), largeStyle: pill(r >= 3),
+      sampleStyle: 'background:' + bg + ';color:' + fg + ';border:1px solid #E1E6EB',
+      setFg: (e) => this.setState({ fg: e.target.value.toUpperCase() }),
+      setBg: (e) => this.setState({ bg: e.target.value.toUpperCase() })
+    };
+  }
+}
+</script>
+</body>
+</html>

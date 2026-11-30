@@ -1,0 +1,52 @@
+/* Legibly design tokens */
+:root {
+  /* Colour */
+  --lg-ground: #FBFCFB;        /* page background */
+  --lg-surface: #FFFFFF;       /* cards, header, footer */
+  --lg-surface-sunken: #F4F6F8;/* preview panels, code */
+  --lg-ink: #17212B;           /* text, dark band */
+  --lg-text-strong: #2E3B47;
+  --lg-text-muted: #4A5866;
+  --lg-text-subtle: #5B6875;   /* lightest allowed text on white */
+  --lg-on-dark-muted: #B9C3CD; /* muted text on --lg-ink */
+  --lg-line: #E1E6EB;
+  --lg-line-soft: #EEF1F4;
+  --lg-input-border: #C9D1D9;
+  --lg-action: #1E56B8;        /* buttons, links, focus */
+  --lg-action-hover: #163F8A;
+  --lg-tint: #EEF4FF;          /* selected nav item, info */
+  --lg-highlight: #FFE27A;     /* highlighter motif */
+
+  /* Severity: text colour / background */
+  --lg-critical: #A3241A;  --lg-critical-bg: #FDECEA;
+  --lg-serious: #9A4A00;   --lg-serious-bg: #FFF1E0;
+  --lg-moderate: #3D4B59;  --lg-moderate-bg: #EEF1F4;
+  --lg-passed: #1D6B45;    --lg-passed-bg: #E6F4EC;
+
+  /* Type: Atkinson Hyperlegible 400/700 */
+  --lg-font: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --lg-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --lg-display: 700 64px/1.05 var(--lg-font);   /* home hero, letter-spacing -0.03em */
+  --lg-h1: 700 48px/1.1 var(--lg-font);         /* inner pages, -0.02em */
+  --lg-h2: 700 36px/1.2 var(--lg-font);         /* sections, -0.01em */
+  --lg-h3: 700 19px/1.3 var(--lg-font);
+  --lg-body-lg: 400 19px/1.5 var(--lg-font);
+  --lg-body: 400 16px/1.5 var(--lg-font);
+  --lg-small: 400 14px/1.5 var(--lg-font);
+
+  /* Space and shape */
+  --lg-container: 1120px;
+  --lg-gutter: 32px;
+  --lg-section-y: 64px;
+  --lg-radius-sm: 8px;
+  --lg-radius: 10px;   /* inputs, buttons */
+  --lg-radius-lg: 16px;/* cards */
+  --lg-pill: 999px;
+  --lg-shadow-card: 0 1px 2px rgba(23,33,43,.04), 0 12px 32px rgba(23,33,43,.06);
+  --lg-shadow-preview: 0 24px 60px rgba(23,33,43,.08);
+  --lg-control-h: 48px; /* 56px for the hero scan input and button */
+}
+
+.lg-highlight { box-shadow: inset 0 -0.34em 0 var(--lg-highlight); padding: 0 4px; background: none; color: inherit; }
+:focus-visible { outline: 3px solid var(--lg-action); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

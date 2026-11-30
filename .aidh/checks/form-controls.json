@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "legibly-form-controls",
+  "taskId": "legibly-control-alignment",
+  "baseRef": "bf2a9cf",
+  "path": "/tools/word-counter?lang=en",
+  "allowedFiles": ["app/globals.css", "components/tools/TextTool.tsx", "components/tools/ColourTool.tsx"],
+  "viewports": [
+    {"name":"desktop","width":1280,"height":900},
+    {"name":"intermediate","width":800,"height":900},
+    {"name":"mobile","width":390,"height":844},
+    {"name":"narrow","width":320,"height":844}
+  ],
+  "checks": [
+    {"id":"toolbar-control-alignment","type":"peer-geometry","targets":[{"role":"combobox","name":"Text language"},{"role":"button","name":"Try an example"},{"role":"button","name":"Clear","exact":true}],"properties":["y","height"],"tolerance":1,"viewports":["desktop","intermediate"],"owner":"TextTool toolbar"},
+    {"id":"mobile-actions-align","type":"peer-geometry","targets":[{"role":"button","name":"Try an example"},{"role":"button","name":"Clear","exact":true}],"properties":["y","height","width"],"tolerance":1,"viewports":["mobile","narrow"],"owner":"responsive toolbar"},
+    {"id":"select-height-and-readable-input","type":"computed-style","target":{"role":"combobox","name":"Text language"},"styles":{"height":"48px","font-size":"16px"},"owner":"shared tool controls"},
+    {"id":"actions-height","type":"computed-style-all","target":{"selector":".tool-control-row > button"},"styles":{"min-height":"48px"},"minimum":2,"owner":"shared tool buttons"},
+    {"id":"no-document-overflow","type":"no-overflow","owner":"tool layout"},
+    {"id":"no-runtime-errors","type":"page-errors","owner":"existing text tool"}
+  ]
+}

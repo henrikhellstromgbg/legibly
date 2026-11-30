@@ -1,0 +1,188 @@
+{
+  "scope": "Authenticated provider-visible custom and service DNS inventories, not a full provider export",
+  "domains": [
+    {
+      "custom_records": {
+        "data": {
+          "metadata": null,
+          "result": {
+            "data": [
+              {
+                "attributes": {
+                  "content": "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB",
+                  "prefix": "resend._domainkey",
+                  "priority": 0,
+                  "redirectStatus": null,
+                  "ttl": 3600,
+                  "type": "TXT"
+                },
+                "id": "30095139",
+                "type": "dns_custom_records"
+              },
+              {
+                "attributes": {
+                  "content": "v=spf1 include:amazonses.com ~all",
+                  "prefix": "send",
+                  "priority": 0,
+                  "redirectStatus": null,
+                  "ttl": 3600,
+                  "type": "TXT"
+                },
+                "id": "30095714",
+                "type": "dns_custom_records"
+              },
+              {
+                "attributes": {
+                  "content": "feedback-smtp.eu-west-1.amazonses.com",
+                  "prefix": "send",
+                  "priority": 10,
+                  "redirectStatus": null,
+                  "ttl": 3600,
+                  "type": "MX"
+                },
+                "id": "30095482",
+                "type": "dns_custom_records"
+              }
+            ]
+          }
+        },
+        "status": 200
+      },
+      "domain": "legibly.se",
+      "observedAt": "2026-11-29T18:21:52.266Z",
+      "service_records": {
+        "data": {
+          "metadata": null,
+          "result": {
+            "data": [
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ],
+                  "prefix": "",
+                  "type": "A"
+                },
+                "id": "20",
+                "type": "dns_service_records"
+              },
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ],
+                  "prefix": "www",
+                  "type": "A"
+                },
+                "id": "www_36",
+                "type": "dns_service_records"
+              },
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "."
+                  ],
+                  "prefix": "",
+                  "type": "MX"
+                },
+                "id": "102",
+                "type": "dns_service_records"
+              },
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "ns01.one.com",
+                    "ns02.one.com"
+                  ],
+                  "prefix": "",
+                  "type": "NS"
+                },
+                "id": "24",
+                "type": "dns_service_records"
+              }
+            ]
+          }
+        },
+        "status": 200
+      },
+      "source": "https://www.one.com/admin/dns.do?route=dsrecords"
+    },
+    {
+      "custom_records": {
+        "data": {
+          "metadata": null,
+          "result": {
+            "data": []
+          }
+        },
+        "status": 200
+      },
+      "domain": "legibly.eu",
+      "observedAt": "2026-11-29T18:25:15.881Z",
+      "service_records": {
+        "data": {
+          "metadata": null,
+          "result": {
+            "data": [
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ],
+                  "prefix": "",
+                  "type": "A"
+                },
+                "id": "20",
+                "type": "dns_service_records"
+              },
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "46.30.211.38"
+                  ],
+                  "prefix": "www",
+                  "type": "A"
+                },
+                "id": "www_36",
+                "type": "dns_service_records"
+              },
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "."
+                  ],
+                  "prefix": "",
+                  "type": "MX"
+                },
+                "id": "102",
+                "type": "dns_service_records"
+              },
+              {
+                "attributes": {
+                  "active": true,
+                  "contents": [
+                    "ns01.one.com",
+                    "ns02.one.com"
+                  ],
+                  "prefix": "",
+                  "type": "NS"
+                },
+                "id": "24",
+                "type": "dns_service_records"
+              }
+            ]
+          }
+        },
+        "status": 200
+      },
+      "source": "https://www.one.com/admin/dns.do?route=dsrecords"
+    }
+  ]
+}

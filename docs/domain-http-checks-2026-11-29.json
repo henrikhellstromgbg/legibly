@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-29T18:43:09.940Z",
+  "note": "SE apex direct address override while local negative DNS cache expires; TLS validates hostname normally",
+  "tests": [
+    {
+      "url": "http://legibly.se/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": "216.150.1.1",
+      "status": 0,
+      "headers": "HTTP/1.0 308 Permanent Redirect\r\nContent-Type: text/plain\r\nLocation: https://legibly.se/tools/contrast?fg=000000&bg=ffffff\r\nRefresh: 0;url=https://legibly.se/tools/contrast?fg=000000&bg=ffffff\r\nserver: Vercel\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "https://legibly.se/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": "216.150.1.1",
+      "status": 0,
+      "headers": "HTTP/2 200 \r\nage: 0\r\ncache-control: private, no-cache, no-store, max-age=0, must-revalidate\r\ncontent-type: text/html; charset=utf-8\r\ndate: Sun, 29 Nov 2026 18:43:08 GMT\r\nserver: Vercel\r\nstrict-transport-security: max-age=63072000\r\nvary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch\r\nx-matched-path: /tools/[slug]\r\nx-powered-by: Next.js\r\nx-vercel-cache: MISS\r\nx-vercel-id: arn1::fra1::dbwgh-1795977788906-673940cfd8d1\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "http://www.legibly.se/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": null,
+      "status": 0,
+      "headers": "HTTP/1.0 308 Permanent Redirect\r\nContent-Type: text/plain\r\nLocation: https://www.legibly.se/tools/contrast?fg=000000&bg=ffffff\r\nRefresh: 0;url=https://www.legibly.se/tools/contrast?fg=000000&bg=ffffff\r\nserver: Vercel\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "https://www.legibly.se/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": null,
+      "status": 0,
+      "headers": "HTTP/2 308 \r\ncache-control: public, max-age=0, must-revalidate\r\ncontent-type: text/plain\r\ndate: Sun, 29 Nov 2026 18:43:09 GMT\r\nlocation: https://legibly.se/tools/contrast?fg=000000&bg=ffffff\r\nrefresh: 0;url=https://legibly.se/tools/contrast?fg=000000&bg=ffffff\r\nserver: Vercel\r\nstrict-transport-security: max-age=63072000\r\nx-vercel-id: arn1::x7np6-1795977789270-95cea07be973\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "http://legibly.eu/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": null,
+      "status": 0,
+      "headers": "HTTP/1.0 308 Permanent Redirect\r\nContent-Type: text/plain\r\nLocation: https://legibly.eu/tools/contrast?fg=000000&bg=ffffff\r\nRefresh: 0;url=https://legibly.eu/tools/contrast?fg=000000&bg=ffffff\r\nserver: Vercel\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "https://legibly.eu/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": null,
+      "status": 0,
+      "headers": "HTTP/2 200 \r\nage: 0\r\ncache-control: private, no-cache, no-store, max-age=0, must-revalidate\r\ncontent-type: text/html; charset=utf-8\r\ndate: Sun, 29 Nov 2026 18:43:09 GMT\r\nserver: Vercel\r\nstrict-transport-security: max-age=63072000\r\nvary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch\r\nx-matched-path: /tools/[slug]\r\nx-powered-by: Next.js\r\nx-vercel-cache: MISS\r\nx-vercel-id: arn1::fra1::zv2rn-1795977789523-3214d58a5122\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "http://www.legibly.eu/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": null,
+      "status": 0,
+      "headers": "HTTP/1.0 308 Permanent Redirect\r\nContent-Type: text/plain\r\nLocation: https://www.legibly.eu/tools/contrast?fg=000000&bg=ffffff\r\nRefresh: 0;url=https://www.legibly.eu/tools/contrast?fg=000000&bg=ffffff\r\nserver: Vercel\r\n\r\n",
+      "error": ""
+    },
+    {
+      "url": "https://www.legibly.eu/tools/contrast?fg=000000&bg=ffffff",
+      "resolveOverride": null,
+      "status": 0,
+      "headers": "HTTP/2 308 \r\ncache-control: public, max-age=0, must-revalidate\r\ncontent-type: text/plain\r\ndate: Sun, 29 Nov 2026 18:43:09 GMT\r\nlocation: https://legibly.eu/tools/contrast?fg=000000&bg=ffffff\r\nrefresh: 0;url=https://legibly.eu/tools/contrast?fg=000000&bg=ffffff\r\nserver: Vercel\r\nstrict-transport-security: max-age=63072000\r\nx-vercel-id: arn1::wtk9l-1795977789914-e0447e1ab4f5\r\n\r\n",
+      "error": ""
+    }
+  ]
+}

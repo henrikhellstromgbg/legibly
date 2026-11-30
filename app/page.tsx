@@ -1,99 +1,180 @@
-import ScanFormClient from '@/components/ScanFormClient'
+import { MarkedText } from "@/components/patterns/marked-text";
+import { sharedText } from "@/lib/i18n/shared-text";
+import { pageCopy } from "@/lib/i18n/page-copy";
+import { Card } from "@/components/ui/card";
+import { uiCopy } from "@/lib/i18n/ui-copy";
+import { Button } from "@/components/ui/button";
+import { socialMetadata } from "@/lib/social";
+import { headers } from "next/headers";
+import Link from "next/link";
+import ScanLauncher from "@/components/ScanLauncher";
+import { urlToolsAvailable } from "@/lib/tool-registry";
+import { localeForHeaders, siteRoute } from "@/lib/site";
 
-export default function Home() {
+export async function generateMetadata() {
+  const locale = localeForHeaders(await headers()),
+    sv = locale === "sv";
+  const title = uiCopy(
+    "page-find-accessibility-issues-on-your-website-legibly",
+    sv,
+  );
+  const description = uiCopy(
+    "page-scan-a-page-for-common-accessibility-problems-see-what-needs-attention-and-get-guidance-on",
+    sv,
+  );
+  return {
+    title,
+    description,
+    ...socialMetadata(locale, title, description, "/"),
+  };
+}
+export default async function Home() {
+  const lang = localeForHeaders(await headers()),
+    sv = lang === "sv",
+    hero = pageCopy[lang].hero,
+    guides = siteRoute(lang, "guides");
+  const checks = uiCopy("home-scan-checks", sv);
   return (
-    <main style={{ background: 'var(--color-bg-primary)', minHeight: '100vh', fontFamily: 'var(--font-sans)' }}>
-
-      {/* Nav */}
-      <nav style={{ borderBottom: '1px solid var(--color-border)', padding: '0 48px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: '17px', fontWeight: 600, color: 'var(--color-black)', letterSpacing: '-0.3px' }}>Legibly</span>
-        <a href="mailto:henrik@legibly.se" style={{ fontSize: '13px', color: 'var(--color-neutral-400)', textDecoration: 'none' }}>henrik@legibly.se</a>
-      </nav>
-
-      {/* Hero */}
-      <section style={{ maxWidth: '640px', margin: '0 auto', padding: '120px 48px 80px', textAlign: 'center' }}>
-
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '9999px', padding: '4px 12px', marginBottom: '32px' }}>
-          <div style={{ width: '6px', height: '6px', background: 'var(--color-black)', borderRadius: '50%' }} />
-          <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--color-neutral-500)', letterSpacing: '0.2px' }}>EU directive applies from 28 June 2025</span>
-        </div>
-
-        <h1 style={{ fontSize: '48px', fontWeight: 700, lineHeight: '52px', letterSpacing: '-1.5px', color: 'var(--color-black)', marginBottom: '20px' }}>
-          Check if your website may break EU accessibility law
+    <main lang={lang}>
+      <section className="lg-hero" aria-labelledby="home-title">
+        <h1 id="home-title">
+          <MarkedText>{hero}</MarkedText>
         </h1>
-
-        <p style={{ fontSize: '18px', lineHeight: '28px', color: 'var(--color-neutral-500)', marginBottom: '48px' }}>
-          New EU rules apply from June 2025. Most websites are not fully compliant. Check yours in seconds.
+        <p>
+          {uiCopy(
+            "page-free-page-scan-no-account-no-email-see-what-needs-attention",
+            sv,
+          )}
         </p>
-
-        <ScanFormClient />
-
-        {/* Trust signals */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', marginTop: '20px' }}>
-          {['No signup required', 'Results in seconds', 'Based on automated checks'].map((t) => (
-            <span key={t} style={{ fontSize: '12px', color: 'var(--color-neutral-400)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4.5" stroke="var(--color-border)"/><path d="M3 5l1.5 1.5 3-3" stroke="var(--color-neutral-400)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              {t}
-            </span>
+        {urlToolsAvailable() ? (
+          <ScanLauncher lang={lang} />
+        ) : (
+          <Card asChild>
+            <p className="lg-card">
+              {uiCopy(
+                "page-scanning-is-not-enabled-in-this-environment-the-local-tools-work-immediately",
+                sv,
+              )}{" "}
+              <Link href="/tools">{uiCopy("page-open-tools", sv)}</Link>
+            </p>
+          </Card>
+        )}
+      </section>
+      <section className="lg-checks-band">
+        <div className="lg-container lg-section">
+          <h2>{uiCopy("page-what-the-scan-checks", sv)}</h2>
+          <div className="lg-check-grid">
+            {checks.map(([title, description, visual]) => (
+              <Card asChild layout="media" key={title}>
+                <article className="lg-check-card">
+                  <div
+                    className={`lg-mini lg-mini-${title === checks[0][0] ? "headings" : title === checks[1][0] ? "image" : title === checks[2][0] ? "form" : title === checks[3][0] ? "link" : "text"}`}
+                    aria-hidden="true"
+                  >
+                    {title === checks[0][0] ? (
+                      <>
+                        <span>{sharedText["page-h1"]}</span>
+                        <span>›</span>
+                        <span>{sharedText["page-h2"]}</span>
+                        <span>›</span>
+                        <mark className="lg-highlight">
+                          {sharedText["page-h4"]}
+                        </mark>
+                      </>
+                    ) : title === checks[1][0] ? (
+                      <div className="lg-mini-picture">
+                        <code className="lg-highlight">
+                          {sharedText["page-alt"]}
+                        </code>
+                      </div>
+                    ) : title === checks[2][0] ? (
+                      <div className="lg-mini-form-shape">
+                        <i />
+                        <span />
+                      </div>
+                    ) : title === checks[3][0] ? (
+                      <span className="lg-highlight">{visual}</span>
+                    ) : (
+                      <>
+                        <svg
+                          width="56"
+                          height="48"
+                          viewBox="0 0 56 48"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path
+                            d="M4 38 17 7 30 38M9 27h16M49 24c-2-7-14-7-14 4s12 13 14 4m0-12v18"
+                            fill="none"
+                            stroke="var(--lg-input-border)"
+                            strokeWidth="5"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span>{sharedText["page-aa"]}</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="lg-check-copy">
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </article>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="lg-dark-band">
+        <div className="lg-container lg-section lg-how-grid">
+          <h2>{uiCopy("page-how-it-works", sv)}</h2>
+          <ol className="lg-steps">
+            {uiCopy("home-scan-steps", sv).map(([title, body], i) => (
+              <li key={title}>
+                <span className="lg-step-number">{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section className="lg-container lg-section">
+        <div className="lg-section-heading">
+          <h2>{uiCopy("page-tools-for-the-fixes", sv)}</h2>
+        </div>
+        <div className="lg-card-grid">
+          {[
+            [
+              "/tools/contrast",
+              uiCopy("page-colour-contrast", sv),
+              uiCopy("page-test-text-and-background-pairs", sv),
+            ],
+            [
+              siteRoute(lang, "readability"),
+              uiCopy("page-text-readability", sv),
+              uiCopy("page-check-words-sentences-and-text-length", sv),
+            ],
+            [
+              guides,
+              uiCopy("page-practical-guides", sv),
+              uiCopy("page-practical-examples-for-common-fixes", sv),
+            ],
+          ].map(([href, title, body]) => (
+            <Card asChild key={href}>
+              <Link href={href} key={href} className="lg-card">
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </Link>
+            </Card>
           ))}
         </div>
-
-        {/* Preview example */}
-        <div style={{ marginTop: '64px', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '20px 24px', textAlign: 'left' }}>
-          <p style={{ fontSize: '11px', fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--color-neutral-400)', marginBottom: '12px' }}>Example result</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, background: '#FEF3C7', color: '#92400E', padding: '3px 10px', borderRadius: '9999px' }}>Medium risk</span>
-            <span style={{ fontSize: '13px', color: 'var(--color-neutral-500)' }}>Your site may not meet EU requirements</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {['Some buttons may be hard to read', 'Form fields may be difficult to use', 'Images may be missing descriptions'].map((i) => (
-              <div key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                <span style={{ color: '#F59E0B', marginTop: '1px', flexShrink: 0 }}>—</span>
-                <span style={{ fontSize: '13px', color: 'var(--color-neutral-500)' }}>{i}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <p style={{ marginTop: '24px', fontSize: '13px', color: 'var(--color-neutral-400)' }}>
-          <a href="#vad-ar-eaa" style={{ color: 'var(--color-neutral-500)', textDecoration: 'underline', textDecorationColor: 'var(--color-border)' }}>What is the EU Accessibility Act?</a>
-        </p>
-      </section>
-
-      {/* EAA förklaring */}
-      <section id="vad-ar-eaa" style={{ borderTop: '1px solid var(--color-border)', background: 'var(--color-bg-secondary)' }}>
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '64px 48px' }}>
-          <p style={{ fontSize: '11px', fontWeight: 500, letterSpacing: '0.5px', textTransform: 'uppercase', color: 'var(--color-neutral-400)', marginBottom: '16px' }}>What is the EU Accessibility Act?</p>
-          <h2 style={{ fontSize: '28px', fontWeight: 600, color: 'var(--color-black)', letterSpacing: '-0.5px', lineHeight: '36px', marginBottom: '16px' }}>New EU rules apply from June 2025</h2>
-          <p style={{ fontSize: '16px', color: 'var(--color-neutral-500)', lineHeight: '24px', marginBottom: '24px' }}>
-            The European Accessibility Act (EAA) requires businesses to make their websites and digital services accessible to people with disabilities. It applies to private companies across the EU from 28 June 2025.
-          </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', border: '1px solid var(--color-border)', borderRadius: '10px', overflow: 'hidden' }}>
-            {[
-              { label: 'Applies from', value: '28 June 2025' },
-              { label: 'Standard', value: 'WCAG 2.1 AA' },
-              { label: 'Max fine', value: '10M SEK' },
-            ].map((r, i) => (
-              <div key={r.label} style={{ padding: '16px 20px', background: 'var(--color-bg-primary)', borderRight: i < 2 ? '1px solid var(--color-border)' : 'none', textAlign: 'center' }}>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-black)', letterSpacing: '-0.5px', marginBottom: '2px' }}>{r.value}</div>
-                <div style={{ fontSize: '11px', color: 'var(--color-neutral-400)', fontWeight: 500 }}>{r.label}</div>
-              </div>
-            ))}
-          </div>
-          <p style={{ fontSize: '13px', color: 'var(--color-neutral-400)', marginTop: '16px', lineHeight: '20px' }}>
-            Micro-enterprises with fewer than 10 employees and under €2M in annual revenue are exempt.
-          </p>
+        <div className="ui-section-action">
+          <Button asChild size="control">
+            <Link href="/tools">{uiCopy("page-all-tools", sv)}</Link>
+          </Button>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer style={{ borderTop: '1px solid var(--color-border)', padding: '24px 48px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-neutral-900)' }}>Legibly</span>
-        <p style={{ fontSize: '12px', color: 'var(--color-neutral-400)', maxWidth: '400px', textAlign: 'right', lineHeight: '18px' }}>
-          All audits include a personal follow-up email explaining what you can fix yourself, what needs a developer, and what to prioritise.
-        </p>
-      </footer>
-
     </main>
-  )
+  );
 }

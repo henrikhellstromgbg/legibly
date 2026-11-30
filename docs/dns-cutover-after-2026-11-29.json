@@ -1,0 +1,566 @@
+{
+  "observedAt": "2026-11-29T18:42:51.903Z",
+  "scope": "Bounded post-cutover public DNS evidence",
+  "results": [
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2506\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.se CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12502\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 25732\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 64115\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 63700\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 35066\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 25792\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com resend._domainkey.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48718\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com _dmarc.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 9313\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.se CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4910\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31705\n;; flags: qr aa rd; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.eu.\t\t600\tIN\tA\t216.150.16.1\nlegibly.eu.\t\t600\tIN\tA\t216.150.1.1",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.eu CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 18463\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 26263\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com www.legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; connection timed out; no servers could be reached",
+      "status": 9
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 52156\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 44240\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com send.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 33921\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com resend._domainkey.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 60839\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com _dmarc.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 38999\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns01.one.com",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns01.one.com legibly.eu CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 35252\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40494\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.se CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54963\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 26136\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 62593\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 59476\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 17941\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 43831\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com resend._domainkey.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 58030\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com _dmarc.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 23180\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.se CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 61000\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 37481\n;; flags: qr aa rd; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.eu.\t\t600\tIN\tA\t216.150.1.1\nlegibly.eu.\t\t600\tIN\tA\t216.150.16.1",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.eu CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 49109\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 32064\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com www.legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 76\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31018\n;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; connection timed out; no servers could be reached",
+      "status": 9
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com send.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 15891\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com resend._domainkey.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 16476\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com _dmarc.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 29452\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "ns02.one.com",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @ns02.one.com legibly.eu CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 45829\n;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n;; WARNING: recursion requested but not available\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 21195\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.se CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53779\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 30244\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 56201\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48889\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 32251\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48028\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 resend._domainkey.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 65041\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 _dmarc.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 10758\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.se CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 36076\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53364\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.eu.\t\t600\tIN\tA\t216.150.1.1\nlegibly.eu.\t\t600\tIN\tA\t216.150.16.1",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.eu CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 6973\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 3486\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 www.legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2161\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 58006\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; ANSWER SECTION:\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 41096\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 send.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 64639\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 resend._domainkey.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 18229\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 _dmarc.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 10551\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "1.1.1.1",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @1.1.1.1 legibly.eu CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 38432\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 64321\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.se",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.se CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 11623\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.legibly.se.\t\t600\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 39296\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.se",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.se AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 6900\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.legibly.se.\t\t268\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 15999\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nlegibly.se.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.se",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.se MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1066\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tMX\t10 feedback-smtp.eu-west-1.amazonses.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27362\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nsend.legibly.se.\t3600\tIN\tTXT\t\"v=spf1 include:amazonses.com ~all\"",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "resend._domainkey.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 resend._domainkey.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 51617\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nresend._domainkey.legibly.se. 3600 IN\tTXT\t\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC49UuiXygceR21rqRLRRve0auygGfEN+9CQwLYeL9r8egmH7Uci3GNiVajmEGB6DoxgmhM4D43UjkRPtvOhrfpYAmZsM2fJcdgEA2hUVDodhyrgKsK0QLcfKEzxiwlE3jR0734fDcRw/OX5lwLzaHf0Kijj+sdaCMvdgNM6qKhqQIDAQAB\"",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "_dmarc.legibly.se",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 _dmarc.legibly.se TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 26508\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.se",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.se CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 19641\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "A",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu A +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 7270\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nlegibly.eu.\t\t600\tIN\tA\t216.150.1.1\nlegibly.eu.\t\t600\tIN\tA\t216.150.16.1",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.eu",
+      "type": "CNAME",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.eu CNAME +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 49140\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t143\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27856\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "www.legibly.eu",
+      "type": "AAAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 www.legibly.eu AAAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 65071\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nwww.legibly.eu.\t\t268\tIN\tCNAME\ta9db790bf7b6ce11.vercel-dns-017.com.",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 24595\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n;; ANSWER SECTION:\nlegibly.eu.\t\t300\tIN\tMX\t0 .",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.eu",
+      "type": "MX",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.eu MX +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 23759\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "send.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 send.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 35452\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "resend._domainkey.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 resend._domainkey.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 47585\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "_dmarc.legibly.eu",
+      "type": "TXT",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 _dmarc.legibly.eu TXT +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 63376\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    },
+    {
+      "resolver": "8.8.8.8",
+      "host": "legibly.eu",
+      "type": "CAA",
+      "answer": "; <<>> DiG 9.10.6 <<>> @8.8.8.8 legibly.eu CAA +noall +answer +comments +time=2 +tries=1\n; (1 server found)\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 55666\n;; flags: qr rd ra ad; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512",
+      "status": 0
+    }
+  ]
+}

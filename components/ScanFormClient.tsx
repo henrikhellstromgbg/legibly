@@ -1,77 +1,136 @@
-'use client'
+"use client";
+import { uiCopy } from "@/lib/i18n/ui-copy";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import "@/components/patterns/scan-controls.css";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
-export default function ScanFormClient() {
-  const [url, setUrl] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const router = useRouter()
+import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { VIEWPORTS, type ViewportName } from "@/lib/scan-types";
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+export default function ScanFormClient({
+  lang = "sv",
+}: {
+  lang?: "sv" | "en";
+}) {
+  const [url, setUrl] = useState("");
+  const [viewport, setViewport] = useState<ViewportName>("desktop");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const inputId = useId();
+  const router = useRouter();
+  const sv = lang === "sv";
 
-    let cleanUrl = url.trim()
-    if (!cleanUrl.startsWith('http')) cleanUrl = `https://${cleanUrl}`
-
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    let cleanUrl = url.trim();
+    if (!/^[a-z][a-z\d+.-]*:/i.test(cleanUrl)) cleanUrl = `https://${cleanUrl}`;
     try {
-      new URL(cleanUrl)
+      const target = new URL(cleanUrl);
+      if (
+        !["http:", "https:"].includes(target.protocol) ||
+        target.username ||
+        target.password
+      )
+        throw new Error("Invalid URL");
+      setLoading(true);
+      router.push(
+        `/results?${new URLSearchParams({ url: target.href, viewport, lang })}`,
+      );
     } catch {
-      setError('Enter a valid URL')
-      setLoading(false)
-      return
+      setError(
+        uiCopy(
+          "scanformclient-enter-a-valid-http-or-https-url-without-login-credentials",
+          sv,
+        ),
+      );
+      setLoading(false);
     }
-
-    router.push(`/results?url=${encodeURIComponent(cleanUrl)}`)
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div style={{ display: 'flex', gap: '8px', maxWidth: '480px', margin: '0 auto' }}>
-        <input
+    <form
+      className="scan-form"
+      action="/results"
+      method="get"
+      onSubmit={handleSubmit}
+    >
+      <Input type="hidden" name="lang" value={lang} />
+      <Label htmlFor={inputId}>{uiCopy("scanformclient-page-url", sv)}</Label>
+      <div className="scan-form-row">
+        <Input
+          id={inputId}
+          className="scan-form-url"
           type="text"
+          inputMode="url"
+          name="url"
           required
-          placeholder="https://yourwebsite.com"
+          maxLength={2048}
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          style={{
-            flex: 1,
-            height: '48px',
-            padding: '0 16px',
-            fontSize: '15px',
-            border: '1px solid var(--color-border)',
-            borderRadius: '9999px',
-            background: 'var(--color-bg-primary)',
-            color: 'var(--color-black)',
-            fontFamily: 'var(--font-sans)',
-            outline: 'none',
-          }}
+          onChange={(event) => setUrl(event.target.value)}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-invalid={!!error}
+          aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ""}`}
         />
-        <button
+        <Button
+          size="control"
+          variant="default"
           type="submit"
           disabled={loading}
-          style={{
-            height: '48px',
-            padding: '0 24px',
-            background: 'var(--color-black)',
-            color: 'var(--color-white)',
-            border: 'none',
-            borderRadius: '9999px',
-            fontSize: '14px',
-            fontWeight: 500,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.6 : 1,
-            fontFamily: 'var(--font-sans)',
-            whiteSpace: 'nowrap',
-          }}
         >
-          {loading ? 'Scanning...' : 'Scan site'}
-        </button>
+          {loading
+            ? uiCopy("scanformclient-opening-scan", sv)
+            : uiCopy("scanformclient-scan-page", sv)}
+        </Button>
       </div>
-      {error && <p style={{ fontSize: '13px', color: 'var(--color-error)', marginTop: '8px', textAlign: 'center' }}>{error}</p>}
+      <fieldset className="scan-viewport">
+        <legend id={`${inputId}-viewport`}>
+          {uiCopy("scanformclient-viewport-to-test", sv)}
+        </legend>
+        <RadioGroup
+          className="scan-viewport-options"
+          name="viewport"
+          value={viewport}
+          onValueChange={(value) => setViewport(value as ViewportName)}
+          aria-labelledby={`${inputId}-viewport`}
+        >
+          {(["desktop", "mobile"] as const).map((value) => (
+            <Label
+              className="scan-viewport-option"
+              key={value}
+              htmlFor={`${inputId}-${value}`}
+            >
+              <RadioGroupItem id={`${inputId}-${value}`} value={value} />
+              <span>
+                {uiCopy(
+                  value === "desktop"
+                    ? "scanlauncher-desktop"
+                    : "scanlauncher-mobile",
+                  sv,
+                )}{" "}
+                · {VIEWPORTS[value].width} × {VIEWPORTS[value].height}
+              </span>
+            </Label>
+          ))}
+        </RadioGroup>
+      </fieldset>
+      <p id={`${inputId}-hint`} className="scan-form-hint">
+        {uiCopy(
+          "scanformclient-one-public-page-in-its-initial-state-no-email-address-needed-read-only-scanning-",
+          sv,
+        )}
+      </p>
+      {error && (
+        <p id={`${inputId}-error`} className="scan-form-error" role="alert">
+          {error}
+        </p>
+      )}
     </form>
-  )
+  );
 }
