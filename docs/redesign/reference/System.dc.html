@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legibly look, workflow and navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1280px;height:1100px;box-sizing:border-box;padding:64px;background:#FBFCFB;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#17212B;display:flex;flex-direction:column;gap:56px">
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px">
+<section>
+<h2 style="margin:0 0 20px;font-size:24px">Colour</h2>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<div><div style="height:72px;border-radius:12px;background:#FFE27A"></div><p style="margin:8px 0 0;font-size:14px">Highlight #FFE27A</p></div>
+<div><div style="height:72px;border-radius:12px;background:#E1E6EB"></div><p style="margin:8px 0 0;font-size:14px">Line #E1E6EB</p></div>
+<div><div style="height:72px;border-radius:12px;background:#FBFCFB;border:1px solid #E1E6EB"></div><p style="margin:8px 0 0;font-size:14px">Ground #FBFCFB</p></div>
+<div><div style="height:72px;border-radius:12px;background:#FFFFFF;border:1px solid #E1E6EB"></div><p style="margin:8px 0 0;font-size:14px">Surface #FFFFFF</p></div>
+<div><div style="height:72px;border-radius:12px;background:#17212B"></div><p style="margin:8px 0 0;font-size:14px">Ink #17212B</p></div>
+<div><div style="height:72px;border-radius:12px;background:#4A5866"></div><p style="margin:8px 0 0;font-size:14px">Muted #4A5866</p></div>
+<div><div style="height:72px;border-radius:12px;background:#1E56B8"></div><p style="margin:8px 0 0;font-size:14px">Action #1E56B8</p></div>
+<div><div style="height:72px;border-radius:12px;background:#EEF4FF"></div><p style="margin:8px 0 0;font-size:14px">Tint #EEF4FF</p></div>
+</div>
+<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px">
+<span style="padding:4px 10px;border-radius:999px;background:#FDECEA;color:#A3241A;font-size:14px;font-weight:700">Critical</span>
+<span style="padding:4px 10px;border-radius:999px;background:#FFF1E0;color:#9A4A00;font-size:14px;font-weight:700">Serious</span>
+<span style="padding:4px 10px;border-radius:999px;background:#EEF1F4;color:#3D4B59;font-size:14px;font-weight:700">Moderate</span>
+<span style="padding:4px 10px;border-radius:999px;background:#E6F4EC;color:#1D6B45;font-size:14px;font-weight:700">Passed</span>
+</div>
+</section>
+<section>
+<h2 style="margin:0 0 20px;font-size:24px">Type: Atkinson Hyperlegible</h2>
+<p style="margin:0;font-size:56px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">Display 56</p>
+<p style="margin:12px 0 0;font-size:36px;font-weight:700;letter-spacing:-0.01em">Heading 36</p>
+<p style="margin:10px 0 0;font-size:20px;font-weight:700">Title 20</p>
+<p style="margin:8px 0 0;font-size:18px;line-height:1.55;color:#4A5866">Body 18 to 16, line height 1.5. Built for low vision readers.</p>
+<p style="margin:8px 0 0;font-size:14px;color:#5B6875">Small 14, never lighter than #5B6875</p>
+</section>
+</div>
+
+<section>
+<h2 style="margin:0 0 20px;font-size:24px">Workflow</h2>
+<ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+<li style="padding:20px;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:14px"><p style="margin:0;font-size:14px;color:#1E56B8;font-weight:700">1</p><h3 style="margin:6px 0 0;font-size:18px">Paste URL</h3><p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:#4A5866">Home form, Check the page goes to /report/id</p></li>
+<li style="padding:20px;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:14px"><p style="margin:0;font-size:14px;color:#1E56B8;font-weight:700">2</p><h3 style="margin:6px 0 0;font-size:18px">Live scan</h3><p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:#4A5866">Steps tick off, pins appear on the page</p></li>
+<li style="padding:20px;background:#EEF4FF;border:2px solid #1E56B8;border-radius:14px"><p style="margin:0;font-size:14px;color:#1E56B8;font-weight:700">3</p><h3 style="margin:6px 0 0;font-size:18px">Free summary</h3><p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:#2E3B47">Fills in place, top issues free</p></li>
+<li style="padding:20px;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:14px"><p style="margin:0;font-size:14px;color:#1E56B8;font-weight:700">4</p><h3 style="margin:6px 0 0;font-size:18px">Full report</h3><p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:#4A5866">€9.90, every element, PDF</p></li>
+<li style="padding:20px;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:14px"><p style="margin:0;font-size:14px;color:#1E56B8;font-weight:700">5</p><h3 style="margin:6px 0 0;font-size:18px">Fix and rescan</h3><p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:#4A5866">Tools and guides, then compare</p></li>
+</ol>
+</section>
+
+<section>
+<h2 style="margin:0 0 20px;font-size:24px">Navigation</h2>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+<div style="padding:20px;border-top:3px solid #1E56B8;background:#FFFFFF;border-radius:0 0 12px 12px"><h3 style="margin:0;font-size:18px">Scan</h3><ul style="margin:10px 0 0;padding-left:18px;font-size:15px;line-height:1.7;color:#4A5866"><li>Home with scanner</li><li>Report, live then done</li><li>Report by area</li></ul></div>
+<div style="padding:20px;border-top:3px solid #C9D1D9;background:#FFFFFF;border-radius:0 0 12px 12px"><h3 style="margin:0;font-size:18px">Tools</h3><ul style="margin:10px 0 0;padding-left:18px;font-size:15px;line-height:1.7;color:#4A5866"><li>Colour contrast</li><li>Text readability</li><li>One page per tool</li></ul></div>
+<div style="padding:20px;border-top:3px solid #C9D1D9;background:#FFFFFF;border-radius:0 0 12px 12px"><h3 style="margin:0;font-size:18px">Guides</h3><ul style="margin:10px 0 0;padding-left:18px;font-size:15px;line-height:1.7;color:#4A5866"><li>One guide per issue type</li><li>Linked from report</li><li>SEO entry points</li></ul></div>
+<div style="padding:20px;border-top:3px solid #C9D1D9;background:#FFFFFF;border-radius:0 0 12px 12px"><h3 style="margin:0;font-size:18px">Pricing</h3><ul style="margin:10px 0 0;padding-left:18px;font-size:15px;line-height:1.7;color:#4A5866"><li>Free vs full report</li><li>Larger audits by contact</li></ul></div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

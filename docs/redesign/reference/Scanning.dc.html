@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legibly scan in progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFCFB}
+a{color:#1E56B8}a:hover{color:#163F8A}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lg-spin{animation:none!important}}
+</style>
+</helmet>
+<div style="font-family:'Atkinson Hyperlegible',system-ui,sans-serif;color:#17212B;background:#FBFCFB;min-height:100vh">
+
+<header style="border-bottom:1px solid #E6EAEE;background:#FFFFFF">
+<nav aria-label="Main" style="max-width:1120px;margin:0 auto;padding:18px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:32px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#17212B;font-weight:700;font-size:22px">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#1E56B8"></rect><path d="M9 7v14h10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+legibly</a>
+<div style="display:flex;flex-wrap:wrap;gap:28px;font-size:16px;flex-grow:1">
+<a href="Main.dc.html" aria-current="page" style="color:#17212B;text-decoration:none;font-weight:700">Scan</a>
+<a href="Tools.dc.html" style="color:#4A5866;text-decoration:none">Tools</a>
+<a href="Guides.dc.html" style="color:#4A5866;text-decoration:none">Guides</a>
+<a href="Pricing.dc.html" style="color:#4A5866;text-decoration:none">Pricing</a>
+</div>
+<a href="#" lang="sv" style="color:#4A5866;text-decoration:none;font-size:15px">Svenska</a>
+</nav>
+</header>
+
+<main style="max-width:1120px;margin:0 auto;padding:40px 32px 64px">
+<p style="margin:0;font-size:15px;color:#5B6875">legibly.eu/report/k3x9 · Desktop 1280 × 800</p>
+<h1 style="margin:8px 0 0;font-size:40px;letter-spacing:-0.02em">example.com/contact</h1>
+
+<div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+<section aria-labelledby="progress" style="flex:1 1 340px;max-width:420px;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:16px;padding:28px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+<h2 id="progress" style="margin:0;font-size:22px">{{ heading }}</h2>
+<span style="font-size:15px;color:#4A5866">{{ pctLabel }}</span>
+</div>
+<div role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" style="margin-top:14px;height:8px;border-radius:4px;background:#EEF1F4;overflow:hidden"><div style="{{ barStyle }}"></div></div>
+<ol aria-live="polite" style="list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="6">
+<li style="display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #F0F2F5">
+<sc-if value="{{ st.isDone }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#1D6B45"></circle><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{ st.isActive }}" hint-placeholder-val="{{ false }}"><span class="lg-spin" aria-hidden="true" style="width:22px;height:22px;box-sizing:border-box;border-radius:11px;border:3px solid #DCE6F7;border-top-color:#1E56B8;animation:lgspin 0.8s linear infinite"></span></sc-if>
+<sc-if value="{{ st.isPending }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width:22px;height:22px;box-sizing:border-box;border-radius:11px;border:2px solid #D5DCE3"></span></sc-if>
+<span style="{{ st.labelStyle }}">{{ st.label }}</span>
+<span style="margin-left:auto;font-size:14px;color:#4A5866">{{ st.result }}</span>
+</li>
+</sc-for>
+</ol>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<a href="Report.dc.html" style="margin-top:20px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#1E56B8;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:700">View report</a>
+</sc-if>
+<sc-if value="{{ running }}" hint-placeholder-val="{{ true }}">
+<p style="margin:20px 0 0;font-size:14px;line-height:1.5;color:#5B6875">Usually under a minute. You can share or bookmark this page, the report appears here when ready.</p>
+</sc-if>
+</section>
+
+<section aria-label="Page preview" style="flex:999 1 480px;min-width:0;background:#FFFFFF;border:1px solid #E1E6EB;border-radius:16px;overflow:hidden">
+<div aria-hidden="true" style="height:40px;background:#F4F6F8;border-bottom:1px solid #E6EAEE;display:flex;align-items:center;gap:8px;padding:0 16px">
+<span style="width:10px;height:10px;border-radius:5px;background:#D5DCE3"></span><span style="width:10px;height:10px;border-radius:5px;background:#D5DCE3"></span><span style="width:10px;height:10px;border-radius:5px;background:#D5DCE3"></span>
+</div>
+<div aria-hidden="true" style="padding:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="position:relative;height:24px;width:70%;border-radius:6px;background:#DDE3E9"></div>
+<div style="height:10px;width:95%;border-radius:5px;background:#F0F2F5"></div>
+<div style="height:10px;width:80%;border-radius:5px;background:#F0F2F5"></div>
+<div style="position:relative;margin-top:12px;height:150px;border-radius:12px;background:#EEF1F4">
+<sc-if value="{{ pinImg }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:15px;background:#A3241A;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #FFFFFF">2</span></sc-if>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="{{ fieldStyle }}">
+<sc-if value="{{ pinForm }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:15px;background:#A3241A;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #FFFFFF">1</span></sc-if>
+</div>
+<div style="height:44px;border:1px solid #C9D1D9;border-radius:8px"></div>
+<div style="height:44px;width:50%;border-radius:8px;background:#C7D6F2"></div>
+<div style="position:relative;margin-top:8px;display:flex;flex-direction:column;gap:10px">
+<div style="height:10px;width:90%;border-radius:5px;background:#F6F7F9"></div>
+<div style="height:10px;width:70%;border-radius:5px;background:#F6F7F9"></div>
+<sc-if value="{{ pinText }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-16px;right:-12px;width:30px;height:30px;border-radius:15px;background:#9A4A00;color:#FFFFFF;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #FFFFFF">3</span></sc-if>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<p style="margin:24px 0 0;font-size:14px"><a href="Main.dc.html">Cancel and scan another page</a></p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.setState({ step: 0 });
+    this.timer = setInterval(() => {
+      const s = (this.state && this.state.step) || 0;
+      if (s >= 6) { clearInterval(this.timer); return; }
+      this.setState({ step: s + 1 });
+    }, 900);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const step = (this.state && this.state.step) || 0;
+    const defs = [
+      ['Loading the page', 'Done'],
+      ['Headings', '2 issues'],
+      ['Images', '5 issues'],
+      ['Forms', '6 issues'],
+      ['Links', '4 issues'],
+      ['Text and contrast', '5 issues']
+    ];
+    const steps = defs.map((d, i) => {
+      const isDone = i < step, isActive = i === step;
+      return {
+        label: d[0], result: isDone ? d[1] : (isActive ? 'Checking' : ''),
+        isDone, isActive, isPending: !isDone && !isActive,
+        labelStyle: 'font-size:16px;' + (isDone || isActive ? 'color:#17212B;font-weight:700' : 'color:#5B6875')
+      };
+    });
+    const pct = Math.round(step / 6 * 100);
+    const done = step >= 6;
+    return {
+      steps, pct, done, running: !done,
+      pctLabel: pct + '%',
+      heading: done ? '22 issues found' : 'Checking the page',
+      barStyle: 'height:100%;width:' + pct + '%;background:#1E56B8;border-radius:4px;transition:width 0.6s ease',
+      pinImg: step > 2, pinForm: step > 3, pinText: step > 5,
+      fieldStyle: 'position:relative;height:44px;border:1px solid #C9D1D9;border-radius:8px;' + (step > 3 ? 'box-shadow:0 0 0 3px #FFE27A' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# Design
+
+## Source of truth
+- Status: Active. Last refreshed: 2026-11-30.
+- Primary surfaces: home scanner, running/completed report, tools, guides, pricing; Swedish and English from one application.
+- Evidence: `docs/redesign/HANDOFF.md`, supplied `tokens.css`, seven `reference/*.dc.html` files; existing scanner/report models, tool catalogue, article system, privacy and analytics boundaries.
+- The supplied references are the approved direction. Their invented sample findings are illustrative. The handoff's Railway description is obsolete: retain Vercel Sandbox and Neon.
+
+## Brand
+Calm, compact and reliable. White surfaces, slate text, action blue, yellow underline highlighter on one heading word. No gradients, emoji, ornamental heroes or eyebrow labels. Trust comes from actual evidence, accurate scope and functioning controls.
+
+## Product goals
+Make the scanner the primary entry point, keep useful findings free, and let related tools investigate the captured audit. Preserve working tools, article URLs, Unicode language support and privacy. No compliance certification, personal manual-audit service or activation of live payments.
+
+## Personas and jobs
+Small web agencies and website owners need to understand findings, share a bounded report and make fixes. Developers need selectors, HTML and rule references. Desktop and mobile, keyboard and assistive technology are primary contexts.
+
+## Information architecture
+Global Scan, Tools, Guides, Pricing navigation, reciprocal language switch, Privacy and Contact footer. `/report/[id]` holds pending and final states with an explicit private capability fragment. Existing tool and localised guide URLs stay stable. Private paths have no indexing, shared caching or Google collection.
+
+## Design principles
+Use the reference hierarchy and token scale; adapt copy only for factual accuracy, localisation and existing capabilities. Keep inconclusive checks, failed pages and limited states visible. Useful functionality takes precedence over decorative parity or unsupported sales claims.
+
+## Visual language
+Use `docs/redesign/tokens.css` values verbatim via production CSS variables. Atkinson Hyperlegible 400/700 through next/font/google; monospace only for evidence/code. Container1120px, gutter32px, sections64px, hero72px/48px, intro56px/32px, card radius16px and control height48px (hero56px). Mobile headings scale down to avoid overflow. One dark band per page maximum; underlining rather than full yellow blocks.
+
+## Components
+Global SiteHeader/SiteFooter, ScanLauncher, ScanJourney, ReportView, existing ColourTool and all other tool engines, existing article renderer. Root owns shared tokens/chrome/home/pricing; bounded lanes own scan navigation, report presentation and catalogue/article surfaces. Reuse source engines and APIs rather than copying mockup scripts.
+
+## Accessibility
+Target WCAG2.2AA, without claiming an automated test establishes conformance. Text contrast4.5:1; use text labels with severity. Visible3px action focus ring/2px offset, targets44px minimum. Decorative skeletons/pins hidden from accessibility tree. Semantic forms, named filters, meaningful headings, escaped evidence and no clickable divs. Progress must reflect known states; no fabricated counts or percentages. Reduced-motion removes spinning/transition effects. Run axe plus keyboard/overflow checks on the new surfaces.
+
+## Responsive behavior
+Verify1280px and390px. Navigation wraps; grids collapse; report filters stack above content and are not sticky. Inputs use16px minimum; long URLs/selectors wrap and code scrolls. No fixed-width children that force horizontal scrolling.
+
+## Interaction states
+Home creates one job then navigates immediately. Refresh/polling reads that job without creating another. A capability fragment permits explicit sharing until expiry; no access without the token. Current backend returns queued/running/final, so area-level results stay unknown until actual evidence arrives. Failures, expired links and timeouts are explicit and never passes. Rescan creates a new job. Existing report evidence can seed audit tools without another scan.
+
+## Content voice
+Short plain English and natural Swedish. Preserve sourced legal/product qualifications. No invented delivery times, findings, reviewers or payment methods. €9.90/page is a proposed working price, not an active checkout. Larger manual audits are not an offered Henrik service. Do not truncate the existing useful free findings to manufacture a paywall.
+
+## Implementation constraints
+Next16/React19, existing CSS/Tailwind and libraries only. Read installed Next docs before framework changes. Preserve Puppeteer/axe, protected preview, database/queue/SSRF isolation, rates and consent analytics. No production scanner fixture spam; use local/browser fixtures and one bounded preview smoke where necessary. Prepare protected preview and reviewable commits; do not activate payments or publish unconfirmed commercial placeholders.
+
+## Open questions
+- Payment methods, tax presentation, paid entitlement/PDF offer and rescan allowance need owner confirmation before any paid offer ships; checkout remains unavailable.
+- Real screenshot geometry is not captured by the scanner; show captured element evidence, not invented on-page pins.
+- Private report navigation intentionally stops Google tracking; scan starts are measured on the public launcher, completion counts remain in the job store.
