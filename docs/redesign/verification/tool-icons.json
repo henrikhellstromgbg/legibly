@@ -1,0 +1,58 @@
+[
+  {
+    "width": 1280,
+    "lang": "en",
+    "icons": 30,
+    "unique": 30,
+    "cards": 32,
+    "fallbacks": 2,
+    "decorative": true,
+    "sizes": true,
+    "grey": true,
+    "overflow": false,
+    "contact": true,
+    "axeViolations": 0
+  },
+  {
+    "width": 1280,
+    "lang": "sv",
+    "icons": 30,
+    "unique": 30,
+    "cards": 32,
+    "fallbacks": 2,
+    "decorative": true,
+    "sizes": true,
+    "grey": true,
+    "overflow": false,
+    "contact": true,
+    "axeViolations": 0
+  },
+  {
+    "width": 390,
+    "lang": "en",
+    "icons": 30,
+    "unique": 30,
+    "cards": 32,
+    "fallbacks": 2,
+    "decorative": true,
+    "sizes": true,
+    "grey": true,
+    "overflow": false,
+    "contact": true,
+    "axeViolations": 0
+  },
+  {
+    "width": 390,
+    "lang": "sv",
+    "icons": 30,
+    "unique": 30,
+    "cards": 32,
+    "fallbacks": 2,
+    "decorative": true,
+    "sizes": true,
+    "grey": true,
+    "overflow": false,
+    "contact": true,
+    "axeViolations": 0
+  }
+]

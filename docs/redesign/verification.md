@@ -53,3 +53,11 @@ The private capability is in the fragment, outside HTTP URLs, referrers and anal
 ## Final review deployment
 
 Final runtime `da58ed3`, deployment `dpl_BBdV5mttok5UehywbePXRHmV72VC`: <https://legibly-aq3x88tmf-henrikhellstromgbgs-projects.vercel.app>. This includes the screen-reader completion announcement and repeatable browser runners. Ten final hosted sv/en home/tools/guides/pricing/private-route checks returned200 with noindex; private report responses also retained private cache control and no-referrer. See `verification/final-preview.json`. The scanner integration and refresh proof above were obtained on the immediately preceding runtime; its only subsequent application change is the completion announcement. The preview requires the existing Vercel sign-in, and production was not promoted.
+
+## Tool illustrations and contact update
+
+The owner-supplied icon pack is integrated in preview <https://legibly-qnrzh0su9-henrikhellstromgbgs-projects.vercel.app/tools>, runtime `38a0bf8`, deployment `dpl_HDBYKGea5oqkvGKHEDrcbvykz8Wp`. Thirty original SVGs are in `public/tool-icons/`, with their filenames recorded in each tool's registry entry. Both locales use the same assets. Each is decorative, centred at 240px maximum width within the 100px grey preview area; normal browser lazy loading remains enabled. The remaining tools, Line sorter and Plain-text extractor, retain their previous visuals because the supplied README lists no assets for them.
+
+Local and hosted Chrome checks across sv/en at 1280/390px verified all 32 cards, 30 distinct successfully loaded images, empty alternatives/aria-hidden, exact preview dimensions/colour, two fallbacks, correct contact links, no horizontal overflow and zero tested axe violations. The test explicitly loaded offscreen lazy images before checking them. Static SVG inspection found only allowed drawing/text elements and no active/external references. Existing catalogue tests (4/4), targeted ESLint, TypeScript and local/hosted builds passed. See `verification/tool-icons.json`.
+
+Contact and privacy links in both languages use `info@legibly.eu`. Production has not been promoted by this preview update.
