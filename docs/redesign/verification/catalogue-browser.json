@@ -1,0 +1,126 @@
+{
+  "checks": [
+    {
+      "locale": "en",
+      "width": 1280,
+      "path": "/tools",
+      "lang": "en",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Tools for the fixes",
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "path": "/guides",
+      "lang": "en",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Practical guides",
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 1280,
+      "path": "/guides/what-does-lix-mean",
+      "lang": "en",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "What does a LIX score mean?",
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "path": "/tools",
+      "lang": "en",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Tools for the fixes",
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "path": "/guides",
+      "lang": "en",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Practical guides",
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "path": "/guides/what-does-lix-mean",
+      "lang": "en",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "What does a LIX score mean?",
+      "violations": []
+    },
+    {
+      "locale": "sv",
+      "width": 1280,
+      "path": "/tools",
+      "lang": "sv",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Verktyg för förbättringarna",
+      "violations": []
+    },
+    {
+      "locale": "sv",
+      "width": 1280,
+      "path": "/guider",
+      "lang": "sv",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Praktiska guider",
+      "violations": []
+    },
+    {
+      "locale": "sv",
+      "width": 1280,
+      "path": "/guider/vad-betyder-lix",
+      "lang": "sv",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Vad betyder ett LIX-värde?",
+      "violations": []
+    },
+    {
+      "locale": "sv",
+      "width": 390,
+      "path": "/tools",
+      "lang": "sv",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Verktyg för förbättringarna",
+      "violations": []
+    },
+    {
+      "locale": "sv",
+      "width": 390,
+      "path": "/guider",
+      "lang": "sv",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Praktiska guider",
+      "violations": []
+    },
+    {
+      "locale": "sv",
+      "width": 390,
+      "path": "/guider/vad-betyder-lix",
+      "lang": "sv",
+      "overflow": false,
+      "font": "\"Atkinson Hyperlegible\", \"Atkinson Hyperlegible Fallback\", \"Atkinson Hyperlegible\", system-ui, sans-serif",
+      "h1": "Vad betyder ett LIX-värde?",
+      "violations": []
+    }
+  ],
+  "filtering": "passed",
+  "errors": []
+}

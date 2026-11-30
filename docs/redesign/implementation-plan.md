@@ -15,3 +15,7 @@ The native App-safe implementation uses independent bounded executor lanes and l
 - €9.90 is labelled proposed/unavailable. Payment methods and free-rescan promises are omitted. Larger audits describe future monitoring, not a personal manual service.
 - Captured selector/HTML replaces 'Show on page' where no screenshot/coordinates exist.
 - Private report capability and source URL live in a fragment, outside server URLs and analytics. Completion analytics are not sent from private reports.
+
+## Completion
+
+All four implementation milestones are complete. Acceptance evidence, repeatable fixture commands, protected preview, open commercial placeholders and justified reference departures are recorded in [verification.md](verification.md). Production remains unchanged while this redesign is prepared for review.

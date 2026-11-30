@@ -12,7 +12,9 @@
     "worker": "node --env-file-if-exists=.env.local scripts/worker.ts",
     "egress": "node scripts/egress.ts",
     "notifications:preview": "node scripts/notify.ts --dry-run",
-    "notifications": "node --env-file-if-exists=.env.local scripts/notify.ts"
+    "notifications": "node --env-file-if-exists=.env.local scripts/notify.ts",
+    "test:redesign:flow": "node scripts/verify-redesign-flow.mjs",
+    "test:redesign:report": "node scripts/verify-redesign-report.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

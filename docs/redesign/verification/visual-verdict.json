@@ -1,0 +1,12 @@
+{
+  "score": 93,
+  "verdict": "pass",
+  "category_match": true,
+  "surface_scores": { "home": 93, "tools": 92, "guides": 95, "pricing": 94, "scanning": 90, "report": 92 },
+  "differences": [
+    "Reports retain all actual severity categories, coverage warnings, evidence and free findings.",
+    "Mobile report actions wrap cleanly onto two rows."
+  ],
+  "suggestions": [],
+  "reasoning": "Independent visual review of desktop and mobile references/implementation after density fixes. Scores are subjective visual assessments, not pixel identity or conformance measurements. Dynamic mockup placeholders limit exact comparison."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "path": "/",
+    "lang": "en",
+    "width": 1280,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/pricing",
+    "lang": "en",
+    "width": 1280,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/privacy",
+    "lang": "en",
+    "width": 1280,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/",
+    "lang": "sv",
+    "width": 1280,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/pricing",
+    "lang": "sv",
+    "width": 1280,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/privacy",
+    "lang": "sv",
+    "width": 1280,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/",
+    "lang": "en",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/pricing",
+    "lang": "en",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/privacy",
+    "lang": "en",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/",
+    "lang": "sv",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/pricing",
+    "lang": "sv",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "path": "/privacy",
+    "lang": "sv",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  }
+]

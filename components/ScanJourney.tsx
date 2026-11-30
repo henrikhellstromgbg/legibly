@@ -86,6 +86,7 @@ export default function ScanJourney({ jobId, lang }: { jobId: string; lang: 'sv'
   const running = phase.kind === 'pending' && phase.status === 'running'
   const stepLabels = sv ? ['Laddar sidan', 'Rubriker', 'Bilder', 'Formulär', 'Länkar', 'Text och kontrast'] : ['Loading the page', 'Headings', 'Images', 'Forms', 'Links', 'Text and contrast']
   return <main className="lg-scan-journey" aria-busy={busy}>
+    <p className="sr-only" role="status">{report ? (sv ? 'Rapporten är klar. Fynd och kontroller att granska visas nedan.' : 'Your report is ready. Findings and checks requiring review are shown below.') : ''}</p>
     {!report && <div className="lg-scan-report-context">{!report && <p>{sv ? 'Privat rapport' : 'Private report'}{viewport && ` · ${viewport === 'mobile' ? (sv ? 'Mobil 390 × 844' : 'Mobile 390 × 844') : (sv ? 'Dator 1280 × 800' : 'Desktop 1280 × 800')}`}</p>}
       {source && !report && <p className="lg-scan-target">{source.replace(/^https?:\/\//, '')}</p>}
       <div className="lg-scan-report-actions">{access && <button className="lg-scan-action lg-scan-action-secondary" type="button" onClick={share}>{sv ? 'Kopiera rapportlänk' : 'Copy report link'}</button>}{phase.kind === 'error' && source && viewport && <button className="lg-scan-action" type="button" disabled={rescanPending} onClick={() => void rescan(source, viewport)}>{rescanPending ? (sv ? 'Startar ny skanning…' : 'Starting new scan…') : (sv ? 'Skanna om' : 'Rescan')}</button>}</div>
