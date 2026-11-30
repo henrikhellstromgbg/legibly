@@ -1,49 +1,31 @@
 import { headers } from 'next/headers'
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import LanguageSwitch from '@/components/LanguageSwitch'
-import { localInterfaceMessages } from '@/lib/interface-translation'
+import ScanLauncher from '@/components/ScanLauncher'
 import { urlToolsAvailable } from '@/lib/tool-registry'
 import { localeForHeaders } from '@/lib/site'
 
-const WebsiteTool = dynamic(() => import('@/components/tools/WebsiteTool'))
-
 export async function generateMetadata() {
   const sv = localeForHeaders(await headers()) === 'sv'
-  return {
-    title: sv ? 'Hitta tillgänglighetsproblem på din webbplats – Legibly' : 'Find accessibility issues on your website – Legibly',
-    description: sv ? 'Skanna en sida efter vanliga tillgänglighetsproblem. Se vad som behöver åtgärdas och använd verktygen för att undersöka resultatet.' : 'Scan a page for common accessibility problems. See what needs attention and use the tools to investigate your results.',
-  }
+  return { title: sv ? 'Hitta tillgänglighetsproblem på din webbplats | Legibly' : 'Find accessibility issues on your website | Legibly', description: sv ? 'Skanna en sida efter vanliga tillgänglighetsproblem. Se vad som behöver åtgärdas och få hjälp att lösa det.' : 'Scan a page for common accessibility problems. See what needs attention and get guidance on how to fix it.' }
 }
-
 export default async function Home() {
-  const lang = localeForHeaders(await headers()), sv = lang === 'sv'
-  const copy = localInterfaceMessages(lang).messages
-  return <main className="legibly-shell toolkit-shell" lang={lang}>
-    <a className="legibly-skip-link" href="#website-scan">{copy['nav.skipScanner']}</a>
-    <header className="legibly-header">
-      <Link className="legibly-brand" href="/">Legibly</Link>
-      <nav className="legibly-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}>
-        <Link href="/tools">{copy['nav.tools']}</Link>
-        <Link href={sv ? '/guider' : '/guides'}>{copy['nav.guides']}</Link>
-        <LanguageSwitch lang={lang} />
-      </nav>
-    </header>
-    <div className="legibly-content tool-page">
-      <section className="scanner-intro">
-        <h1>{copy['home.title']}</h1>
-        <p className="tool-description">{copy['home.description']}</p>
-        <p className="tool-muted">{copy['home.introduction']}</p>
-      </section>
-      <section id="website-scan" tabIndex={-1} aria-label={sv ? 'Skanna och granska en sida' : 'Scan and review a page'}>
-        {urlToolsAvailable() ? <WebsiteTool slug="accessibility-scan" lang={lang} /> : <p className="tool-panel">{sv ? 'Webbplatsskanningen förbereds i den här miljön. Text- och färgverktygen kan användas direkt.' : 'Website scanning is being prepared in this environment. Text and colour tools are available now.'} <Link href="/tools">{sv ? 'Öppna verktygen' : 'Open tools'}</Link></p>}
-      </section>
-      <section className="tool-panel">
-        <h2>{copy['home.toolsTitle']}</h2>
-        <p>{copy['home.toolsDescription']}</p>
-        <div className="tool-buttons"><Link href="/tools">{copy['home.exploreTools']}</Link><Link href={sv ? '/guider' : '/guides'}>{copy['home.readGuides']}</Link></div>
-      </section>
-      <footer className="tool-muted">{copy['home.scopeNotice']}</footer>
-    </div>
+  const lang = localeForHeaders(await headers()), sv = lang === 'sv', guides = sv ? '/guider' : '/guides'
+  const checks = sv ? [['Rubriker', 'Rubrikstruktur och tomma rubriker.', 'H1 · H2 · H4'], ['Bilder', 'Bildnamn och alternativtext att granska.', 'alt=""'], ['Formulär', 'Etiketter och tillgängliga namn.', 'Namn'], ['Länkar', 'Länkarnas namn och sammanhang.', 'Läs mer'], ['Text och kontrast', 'Automatiska kontrastfynd och läsbar text.', 'Aa']] : [['Headings', 'Heading structure and empty headings.', 'H1 · H2 · H4'], ['Images', 'Image names and alt text to review.', 'alt=""'], ['Forms', 'Labels and accessible names.', 'Name'], ['Links', 'Link names and context.', 'Read more'], ['Text and contrast', 'Automated contrast findings and readable text.', 'Aa']]
+  return <main lang={lang}>
+    <section className="lg-hero" aria-labelledby="home-title">
+      <h1 id="home-title">{sv ? <>Hitta <mark className="lg-highlight">problem</mark> med tillgänglighet på din webbplats</> : <>Find accessibility <mark className="lg-highlight">issues</mark> on your website</>}</h1>
+      <p>{sv ? 'Gratis sidkontroll. Inget konto, ingen e-post. Se vad som behöver åtgärdas.' : 'Free page scan. No account, no email. See what needs attention.'}</p>
+      {urlToolsAvailable() ? <ScanLauncher lang={lang}/> : <p className="lg-card">{sv ? 'Skanningen är inte aktiverad i den här miljön. De lokala verktygen fungerar direkt.' : 'Scanning is not enabled in this environment. The local tools work immediately.'} <Link href="/tools">{sv ? 'Öppna verktygen' : 'Open tools'}</Link></p>}
+    </section>
+    <section className="lg-example" aria-label={sv ? 'Illustration av skanningsresultat' : 'Illustration of scan findings'}>
+      <div className="lg-preview"><div className="lg-preview-bar" aria-hidden="true"><i className="lg-preview-dot"/><i className="lg-preview-dot"/><i className="lg-preview-dot"/><span className="lg-preview-address">example.com/contact</span></div>
+        <div className="lg-preview-body"><div className="lg-skeleton" aria-hidden="true"><div className="lg-skeleton-col"><div className="lg-skeleton-line lg-skeleton-title"/><div className="lg-skeleton-line"/><div className="lg-skeleton-line" style={{width:'80%'}}/><div className="lg-skeleton-image"><span className="lg-pin">2</span></div></div><div className="lg-skeleton-col"><div className="lg-skeleton-field"><span className="lg-pin">1</span></div><div className="lg-skeleton-field"/><div className="lg-skeleton-button"/><div className="lg-skeleton-image" style={{height:64}}><span className="lg-pin lg-pin-serious">3</span></div></div></div>
+          <ol className="lg-example-list">{(sv ? ['E-postfältet saknar etikett','Bilden saknar alternativtext','Texten har låg kontrast'] : ['Email field has no label','Image is missing alt text','Text has low contrast']).map((text, i) => <li key={text}><span className={`lg-pin ${i===2?'lg-pin-serious':''}`} aria-hidden="true">{i+1}</span><div><small>{i===2?(sv?'Allvarligt':'Serious'):(sv?'Kritiskt':'Critical')}</small><p>{text}</p></div></li>)}</ol>
+        </div></div><p className="lg-example-caption">{sv ? 'Illustrativt exempel, inte en verklig skanning. Dina resultat bygger på den sida och skärmstorlek du väljer.' : 'Illustrative example, not a real scan. Your results come from the page and viewport you select.'}</p>
+    </section>
+    <section className="lg-checks-band"><div className="lg-container lg-section"><h2>{sv ? 'Det här undersöker skanningen' : 'What the scan checks'}</h2><div className="lg-check-grid">{checks.map(([title,description,visual]) => <article className="lg-check-card" key={title}><div className={`lg-mini lg-mini-${title===checks[0][0]?'headings':title===checks[1][0]?'image':title===checks[2][0]?'form':title===checks[3][0]?'link':'text'}`} aria-hidden="true">{title===checks[0][0]?<><span>H1</span><span>›</span><span>H2</span><span>›</span><mark className="lg-highlight">H4</mark></>:title===checks[1][0]?<div className="lg-mini-picture"><code className="lg-highlight">{'alt=""'}</code></div>:title===checks[2][0]?<div className="lg-mini-form-shape"><i/><span/></div>:title===checks[3][0]?<span className="lg-highlight">{visual}</span>:<><svg width="56" height="48" viewBox="0 0 56 48" aria-hidden="true" focusable="false"><path d="M4 38 17 7 30 38M9 27h16M49 24c-2-7-14-7-14 4s12 13 14 4m0-12v18" fill="none" stroke="var(--lg-input-border)" strokeWidth="5" strokeLinejoin="round"/></svg><span>Aa</span></>}</div><div className="lg-check-copy"><h3>{title}</h3><p>{description}</p></div></article>)}</div></div></section>
+    <section className="lg-dark-band"><div className="lg-container lg-section lg-how-grid"><h2>{sv ? 'Så fungerar det' : 'How it works'}</h2><ol className="lg-steps">{(sv ? [['Skanna en sida','Ange en offentlig webbadress och välj dator eller mobil.'],['Granska efter prioritet','Fynd grupperas efter område och allvarlighetsgrad.'],['Åtgärda och skanna igen','Använd verktygen och guiderna, och kontrollera sidan efter ändringar.']] : [['Scan a page','Paste a public URL and pick desktop or mobile.'],['Review by priority','Issues grouped by area, most serious first.'],['Fix and rescan','Use the tools and guides, then check again.']]).map(([title,body],i)=><li key={title}><span className="lg-step-number">{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol></div></section>
+    <section className="lg-checks-band"><div className="lg-container lg-section"><div className="lg-section-heading"><h2>{sv ? 'Gratis att börja. Fler format planeras.' : 'Free to start. More formats are planned.'}</h2><Link href="/pricing">{sv?'Priser och planer':'Pricing and plans'}</Link></div><div className="lg-home-price-grid"><article className="lg-card lg-price-card"><h3>{sv?'Gratis skanning':'Free scan'}</h3><p className="lg-price">{sv?'0 €':'€0'}</p><ul><li>{sv?'Alla automatiska fynd och elementunderlag':'All automated findings and element evidence'}</li><li>{sv?'Åtgärdsvägledning och granskningsfrågor':'Fix guidance and review checks'}</li><li>{sv?'Inget konto behövs':'No account needed'}</li></ul></article><article className="lg-card lg-price-card lg-price-card-featured"><h3>{sv?'Planerad engångsrapport':'Planned one-off report'}</h3><p className="lg-price">{sv?'9,90 €':'€9.90'} <span>{sv?'per sida, prisförslag':'per page, proposed'}</span></p><ul><li>{sv?'Delbar export för ditt team':'Shareable export for your team'}</li><li>{sv?'Inte tillgänglig att köpa ännu':'Not available to buy yet'}</li><li>{sv?'Nuvarande skanningsfynd förblir gratis':'Current scan findings remain free'}</li></ul></article></div></div></section>
+    <section className="lg-container lg-section"><div className="lg-section-heading"><h2>{sv ? 'Verktyg för åtgärderna' : 'Tools for the fixes'}</h2><Link href="/tools">{sv ? 'Alla verktyg' : 'All tools'}</Link></div><div className="lg-card-grid">{[['/tools/contrast',sv?'Färgkontrast':'Colour contrast',sv?'Testa text- och bakgrundsfärger.':'Test text and background pairs.'],[sv?'/tools/lix':'/tools/readability',sv?'Textens läsbarhet':'Text readability',sv?'Undersök ord, meningar och textens längd.':'Check words, sentences and text length.'],[guides,sv?'Praktiska guider':'Practical guides',sv?'Konkreta exempel på vanliga åtgärder.':'Practical examples for common fixes.']].map(([href,title,body])=><Link href={href} key={href} className="lg-card"><h3>{title}</h3><p>{body}</p></Link>)}</div><p className="lg-example-caption">{sv ? 'Text- och färgberäkningar sker i din webbläsare.' : 'Text and colour calculations run in your browser.'}</p></section>
   </main>
 }

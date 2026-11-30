@@ -49,18 +49,18 @@ async function waitForPoll(signal:AbortSignal){
 }
 const cell = { padding: '12px 8px', textAlign: 'left', verticalAlign: 'top', borderBottom: '1px solid #ddd', overflowWrap: 'anywhere' } as const
 
-export default function WebsiteTool({ slug: initialSlug, lang }: { slug: string; lang: 'sv' | 'en' }) {
-  const [auditView, setAuditView] = useState('accessibility-scan')
+export default function WebsiteTool({ slug: initialSlug, lang, initialReport, initialCapability, initialAuditSlug = 'accessibility-scan', hideScanForm = false }: { slug: string; lang: 'sv' | 'en'; initialReport?: ScanReport; initialCapability?: { jobId: string; token: string }; initialAuditSlug?: string; hideScanForm?: boolean }) {
+  const [auditView, setAuditView] = useState(initialAuditSlug)
   const auditWorkspace = initialSlug === 'accessibility-scan'
   const slug = auditWorkspace ? auditView : initialSlug
   const t = words[lang], sv = lang === 'sv', workspace = useContext(WebsiteContext)
-  const [report, setReport] = useState<ScanReport | null>(workspace?.saved?.report || null)
-  const [capability, setCapability] = useState<{ jobId: string; token: string } | null>(workspace?.saved ? {jobId:workspace.saved.jobId,token:workspace.saved.token} : null)
-  const [url, setUrl] = useState(workspace?.saved?.report.scope.selectedUrls[0] || '')
-  const [viewport, setViewport] = useState<ViewportName>('desktop')
+  const [report, setReport] = useState<ScanReport | null>(initialReport || workspace?.saved?.report || null)
+  const [capability, setCapability] = useState<{ jobId: string; token: string } | null>(initialCapability || (workspace?.saved ? {jobId:workspace.saved.jobId,token:workspace.saved.token} : null))
+  const [url, setUrl] = useState(initialReport?.scope.selectedUrls[0] || workspace?.saved?.report.scope.selectedUrls[0] || '')
+  const [viewport, setViewport] = useState<ViewportName>(initialReport?.scope.viewports[0] || 'desktop')
   const [pending, setPending] = useState(false), [progress, setProgress] = useState(''), [error, setError] = useState('')
   const [selected, setSelected] = useState<string[]>([]), [checks, setChecks] = useState<LinkCheckBatch | null>(null)
-  const [text, setText] = useState(workspace?.saved?.report.pages[0]?.inspection?.mainText.slice(0,50000) || '')
+  const [text, setText] = useState(initialReport?.pages[0]?.inspection?.mainText.slice(0,50000) || workspace?.saved?.report.pages[0]?.inspection?.mainText.slice(0,50000) || '')
   const [textLanguage, setTextLanguage] = useState(''), [reading, setReading] = useState<Record<string, unknown> | null>(null)
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false)
   const analysisLanguages = useMemo(() => hydrated ? textLanguageOptions(lang) : [{ tag: 'en', label: 'English' }, { tag: 'sv', label: 'Svenska' }], [hydrated, lang])
@@ -127,12 +127,12 @@ export default function WebsiteTool({ slug: initialSlug, lang }: { slug: string;
   const failures = page?.violations.filter(finding => relevantRules[slug]?.includes(finding.id)) || []
 
   return <div className="tool-website" lang={lang}>
-    <form onSubmit={scan} className="tool-panel">
+    {!hideScanForm && <form onSubmit={scan} className="tool-panel">
       <label className="tool-field" htmlFor="website-url">{t.url}<input id="website-url" className="input tool-input" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://example.com" required maxLength={2048} autoComplete="url" /></label>
       <fieldset style={{ border: 0, padding: 0, marginTop: 16 }}><legend>{t.viewport}</legend><div className="tool-buttons" style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>{(['desktop', 'mobile'] as const).map(value => <label key={value} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 }}><input type="radio" name="website-viewport" checked={viewport === value} onChange={() => setViewport(value)} />{t[value]} · {value === 'desktop' ? '1280 × 800' : '390 × 844'}</label>)}</div></fieldset>
       <div className="tool-buttons" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}><button className="legibly-button" disabled={pending}>{pending ? t.running : t.scan}</button><button type="button" className="legibly-button legibly-button-secondary" onClick={() => { controller.current?.abort(); setPending(false); setReport(null); setCapability(null); setUrl(''); setText(''); setReading(null); workspace?.remember(null) }}>{t.clear}</button></div>
       <p className="tool-muted" style={{ marginTop: 12 }}>{t.load}</p><p className="tool-muted">{t.noClicks}</p>
-    </form>
+    </form>}
     {busyMessage && <p role="status" style={panel}>{busyMessage}</p>}
     {error && <p role="alert" className="scan-form-error">{error}</p>}
     {!report && !pending && <p style={panel}>{t.idle}</p>}

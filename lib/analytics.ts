@@ -24,6 +24,8 @@ export function publicAnalyticsPage(raw: string, articles: readonly AnalyticsArt
     path = inputPath; title = sv ? 'Verktyg – Legibly' : 'Tools – Legibly'
   } else if (inputPath === (sv ? '/guider' : '/guides')) {
     path = inputPath; title = sv ? 'Guider – Legibly' : 'Guides – Legibly'
+  } else if (inputPath === '/pricing') {
+    path = inputPath; title = sv ? 'Priser och planer | Legibly' : 'Pricing and plans | Legibly'
   } else if (inputPath === '/privacy') {
     path = inputPath; title = sv ? 'Integritet – Legibly' : 'Privacy – Legibly'
   } else {

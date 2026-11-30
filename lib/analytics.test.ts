@@ -99,3 +99,9 @@ test('safe global defaults precede remote tag initialisation and explicit proper
   assert.deepEqual(calls.find(args => args[0] === 'config')?.[2], global)
   assert.doesNotMatch(JSON.stringify(calls), /private|query=1/)
 })
+
+
+test('new public pricing is allowlisted while report links remain private', () => {
+  assert.equal(publicAnalyticsPage('https://legibly.eu/pricing?private=1')?.location, 'https://legibly.eu/pricing')
+  assert.equal(publicAnalyticsPage('https://legibly.eu/report/123#token=secret'), null)
+})

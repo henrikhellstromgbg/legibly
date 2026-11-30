@@ -82,7 +82,7 @@ function ResultsContent() {
   const lang = params.get('lang') === 'en' ? 'en' : 'sv'
   return <div lang={lang}>
     <a className="legibly-skip-link" href="#report-main">{lang === 'sv' ? 'Hoppa till resultat' : 'Skip to results'}</a>
-    <header className="legibly-header"><Link className="legibly-brand" href={`/?lang=${lang}`}>Legibly</Link><nav className="legibly-nav" aria-label={lang === 'sv' ? 'Huvudmeny' : 'Main navigation'}><Link href={`/tools/contrast?lang=${lang}`}>{lang === 'sv' ? 'Kontrastkontroll' : 'Contrast checker'}</Link><Link href="/dashboard">{lang === 'sv' ? 'Mina webbplatser' : 'My websites'}</Link></nav></header>
+
     <main id="report-main" className="legibly-shell" tabIndex={-1}>{url ? <ScanResult key={`${url}-${viewport}-${lang}`} url={url} viewport={viewport} lang={lang} /> : <section className="report-status"><h1>{lang === 'sv' ? 'Välj en sida att skanna' : 'Choose a page to scan'}</h1><p>{lang === 'sv' ? 'Ingen webbadress angavs.' : 'No website URL was provided.'}</p><Link className="legibly-button" href={`/?lang=${lang}`}>{lang === 'sv' ? 'Till skanningen' : 'Go to the scanner'}</Link></section>}</main>
   </div>
 }

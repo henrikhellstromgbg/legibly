@@ -1,12 +1,18 @@
 import type { Metadata } from 'next'
+import { Atkinson_Hyperlegible } from 'next/font/google'
+import { SiteHeader, SiteFooter } from '@/components/SiteChrome'
+import { requestHost } from '@/lib/hosts'
 import { cookies, headers } from 'next/headers'
 import { localeForHeaders, indexableHost, publicDomainsReady, siteOrigin } from '@/lib/site'
 import './globals.css'
+import './redesign.css'
 import Analytics from '@/components/Analytics'
 import { ANALYTICS_CONSENT_COOKIE, analyticsEnabled, readAnalyticsConsent } from '@/lib/analytics'
 import { publishedArticles, articlePath } from '@/lib/articles'
 import {TextWorkspaceProvider} from '@/components/tools/TextWorkspace'
 import {WebsiteWorkspaceProvider} from '@/components/tools/WebsiteWorkspace'
+
+const atkinson = Atkinson_Hyperlegible({ weight: ['400', '700'], subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-atkinson' })
 
 export async function generateMetadata(): Promise<Metadata> {
   const host = (await headers()).get('host') || ''
@@ -29,5 +35,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const enabled = analyticsEnabled(requestHeaders.get('host') || '', measurementId, process.env)
   const initialConsent = readAnalyticsConsent((await cookies()).get(ANALYTICS_CONSENT_COOKIE)?.value)
   const articles = (['sv', 'en'] as const).flatMap(locale => publishedArticles(locale).map(article => ({ path: articlePath(article), title: article.title, locale, id: article.id })))
-  return <html lang={lang}><body><TextWorkspaceProvider><WebsiteWorkspaceProvider>{children}</WebsiteWorkspaceProvider></TextWorkspaceProvider><Analytics measurementId={measurementId} enabled={enabled} initialConsent={initialConsent} articles={articles} lang={lang}/></body></html>
+  const publicHost = requestHost(requestHeaders.get('host') || 'localhost')?.kind === 'public'
+  return <html lang={lang} className={atkinson.variable}><body><SiteHeader lang={lang} publicHost={publicHost} articles={articles}/><div id="legibly-main" tabIndex={-1}><TextWorkspaceProvider><WebsiteWorkspaceProvider>{children}</WebsiteWorkspaceProvider></TextWorkspaceProvider></div><SiteFooter lang={lang} publicHost={publicHost} articles={articles}/><Analytics measurementId={measurementId} enabled={enabled} initialConsent={initialConsent} articles={articles} lang={lang}/></body></html>
 }

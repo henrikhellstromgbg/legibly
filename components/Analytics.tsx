@@ -20,7 +20,7 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
   const [consent, setConsent] = useState(initialConsent), [settingsOpen, setSettingsOpen] = useState(initialConsent === 'unknown')
   const settingsButton = useRef<HTMLButtonElement>(null), banner = useRef<HTMLElement>(null), spacer = useRef<HTMLDivElement>(null), configured = useRef(false)
   const runtime = useRef<ReturnType<typeof createAnalyticsSession> | null>(null)
-  const publicPath = pathname === '/' || pathname === '/privacy' || pathname === '/tools' || /^\/tools\/[a-z0-9-]+$/.test(pathname) || /^\/(?:guides|guider)(?:\/[a-z0-9-]+)?$/.test(pathname)
+  const publicPath = pathname === '/' || pathname === '/pricing' || pathname === '/privacy' || pathname === '/tools' || /^\/tools\/[a-z0-9-]+$/.test(pathname) || /^\/(?:guides|guider)(?:\/[a-z0-9-]+)?$/.test(pathname)
   const active = enabled && !!measurementId && validMeasurementId(measurementId) && publicPath
 
   useEffect(() => {

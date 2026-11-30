@@ -2,7 +2,7 @@
 export const MEASURED_ARTICLES = ['lix-meaning', 'calculate-lix', 'improve-readability', 'counting-rules', 'reading-speaking-time', 'contrast-requirements', 'fix-contrast', 'palette-contrast', 'automated-scan-scope', 'check-accessibility', 'wcag-versions', 'ai-authorship', 'eaa-scope'] as const
 type ArticleId = typeof MEASURED_ARTICLES[number]
 type Locale = 'sv' | 'en'
-type ToolEvent = { event: 'tool_open' | 'tool_success' | 'return_use'; locale: Locale; toolId: number }
+type ToolEvent = { event: 'tool_open' | 'tool_start' | 'tool_success' | 'return_use'; locale: Locale; toolId: number }
 type ErrorEvent = { event: 'tool_error'; locale: Locale; toolId: number; code: 'invalid_input' | 'unavailable' | 'timeout' | 'blocked' }
 type ArticleEvent = { event: 'article_to_tool'; locale: Locale; toolId: number; articleId: ArticleId }
 type InterestEvent = { event: 'monitoring_interest'; locale: Locale; plan: 'monitor' | 'agency' }
@@ -21,7 +21,7 @@ export function prepareMetric(input: unknown): AggregateMetric | null {
   }
   if (!Number.isInteger(value.toolId) || Number(value.toolId) < 1 || Number(value.toolId) > 32) return null
   const toolId = Number(value.toolId)
-  if (value.event === 'tool_open' || value.event === 'tool_success' || value.event === 'return_use') {
+  if (value.event === 'tool_open' || value.event === 'tool_start' || value.event === 'tool_success' || value.event === 'return_use') {
     if (Object.keys(value).some(key => ![...base, 'toolId'].includes(key))) return null
     return { event: value.event, locale: value.locale, toolId }
   }

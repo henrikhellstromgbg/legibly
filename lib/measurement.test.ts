@@ -30,5 +30,6 @@ test('prepared aggregate events use only known identifiers and fixed error categ
     { event: 'article_to_tool', locale: 'sv', toolId: 5, articleId: 'lix-meaning' },
     { event: 'monitoring_interest', locale: 'en', plan: 'agency' },
     { event: 'return_use', locale: 'en', toolId: 1 },
+    { event: 'tool_start', locale: 'sv', toolId: 22 },
   ]) assert.deepEqual(prepareMetric(input), input)
 })

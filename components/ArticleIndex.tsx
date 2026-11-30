@@ -1,11 +1,12 @@
-import Link from 'next/link'
-import LanguageSwitch from '@/components/LanguageSwitch'
 import { headers } from 'next/headers'
 import { permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { ArticleLocale } from '@/content/article-types'
+import GuideDirectory from '@/components/GuideDirectory'
 import { ARTICLE_CATEGORIES, articleIndexPath, articlePath, publishedArticles } from '@/lib/articles'
+import { guideReadingMinutes, guideTopic } from '@/lib/guide-directory'
 import { localeForHeaders, publicDomainsReady, siteOrigin } from '@/lib/site'
+import './catalogue-redesign.css'
 
 export type ArticleSearchParams = Record<string, string | string[] | undefined>
 export function articleQuery(values: ArticleSearchParams) {
@@ -21,23 +22,18 @@ export async function articleIndexMetadata(): Promise<Metadata> {
     alternates: { canonical: `${siteOrigin(locale)}${articleIndexPath(locale)}`, languages } }
 }
 export async function renderArticleIndex(prefix: 'guides' | 'guider', searchParams?: Promise<ArticleSearchParams>) {
-  const locale = localeForHeaders(await headers())
-  if (`/${prefix}` !== articleIndexPath(locale)) permanentRedirect(articleIndexPath(locale) + articleQuery(searchParams ? await searchParams : {}))
-  return <ArticleIndex locale={locale} />
+  const locale = localeForHeaders(await headers()), query = searchParams ? await searchParams : {}
+  if (`/${prefix}` !== articleIndexPath(locale)) permanentRedirect(articleIndexPath(locale) + articleQuery(query))
+  return <ArticleIndex locale={locale} initialQuery={typeof query.q === 'string' ? query.q.slice(0, 100) : ''} initialTopic={guideTopic(query.topic)} />
 }
-export default function ArticleIndex({ locale }: { locale: ArticleLocale }) {
+export default function ArticleIndex({ locale, initialQuery = '', initialTopic = 'all' }: { locale: ArticleLocale; initialQuery?: string; initialTopic?: ReturnType<typeof guideTopic> }) {
   const sv = locale === 'sv', articles = publishedArticles(locale)
-  return <main className="legibly-shell" lang={locale}>
+  const guides = articles.map(article => ({ id: article.id, path: articlePath(article), title: article.title, description: article.description, category: article.category, minutes: guideReadingMinutes(article) }))
+  return <main className="lg-catalogue-page" lang={locale}>
     <a className="legibly-skip-link" href="#articles">{sv ? 'Till guiderna' : 'Skip to guides'}</a>
-    <header className="legibly-header"><Link href="/" className="legibly-brand">Legibly</Link><nav className="legibly-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}><Link href="/tools">{sv ? 'Verktyg' : 'Tools'}</Link><LanguageSwitch lang={locale} path={articleIndexPath(sv ? 'en' : 'sv')} /></nav></header>
-    <div id="articles" className="legibly-content legibly-stack editorial">
-      <h1>{sv ? 'Guider för tydligare text och mer användbara webbplatser' : 'Guides for clearer writing and more usable websites'}</h1>
-      <p>{sv ? 'Konkreta exempel, synliga beräkningar och korta arbetsgångar. Läs förklaringen när du behöver den och använd verktyget för själva uppgiften.' : 'Concrete examples, visible calculations and short procedures. Read the explanation when you need it, then use the tool for the task.'}</p>
-      {!articles.length && <p>{sv ? 'Det finns inga publicerade guider ännu. Utkast visas först när källor och exempel har kontrollerats.' : 'No guides have been published yet. Drafts appear only after their sources and examples have been checked.'}</p>}
-      {Object.entries(ARTICLE_CATEGORIES).map(([category, label]) => {
-        const group = articles.filter(article => article.category === category)
-        return group.length ? <section key={category} className="legibly-stack"><h2>{label[locale]}</h2><ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 24 }}>{group.map(article => <li key={article.id}><h3 style={{ fontSize: 22, lineHeight: 1.35 }}><Link href={articlePath(article)}>{article.title}</Link></h3><p style={{ marginTop: 8 }}>{article.description}</p></li>)}</ul></section> : null
-      })}
+    <section className="lg-catalogue-intro lg-catalogue-container"><h1>{sv ? <>Praktiska <mark className="lg-highlight">guider</mark></> : <>Practical <mark className="lg-highlight">guides</mark></>}</h1><p>{sv ? 'Konkreta förklaringar om text, kontrast och vanliga tillgänglighetsproblem. Läs guiden och prova verktyget.' : 'Practical explanations for writing, contrast and common accessibility issues. Read the guide, then use the tool.'}</p></section>
+    <div id="articles" className="lg-catalogue-main lg-catalogue-container" tabIndex={-1}>
+      {guides.length ? <GuideDirectory categories={ARTICLE_CATEGORIES} guides={guides} locale={locale} initialQuery={initialQuery} initialTopic={initialTopic} /> : <p>{sv ? 'Det finns inga publicerade guider ännu. Utkast visas först när källor och exempel har kontrollerats.' : 'No guides have been published yet. Drafts appear only after sources and examples have been checked.'}</p>}
     </div>
   </main>
 }

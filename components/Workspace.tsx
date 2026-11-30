@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ReportView from '@/components/ReportView'
@@ -184,7 +183,7 @@ export default function Workspace() {
 
   return <main className="legibly-shell" lang="sv">
     <a className="legibly-skip-link" href="#workspace">Till arbetsytan</a>
-    <header className="legibly-header"><Link href="/" className="legibly-brand">Legibly</Link><nav className="legibly-nav" aria-label="Huvudmeny"><Link href="/">Gratis sidkontroll</Link><Link href="/guides">Guider</Link></nav></header>
+
     <div id="workspace" className="legibly-content legibly-stack" style={{ paddingBlock: 40 }}>
       <h1 style={{ fontSize: 'clamp(30px,6vw,44px)', lineHeight: 1.15 }}>Mina webbplatser</h1>
       <p>Förhandsversion för att prova skanning och bevakning. Betald bevakning är inte lanserad. Bakgrundsjobb, schemaläggning och e-post kräver konfigurerad drift; lokal testning bevisar inte att de fungerar på en värdmiljö.</p>

@@ -14,8 +14,9 @@ export function proxy(request:NextRequest){
  const response=NextResponse.next({request:{headers}})
  if(info.kind!=='public'&&request.nextUrl.searchParams.has('lang'))response.cookies.set('legibly_preview_locale',locale,{sameSite:'lax',path:'/',httpOnly:true})
  response.headers.set('Vary','Host, Cookie')
- if(!indexableHost(request.headers.get('host')||'')||/^\/(api|dashboard|results|share|verify-email)(\/|$)/.test(request.nextUrl.pathname))response.headers.set('X-Robots-Tag','noindex, nofollow')
- if(/^\/(api|dashboard|results|share|verify-email)(\/|$)/.test(request.nextUrl.pathname))response.headers.set('Cache-Control','private, no-store')
+ if(!indexableHost(request.headers.get('host')||'')||/^\/(api|dashboard|results|report|share|verify-email)(\/|$)/.test(request.nextUrl.pathname))response.headers.set('X-Robots-Tag','noindex, nofollow')
+ if(/^\/(api|dashboard|results|report|share|verify-email)(\/|$)/.test(request.nextUrl.pathname))response.headers.set('Cache-Control','private, no-store')
+ if(/^\/report(\/|$)/.test(request.nextUrl.pathname))response.headers.set('Referrer-Policy','no-referrer')
  return response
 }
 export const config={matcher:['/((?!_next/static|_next/image|favicon.ico).*)']}

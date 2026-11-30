@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { headers } from 'next/headers'
-import LanguageSwitch from '@/components/LanguageSwitch'
 import { localeForHeaders, publicDomainsReady, siteOrigin } from '@/lib/site'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,10 +18,7 @@ export default async function PrivacyPage() {
   const locale = localeForHeaders(await headers()), sv = locale === 'sv'
   return <main className="legibly-shell" lang={locale}>
     <a className="legibly-skip-link" href="#privacy">{sv ? 'Till integritetsinformationen' : 'Skip to privacy information'}</a>
-    <header className="legibly-header">
-      <Link href="/" className="legibly-brand">Legibly</Link>
-      <nav className="legibly-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}><Link href="/tools">{sv ? 'Verktyg' : 'Tools'}</Link><LanguageSwitch lang={locale} path="/privacy" /></nav>
-    </header>
+
     <article id="privacy" className="legibly-content legibly-stack editorial">
       <h1>{sv ? 'Integritet och kakor' : 'Privacy and cookies'}</h1>
       <p>{sv ? 'Du kan använda de fria verktygen utan att godkänna besöksanalys. Google Analytics laddas först när du väljer att tillåta analys.' : 'You can use the free tools without accepting traffic analytics. Google Analytics loads only after you choose to allow analytics.'}</p>
