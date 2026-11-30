@@ -49,3 +49,7 @@ Reference HTML ignores mock-tool tags and DCLogic as requested. Reference screen
 | Private report metrics | Google stays off on reports; public launcher records only fixed `tool_start` | Job-store counts provide completion evidence; GA completion events are not sent from private reports |
 
 The private capability is in the fragment, outside HTTP URLs, referrers and analytics. Anyone holding it can read the report until expiry; the interface states this. Sharing and skip/scope actions preserve it. Do not paste it into public tickets or expose it as an indexed URL.
+
+## Final review deployment
+
+Final runtime `da58ed3`, deployment `dpl_BBdV5mttok5UehywbePXRHmV72VC`: <https://legibly-aq3x88tmf-henrikhellstromgbgs-projects.vercel.app>. This includes the screen-reader completion announcement and repeatable browser runners. Ten final hosted sv/en home/tools/guides/pricing/private-route checks returned200 with noindex; private report responses also retained private cache control and no-referrer. See `verification/final-preview.json`. The scanner integration and refresh proof above were obtained on the immediately preceding runtime; its only subsequent application change is the completion announcement. The preview requires the existing Vercel sign-in, and production was not promoted.

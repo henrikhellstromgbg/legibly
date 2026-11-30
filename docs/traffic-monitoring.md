@@ -45,3 +45,7 @@ Final production deployment `dpl_Ffx5k49sGdaXLvtKnnBm9EYYALGT` uses source `6378
 These are successful collector delivery checks, not a promise that GA's new-property reports have finished processing. The owner UI initially showed no realtime data; standard reports can take24–48 hours to populate. A few synthetic verification visits/events may appear in the initial baseline. Watch the dedicated [Legibly property](https://analytics.google.com/analytics/web/#/a394443069p566218553/realtime/overview), not another site's property. Consent rejection, blockers and bot filtering can reduce observed totals.
 
 Final local checks:278 passed,3 opt-in skipped; six analytics unit cases; TypeScript/ESLint/build passed. Production scanner and real cron evidence are recorded separately. No real customer input or address was sent during analytics verification.
+
+## Redesign preview, 30 November 2026
+
+The protected redesign moves completed scans to a private report route. Its public launcher emits fixed `tool_start` after a job is accepted; private report pages emit no Google events. Completions remain measurable in the persistent job store, rather than adding Google to reports. Pricing is explicitly allowlisted as a public page with fixed metadata. Existing production keeps its previous inline scan metrics until the redesign is released. See `redesign/verification.md`; no production analytics settings were changed by the preview.
