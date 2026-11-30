@@ -52,3 +52,15 @@ test('structured data matches visible identity and never invents reviews, author
   assert.equal(json.includes('<'), false)
   assert.equal(JSON.parse(json).title, '</script><script>alert(1)</script>')
 })
+
+test('Flesch guide has real translated canonicals and a backlink from the English readability tool', () => {
+  const en = findPublishedArticle('en', 'flesch-reading-ease-and-flesch-kincaid')!
+  assert.ok(en)
+  const sv = translatedArticle(en, 'sv')!
+  assert.equal(sv.slug, 'flesch-och-flesch-kincaid')
+  const languages = { en: 'https://legibly.eu/guides/flesch-reading-ease-and-flesch-kincaid', sv: 'https://legibly.se/guider/flesch-och-flesch-kincaid' }
+  assert.equal(articleMetadata(en).alternates?.canonical, languages.en)
+  assert.deepEqual(articleLanguages(en, ['sv', 'en']), languages)
+  assert.deepEqual(articleLanguages(sv, ['sv', 'en']), languages)
+  assert.ok(publishedArticles('en').filter(article => article.relatedTools.includes('readability')).slice(0, 3).includes(en))
+})

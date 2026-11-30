@@ -71,3 +71,16 @@ test('every example has useful localized output, and unknown identifiers fail ra
   }
   assert.throws(() => articleExample('invented-result', 'sv'), /Unknown article example/)
 })
+
+test('Flesch guide reproduces ten words, two sentences and fourteen syllables with both formulas', () => {
+  const result = englishReadability(inputs.fleschWorked)
+  assert.deepEqual({ words: result.words, sentences: result.sentences, syllables: result.syllables }, { words: 10, sentences: 2, syllables: 14 })
+  assert.ok(Math.abs(result.flesch! - 83.32) < 1e-10)
+  assert.ok(Math.abs(result.grade! - 2.88) < 1e-10)
+  for (const locale of ['sv', 'en'] as const) {
+    const example = articleExample('flesch-worked', locale)
+    assert.equal(example.samples[0].text, inputs.fleschWorked)
+    assert.equal(example.tables[0].rows.length, 5)
+    assert.match(example.notes.join(' '), /14/)
+  }
+})

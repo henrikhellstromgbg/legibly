@@ -10,10 +10,11 @@ Publication requires `state=published`, `verification=verified` and a valid publ
 
 ## Completion matrix
 
-All 26 articles are verified and marked published **in source**, with publication date 29 November 2026. Production has not been published or promoted by this work. The source checks below are documented in `docs/article-source-checks.md`; they are not specialist reviews or business-specific legal advice.
+The original 26 articles are verified and marked published **in source**, with publication date 29 November 2026. Production has not been published or promoted by this work. The source checks below are documented in `docs/article-source-checks.md`; they are not specialist reviews or business-specific legal advice.
 
 | Stable ID | Search intent | Related tools | Evidence and original value | Swedish | English |
 |---|---|---|---|---|---|
+| flesch-readability | Explain English Flesch scores and U.S. grade estimates | readability, compare | Microsoft equations; engine-generated 10-word, 2-sentence, 14-syllable example | Verified 30 Nov 2026 | Verified 30 Nov 2026 |
 | lix-meaning | Explain a LIX score | lix | Språkbanken formula; worked Swedish 9-word example and context limits | Verified | Verified |
 | calculate-lix | Reproduce a LIX calculation | lix, word-counter | Shared tokenisation; 9 words, 2 sentences, 2 long words | Verified | Verified |
 | improve-readability | Improve a specific text | lix, readability, text-quality | Original before/after; Swedish LIX and separate English Flesch estimates | Verified | Verified |
@@ -57,3 +58,11 @@ Search Console and Bing verification hooks accept owner-supplied tokens only; ne
 Prepare aggregate, privacy-conscious events for article-to-tool visits, successful tool usage, repeat use and paid-monitoring interest. Never collect raw text, full customer URLs or screenshots in analytics. Keep impressions, clicks, citations, referral visits and conversions separate. Exploratory answer checks should record prompt, date, engine and observed sources without turning a few samples into a market-share estimate.
 
 Treg endpoint prices and available budget were inspected without launching paid research. Further intent research can improve content after launch; it does not block useful articles. Do not start recurring paid research automatically.
+
+## English readability guide added 30 November 2026
+
+The catalogue now contains 28 articles across 14 translated topics. The dedicated English guide is `/guides/flesch-reading-ease-and-flesch-kincaid`; its Swedish equivalent is `/guider/flesch-och-flesch-kincaid`. Both explain English formulas, and the worked text remains English. Their source/publication date is 30 November 2026; older article dates are unchanged. The tool and guide index link to the guide through existing related-tool metadata. Canonicals, reciprocal language equivalents and sitemap entries use the existing article system.
+
+Creation checklist: distinct explanatory intent from the working calculator and existing editing guide; original reproducible calculation; no invented author/reviewer; source citations beside formulas and interpretations; visible English-only and syllable-estimation limits; standard article markup; inbound links from readability/compare tools and outbound links to tools and relevant explanations. Prepared for protected preview, with no production promotion.
+
+Validation for this addition: 27/27 catalogue, article, localisation and example tests passed; targeted ESLint, TypeScript and the production build passed. Local Chrome at 390/1280px in both languages verified article 200 responses, calculated values, canonical URLs, reciprocal hreflang with both domains marked ready, inbound guide-index/tool links, no horizontal overflow and zero tested axe violations in the article body. This does not establish whole-site WCAG conformance.

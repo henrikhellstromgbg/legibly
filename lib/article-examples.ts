@@ -3,7 +3,7 @@ import type { ArticleLocale } from '../content/article-types.ts'
 import { analyzeText, englishReadability, lix, readingTime } from './text.ts'
 import { buildPalette, checkPalette, contrastPair, suggestContrast } from './colour.ts'
 
-export const ARTICLE_EXAMPLE_IDS = ['lix-worked', 'lix-before-after', 'counting-rules', 'reading-speaking-time', 'contrast-pairs', 'contrast-fix', 'brand-palette'] as const
+export const ARTICLE_EXAMPLE_IDS = ['flesch-worked', 'lix-worked', 'lix-before-after', 'counting-rules', 'reading-speaking-time', 'contrast-pairs', 'contrast-fix', 'brand-palette'] as const
 export type ArticleExampleId = typeof ARTICLE_EXAMPLE_IDS[number]
 export type ExampleTable = { caption: string; headers: string[]; rows: (string | number)[][] }
 export type ArticleExample = { id: ArticleExampleId; title: string; samples: { label: string; text: string }[]; tables: ExampleTable[]; notes: string[]; links?: { title: string; href: string }[] }
@@ -13,6 +13,20 @@ const colourLink = (foreground: string, background: string) => `/tools/contrast?
 export function articleExample(id: string, locale: ArticleLocale): ArticleExample {
   const sv = locale === 'sv'
   const base = { id: id as ArticleExampleId, samples: [], tables: [], notes: [] }
+  if (id === 'flesch-worked') {
+    const result = englishReadability(inputs.fleschWorked)
+    return { ...base, title: sv ? 'Ett genomräknat engelskt exempel' : 'A fully worked English example',
+      samples: [{ label: sv ? 'Påhittad engelsk exempeltext' : 'Original synthetic English sample', text: inputs.fleschWorked }],
+      tables: [{ caption: sv ? 'Samma motor som verktyget för engelsk läsbarhet' : 'Calculated by the English readability tool’s engine', headers: [sv ? 'Mått' : 'Measure', sv ? 'Värde' : 'Value'], rows: [
+        [sv ? 'Ord' : 'Words', result.words], [sv ? 'Meningar' : 'Sentences', result.sentences], [sv ? 'Uppskattade stavelser' : 'Estimated syllables', result.syllables], ['Flesch Reading Ease', format(result.flesch, locale)], ['Flesch–Kincaid Grade Level', format(result.grade, locale)],
+      ] }], notes: [
+        sv ? 'We (1), explain (2), the (1), simple (2), text (1), Then (1), we (1), review (2), each (1), sentence (2): 14 stavelser i 10 ord och 2 meningar.' : 'We (1), explain (2), the (1), simple (2), text (1), Then (1), we (1), review (2), each (1), sentence (2): 14 syllables in 10 words and 2 sentences.',
+        'ASL = 10 / 2 = 5; ASW = 14 / 10 = 1.4.',
+        `Reading Ease = 206.835 − 1.015 × 5 − 84.6 × 1.4 ≈ ${format(result.flesch, locale)}.`,
+        `Grade Level = 0.39 × 5 + 11.8 × 1.4 − 15.59 ≈ ${format(result.grade, locale)}.`,
+        sv ? 'Det korta exemplet visar beräkningen, inte en garanterad läsnivå. Stavelser uppskattas från stavningen.' : 'This short sample demonstrates the calculation, not a guaranteed reading level. Syllables are estimated from spelling.',
+      ] }
+  }
   if (id === 'lix-worked') {
     const analysis = analyzeText(inputs.lixWorked, 'sv'), result = lix(inputs.lixWorked)
     return { ...base, title: sv ? 'Ett räknat exempel' : 'A worked Swedish example',

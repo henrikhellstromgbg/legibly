@@ -2,6 +2,7 @@ import type { Article, ArticleBlock, ArticleCategory, ArticleLocale, Source } fr
 
 /** Original synthetic examples. Their numerical output is rendered by the shared engines. */
 export const ARTICLE_EXAMPLE_INPUTS = {
+  fleschWorked: 'We explain the simple text. Then we review each sentence.',
   lixWorked: 'Eleverna läser en berättelse. Sedan pratar de om texten.',
   readabilityBefore: 'Informationen beträffande ansökningsförfarandet tillhandahålls av verksamhetsansvarig efter registrering.',
   readabilityAfter: 'Registrera dig först. Sedan berättar den ansvariga hur du ska ansöka.',
@@ -21,6 +22,7 @@ export const ARTICLE_EXAMPLE_INPUTS = {
 
 const SOURCES: Record<string, Source> = {
   lix: { id: 'lix', title: 'Språkbanken Text: LIX, formula and Björnsson reference', url: 'https://spraakbanken.gu.se/analyser/sbx-swe-readability-sparv-lix' },
+  microsoftReadability: { id: 'microsoftReadability', title: 'Microsoft: Flesch Reading Ease and Flesch–Kincaid formulas', url: 'https://support.microsoft.com/en-us/office/get-your-document-s-readability-and-level-statistics-85b4969e-e80a-4777-8dd3-f7fc3c8b3fd2' },
   flesch: { id: 'flesch', title: 'Flesch (1948): A new readability yardstick', url: 'https://pubmed.ncbi.nlm.nih.gov/18867058/' },
   segmenter: { id: 'segmenter', title: 'ECMA-402: Intl.Segmenter', url: 'https://tc39.es/ecma402/#sec-intl.segmenter' },
   unicode: { id: 'unicode', title: 'Unicode Standard Annex #29: Text segmentation', url: 'https://www.unicode.org/reports/tr29/' },
@@ -51,13 +53,53 @@ const list = (items: string[], ordered = false): ArticleBlock => ({ type: 'list'
 const example = (id: string): ArticleBlock => ({ type: 'example', id })
 const code = (code: string, caption?: string): ArticleBlock => ({ type: 'code', code, caption })
 const table = (headers: string[], rows: string[][], caption?: string): ArticleBlock => ({ type: 'table', headers, rows, caption })
-function article(id: string, locale: ArticleLocale, slug: string, title: string, description: string, category: ArticleCategory, relatedTools: string[], relatedArticles: string[], sourceIds: string[], blocks: ArticleBlock[]): Article {
-  return { id, locale, slug, title, description, category, state: 'published', publishedAt: '2026-11-29', updatedAt: null,
-    sourceCheckedAt: '2026-11-29', translationId: id, relatedTools, relatedArticles,
+function article(id: string, locale: ArticleLocale, slug: string, title: string, description: string, category: ArticleCategory, relatedTools: string[], relatedArticles: string[], sourceIds: string[], blocks: ArticleBlock[], date = '2026-11-29'): Article {
+  return { id, locale, slug, title, description, category, state: 'published', publishedAt: date, updatedAt: null,
+    sourceCheckedAt: date, translationId: id, relatedTools, relatedArticles,
     sources: sourceIds.map(id => SOURCES[id]), blocks, verification: 'verified' }
 }
 
 export const ARTICLES: Article[] = [
+  article('flesch-readability', 'en', 'flesch-reading-ease-and-flesch-kincaid', 'Flesch Reading Ease and Flesch–Kincaid explained',
+    'What English readability scores mean, how to calculate them and why a grade estimate is not a comprehension test.', 'writing', ['readability', 'compare'], ['improve-readability', 'counting-rules'], ['microsoftReadability', 'flesch', 'segmenter'], [
+    p('Flesch Reading Ease and Flesch–Kincaid Grade Level both use average sentence length and syllables per word to estimate the difficulty of English text. Reading Ease rises as these averages fall; Grade Level falls. Neither score tests whether a particular reader understands the message.', 'microsoftReadability'),
+    h('two-scores', 'Two scores, different scales'),
+    table(['Measure', 'How to read it', 'What it does not tell you'], [
+      ['Flesch Reading Ease', 'A higher score indicates easier text under the formula.', 'It is not a percentage of readers who understand.'],
+      ['Flesch–Kincaid Grade Level', 'An estimate expressed on a U.S. school-grade scale.', 'It is not a reader’s age, a UK school year or an accessibility pass.'],
+    ], 'Keep the scales separate'),
+    p('Microsoft describes Reading Ease on a 100-point scale and Grade Level in U.S. school grades. Legibly shows the raw formula result: a short passage can produce Reading Ease above 100 or a negative grade estimate. These outputs are arithmetic results, not evidence that a text suits every reader.', 'microsoftReadability'),
+    h('formulas', 'The formulas and their inputs'),
+    code('ASL = words / sentences\nASW = syllables / words\n\nReading Ease = 206.835 − 1.015 × ASL − 84.6 × ASW\nGrade Level  = 0.39 × ASL + 11.8 × ASW − 15.59', 'English Flesch and Flesch–Kincaid equations'),
+    p('Both formulas use the same two ratios, with different coefficients. Keep intermediate values unrounded and round the final result for display.', 'microsoftReadability'),
+    example('flesch-worked'),
+    h('legibly-method', 'How Legibly counts'),
+    p('Legibly segments English words and sentences using Intl.Segmenter. It estimates syllables with spelling rules and a small exception list, rather than a pronunciation dictionary. Names, abbreviations, numbers and unusual spellings may therefore change the estimate. Different counting methods can give different results for the same passage.', 'segmenter'),
+    p('The worked sample is deliberately short so you can check every count. It is not a reliable reading-level assessment of a whole document. Empty input has no score. Keep comparisons within English; Swedish LIX measures different properties and cannot be converted into a Flesch grade.'),
+    h('use-scores', 'Use the scores while editing'),
+    list(['Start with a complete passage and keep a copy of the original.', 'Check sentences that combine several instructions; split them where that helps the reader.', 'Explain necessary terms instead of deleting useful information to improve a number.', 'Compare both versions in the English readability tool, then ask a reader to explain the intended next step.'], true),
+    note('No universal target makes every text suitable for its audience. These formulas do not assess accuracy, structure, tone, prior knowledge or the accessibility of the page. A more favourable score alone does not prove better writing.'),
+  ], '2026-11-30'),
+  article('flesch-readability', 'sv', 'flesch-och-flesch-kincaid', 'Så fungerar Flesch och Flesch–Kincaid',
+    'Tolka engelska läsbarhetsmått med ett genomräknat exempel. Skilj amerikansk skolnivå från ålder och faktisk förståelse.', 'writing', ['readability', 'compare'], ['improve-readability', 'counting-rules'], ['microsoftReadability', 'flesch', 'segmenter'], [
+    p('Flesch Reading Ease och Flesch–Kincaid Grade Level uppskattar svårighetsgraden i engelsk text utifrån meningslängd och stavelser per ord. Reading Ease ökar när dessa medelvärden minskar; Grade Level sjunker. Inget av måtten testar om en viss läsare förstår budskapet.', 'microsoftReadability'),
+    h('tva-skalor', 'Två mått med olika skalor'),
+    table(['Mått', 'Tolkning', 'Visar inte'], [
+      ['Flesch Reading Ease', 'Ett högre värde betyder enklare text enligt formeln.', 'Andelen läsare som förstår texten.'],
+      ['Flesch–Kincaid Grade Level', 'En uppskattning på en amerikansk skolårsskala.', 'Läsarens ålder, svensk årskurs eller godkänd tillgänglighet.'],
+    ], 'Blanda inte ihop skalorna'),
+    p('Microsoft beskriver Reading Ease på en hundragradig skala och Grade Level som amerikansk skolnivå. Legibly visar formelns råa resultat. Korta texter kan få Reading Ease över 100 eller en negativ uppskattad skolnivå. Det är matematiska resultat, inte bevis på att texten passar alla.', 'microsoftReadability'),
+    h('formler', 'Formlerna och deras indata'),
+    code('ASL = ord / meningar\nASW = stavelser / ord\n\nReading Ease = 206,835 − 1,015 × ASL − 84,6 × ASW\nGrade Level  = 0,39 × ASL + 11,8 × ASW − 15,59', 'Formler för engelsk text'),
+    p('Formlerna använder samma två kvoter men olika koefficienter. Behåll precisionen i mellanleden och avrunda slutvärdet vid visning.', 'microsoftReadability'),
+    example('flesch-worked'),
+    h('metod', 'Så räknar Legibly'),
+    p('Legibly delar upp engelsk text i ord och meningar med Intl.Segmenter. Stavelser uppskattas med stavningsregler och en liten undantagslista, inte en uttalsordbok. Namn, förkortningar, tal och ovanliga stavningar kan påverka uppskattningen. Olika räknemetoder kan därför ge olika resultat för samma text.', 'segmenter'),
+    p('Exemplet är avsiktligt kort så att du kan kontrollera varje ord. Det är ingen tillförlitlig nivåbedömning av ett helt dokument. Tom text får inget värde. Använd dessa formler för engelska; svenskt LIX mäter andra egenskaper och kan inte räknas om till en Flesch-nivå.'),
+    h('redigera', 'Använd värdena när du redigerar'),
+    list(['Börja med ett sammanhängande avsnitt och spara originalet.', 'Granska meningar med flera instruktioner och dela dem där det hjälper läsaren.', 'Förklara nödvändiga begrepp i stället för att ta bort viktig information för att förbättra ett tal.', 'Jämför versionerna i verktyget för engelsk läsbarhet. Be sedan en läsare förklara nästa steg.'], true),
+    note('Det finns inget universellt målvärde för alla målgrupper. Formlerna bedömer inte fakta, disposition, ton, förkunskaper eller sidans tillgänglighet. Ett mer fördelaktigt tal bevisar inte att texten blivit bättre.'),
+  ], '2026-11-30'),
   article('lix-meaning', 'sv', 'vad-betyder-lix', 'Vad betyder ett LIX-värde?',
     'LIX beskriver meningslängd och andelen långa ord. Så kan du använda måttet utan att förväxla det med begriplighet.', 'writing', ['lix'], ['calculate-lix', 'improve-readability'], ['lix', 'plain'], [
     p('LIX är ett mått på två egenskaper i en svensk text: hur många ord meningarna innehåller i genomsnitt och hur stor andel av orden som har fler än sex bokstäver. Ett högre värde betyder att dessa två faktorer tillsammans är högre. Det visar inte om läsaren förstår budskapet.', 'lix'),
@@ -114,7 +156,7 @@ export const ARTICLES: Article[] = [
   ]),
 
   article('improve-readability', 'sv', 'forbattra-textens-lasbarhet', 'Förbättra en texts läsbarhet',
-    'En konkret omskrivning visar vad som ändrar LIX och vad som fortfarande behöver bedömas av en läsare.', 'writing', ['lix', 'readability', 'text-quality'], ['lix-meaning', 'calculate-lix'], ['lix', 'plain'], [
+    'En konkret omskrivning visar vad som ändrar LIX och vad som fortfarande behöver bedömas av en läsare.', 'writing', ['lix', 'readability', 'text-quality'], ['flesch-readability', 'lix-meaning', 'calculate-lix'], ['lix', 'plain'], [
     p('Börja med läsarens uppgift, inte ett önskat poängtal. Säg vem som ska göra vad, lägg handlingar i rimlig ordning och förklara nödvändiga begrepp. Använd sedan läsbarhetsmåttet för att granska förändringen, inte för att avgöra om texten är färdig.', 'plain'),
     h('fore-och-efter', 'En instruktion före och efter'),
     p('Det här är två egna exempel om en ansökan. Omskrivningen gör ordningen tydligare och byter en passiv konstruktion mot en uppmaning och en aktiv förklaring. Tabellen visar vad Legibly faktiskt räknar.'),
@@ -127,7 +169,7 @@ export const ARTICLES: Article[] = [
     note('Ett lägre LIX är inte alltid bättre. Ett korrekt fackord kan vara nödvändigt. För engelsk text ska du använda den engelska analysen och läsa dess begränsningar kring uppskattade stavelser; blanda inte skalorna.'),
   ]),
   article('improve-readability', 'en', 'improve-text-readability', 'Improve a text’s readability',
-    'An original before-and-after example separates useful editing from chasing a lower score.', 'writing', ['lix', 'readability', 'text-quality'], ['lix-meaning', 'calculate-lix'], ['flesch', 'plain'], [
+    'An original before-and-after example separates useful editing from chasing a lower score.', 'writing', ['lix', 'readability', 'text-quality'], ['flesch-readability', 'lix-meaning', 'calculate-lix'], ['flesch', 'plain'], [
     p('Start with what the reader needs to do. Make the actor, action and sequence clear, then use a readability calculation to inspect the change. A score should support an editing decision rather than define when the work is finished.', 'plain'),
     h('before-and-after', 'An instruction before and after editing'),
     p('These original English examples describe registration and an application. The revision replaces an abstract passive construction with an instruction and an active explanation. Flesch Reading Ease and Flesch–Kincaid values below come from the English engine, including its documented syllable estimate. They are not Swedish LIX scores.'),
