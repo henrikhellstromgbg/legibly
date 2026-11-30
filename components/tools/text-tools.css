@@ -19,3 +19,28 @@
  .tool-text-workspace.is-transform textarea { min-height: 230px; }
  .tool-text-workspace.is-transform .tool-text-input { padding-top: 20px; }
 }
+.tool-text-big-value { margin: 0; font-size: 28px; font-variant-numeric: tabular-nums; }
+.tool-text-big-value strong { font-size: 48px; line-height: 1.15; }
+.tool-text-interpretation { font-size: 20px; font-weight: 700; }
+.tool-text-interpretation .tool-muted { display: block; font-size: 16px; font-weight: 400; }
+.tool-text-subheading { margin: 8px 0; font-size: 18px; }
+.tool-text-compare-inputs { display: grid; gap: 16px; min-width: 0; }
+.tool-segments { margin: 0; padding: 0; border: 0; min-width: 0; }
+.tool-segments legend { margin-bottom: 8px; font-weight: 700; }
+.tool-segments > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tool-segments button[aria-pressed="true"] { color: #fff; background: var(--lg-action, #1e56b8); border-color: var(--lg-action, #1e56b8); }
+.tool-character-guides { display: grid; gap: 12px; }
+.tool-character-guides progress { display: block; width: 100%; height: 12px; accent-color: var(--lg-action, #1e56b8); }
+.tool-frequency-table { width: 100%; border-collapse: collapse; }
+.tool-frequency-table th, .tool-frequency-table td { padding: 10px; border-bottom: 1px solid var(--lg-line, #c9d1d9); text-align: left; }
+.tool-frequency-bar { display: block; width: 80px; height: 6px; background: #e2e8f0; border-radius: 3px; }
+.tool-frequency-bar i { display: block; height: 100%; background: var(--lg-action, #1e56b8); border-radius: inherit; }
+.tool-lix-scale { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); height: 16px; position: relative; margin-block: 10px; gap: 2px; }
+.tool-lix-scale > span { background: #cbd5e1; border-bottom: 3px solid #64748b; }
+.tool-lix-scale > span:nth-child(2n) { background: #e2e8f0; }
+.tool-lix-scale > i { position: absolute; top: -5px; height: 26px; border-left: 3px solid #17212b; transform: translateX(-1px); }
+.tool-text-marked { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; padding: 12px; border: 1px solid var(--lg-line, #c9d1d9); border-radius: 6px; }
+.tool-text-marked mark { color: #3d2c00; background: #ffe27a; }
+.tool-removed-lines { padding-left: 48px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-score-change { font-size: 22px; font-weight: 700; }
+@media (min-width: 900px) { .tool-text-compare-inputs { grid-template-columns: repeat(2,minmax(0,1fr)); } }

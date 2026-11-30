@@ -6,7 +6,7 @@ import { analyzeText, lix, englishReadability, readingTime } from '../lib/text.t
 import { contrastPair, suggestContrast, checkPalette } from '../lib/colour.ts'
 
 const ids = ['flesch-readability', 'lix-meaning', 'calculate-lix', 'improve-readability', 'counting-rules', 'reading-speaking-time', 'contrast-requirements', 'fix-contrast', 'palette-contrast', 'automated-scan-scope', 'check-accessibility', 'wcag-versions', 'ai-authorship', 'eaa-scope']
-const examples = new Set(['flesch-worked', 'lix-worked', 'lix-before-after', 'counting-rules', 'reading-speaking-time', 'contrast-pairs', 'contrast-fix', 'brand-palette'])
+const examples = new Set(['lix-interpretation', 'flesch-worked', 'lix-worked', 'lix-before-after', 'counting-rules', 'reading-speaking-time', 'contrast-pairs', 'contrast-fix', 'brand-palette'])
 
 test('all fourteen topics have Swedish and English articles with stable translation relationships', () => {
   assert.equal(ARTICLES.length, 28)
@@ -39,7 +39,7 @@ test('publication metadata and published-only gates stay consistent without inve
     }
     assert.equal(article.author, undefined)
     assert.equal(article.reviewer, undefined)
-    assert.equal(article.sourceCheckedAt, article.id === 'flesch-readability' ? '2026-11-30' : '2026-11-29')
+    assert.equal(article.sourceCheckedAt, ['flesch-readability', 'lix-meaning'].includes(article.id) ? '2026-11-30' : '2026-11-29')
   }
   for (const locale of ['sv', 'en'] as const) assert.deepEqual(publishedArticles(locale), ARTICLES.filter(article => article.locale === locale && article.state === 'published' && article.verification === 'verified'))
 })

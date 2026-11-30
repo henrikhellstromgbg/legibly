@@ -245,10 +245,11 @@ function decodeEntities(text: string): string {
   })
 }
 /** Extracts text, never creates DOM nodes or executes/fetches pasted content. */
-export function extractPlainText(text: string, format: 'html' | 'markdown' = 'html'): string {
+export function extractPlainText(text: string, format: 'html' | 'markdown' = 'html', options: { keepLinkAddresses?: boolean } = {}): string {
   checkText(text)
   let input = text.replace(/<!--[^]*?(?:-->|$)/g, '').replace(/<(script|style|template|noscript|iframe|object)\b[^>]*>[^]*?(?:<\/\1\s*>|$)/gi, '')
   let result = ''
+  const linkAddresses: string[] = []
   for (let i = 0; i < input.length;) {
     if (input[i] !== '<' || !/^<\/?[a-z][\w:-]*(?:\s|\/?>)/i.test(input.slice(i))) { result += input[i++]; continue }
     let quote = '', end = i + 1
@@ -261,7 +262,12 @@ export function extractPlainText(text: string, format: 'html' | 'markdown' = 'ht
     if (end >= input.length) { i = input.length; continue }
     const tag = input.slice(i, end + 1)
     const name = tag.match(/^<\/?([\w:-]+)/)![1].toLowerCase()
-    if (name === 'img') result += tag.match(/\balt\s*=\s*(["'])(.*?)\1/i)?.[2] ?? ''
+    if (name === 'a' && options.keepLinkAddresses) {
+      if (/^<\//u.test(tag)) { const address = linkAddresses.pop(); if (address) result += ` (${address})` }
+      else { const href = tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/iu); linkAddresses.push(href?.[1] ?? href?.[2] ?? href?.[3] ?? '') }
+    }
+    else if (name === 'li') result += /^<\//u.test(tag) ? '\n' : `${result.endsWith('\n') ? '' : '\n'}- `
+    else if (name === 'img') result += tag.match(/\balt\s*=\s*(["'])(.*?)\1/i)?.[2] ?? ''
     else if (/^(?:p|div|section|article|header|footer|h[1-6]|blockquote|pre|table|ul|ol)$/.test(name)) result += '\n\n'
     else if (/^(?:br|hr|li|tr)$/.test(name)) result += '\n'
     else if (/^(?:td|th)$/.test(name)) result += '\t'
@@ -269,8 +275,8 @@ export function extractPlainText(text: string, format: 'html' | 'markdown' = 'ht
   }
   result = decodeEntities(result)
   if (format === 'markdown') {
-    result = result.replace(/^\s*(```|~~~)[^\n]*\n?/gm, '').replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/^\s{0,3}#{1,6}\s+/gm, '').replace(/^\s*>\s?/gm, '').replace(/^\s*[-*_]{3,}\s*$/gm, '')
+    result = result.replace(/^\s*(```|~~~)[^\n]*\n?/gm, '').replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]+)\]\(([^)]*)\)/g, (_, label: string, address: string) => options.keepLinkAddresses && address.trim() ? `${label} (${address.trim()})` : label)
+      .replace(/^\s{0,3}(?:[-+*]|\d+[.)])\s+/gm, '- ').replace(/^\s{0,3}#{1,6}\s+/gm, '').replace(/^\s*>\s?/gm, '').replace(/^\s*[-*_]{3,}\s*$/gm, '')
       .replace(/(`+)([^`]+)\1/g, '$2').replace(/(\*\*|__|~~)([^]*?)\1/g, '$2').replace(/(^|\W)([*_])([^\n]*?)\2(?=\W|$)/g, '$1$3')
   }
   input = result // No rendering: even decoded angle brackets stay plain text.

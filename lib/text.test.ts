@@ -247,3 +247,14 @@ test('sentence case lowers uppercase paragraphs while retaining common acronyms 
   assert.equal(convertCase('SKICKA SMS INOM EU.', 'sentence', 'sv', false), 'Skicka sms inom eu.')
   assert.equal(convertCase('VIKTIG INFORMATION.\n\nKontakta NASA via SMS.', 'sentence', 'sv'), 'Viktig information.\n\nKontakta NASA via SMS.')
 })
+
+
+test('plain-text extraction preserves list markers and optionally keeps inert link addresses', () => {
+ const input='<ul><li>First</li><li>Second</li></ul><p>Read <a href="/contact?x=1&amp;y=2">contact</a>.</p>'
+ assert.equal(extractPlainText(input),'- First\n- Second\n\nRead contact.')
+ assert.equal(extractPlainText(input,'html',{keepLinkAddresses:true}),'- First\n- Second\n\nRead contact (/contact?x=1&y=2).')
+ assert.equal(extractPlainText('[Read more](/contact)','markdown',{keepLinkAddresses:true}),'Read more (/contact)')
+ assert.equal(extractPlainText('1. First\n2. Second','markdown'),'- First\n- Second')
+ assert.equal(extractPlainText('<a href="javascript:alert(1)">text</a>','html',{keepLinkAddresses:true}),'text (javascript:alert(1))')
+ assert.equal(extractPlainText('<script>fetch("https://example.com")</script><p>Safe.</p>','html',{keepLinkAddresses:true}),'Safe.')
+})

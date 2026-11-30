@@ -84,3 +84,12 @@ test('Flesch guide reproduces ten words, two sentences and fourteen syllables wi
     assert.match(example.notes.join(' '), /14/)
   }
 })
+
+test('LIX interpretation guide shares the tool band configuration without claiming fixed reading ability', () => {
+ for (const locale of ['sv', 'en'] as const) {
+  const example = articleExample('lix-interpretation', locale)
+  assert.equal(example.tables[0].rows.length, 6)
+  assert.match(example.notes.join(' '), /lix.se/)
+  assert.match(example.notes.join(' '), /exempel|illustrative/)
+ }
+})

@@ -1,9 +1,10 @@
+import { LIX_BANDS } from './readability-bands.ts'
 import { ARTICLE_EXAMPLE_INPUTS as inputs } from '../content/articles.ts'
 import type { ArticleLocale } from '../content/article-types.ts'
 import { analyzeText, englishReadability, lix, readingTime } from './text.ts'
 import { buildPalette, checkPalette, contrastPair, suggestContrast } from './colour.ts'
 
-export const ARTICLE_EXAMPLE_IDS = ['flesch-worked', 'lix-worked', 'lix-before-after', 'counting-rules', 'reading-speaking-time', 'contrast-pairs', 'contrast-fix', 'brand-palette'] as const
+export const ARTICLE_EXAMPLE_IDS = ['lix-interpretation', 'flesch-worked', 'lix-worked', 'lix-before-after', 'counting-rules', 'reading-speaking-time', 'contrast-pairs', 'contrast-fix', 'brand-palette'] as const
 export type ArticleExampleId = typeof ARTICLE_EXAMPLE_IDS[number]
 export type ExampleTable = { caption: string; headers: string[]; rows: (string | number)[][] }
 export type ArticleExample = { id: ArticleExampleId; title: string; samples: { label: string; text: string }[]; tables: ExampleTable[]; notes: string[]; links?: { title: string; href: string }[] }
@@ -13,6 +14,9 @@ const colourLink = (foreground: string, background: string) => `/tools/contrast?
 export function articleExample(id: string, locale: ArticleLocale): ArticleExample {
   const sv = locale === 'sv'
   const base = { id: id as ArticleExampleId, samples: [], tables: [], notes: [] }
+  if (id === 'lix-interpretation') {
+    return { ...base, title: sv ? 'Legiblys ungefärliga tolkningsskala' : 'Legibly’s approximate interpretation scale', tables: [{ caption: sv ? 'Texttyperna är exempel, inte verifierade nivåkrav' : 'Text types are illustrations, not verified level requirements', headers: ['LIX', sv ? 'Beskrivning' : 'Description', sv ? 'Exempel på texttyp' : 'Illustrative text type'], rows: LIX_BANDS.map(band => [band.range[locale], band.label[locale], band.example![locale]]) }], notes: [sv ? 'Legibly har valt dessa sex intervall som en grov vägledning. De skiljer sig från femintervallstabellen på lix.se. Ett exakt gränsvärde hör till nästa intervall, till exempel 30 till Medel. Texttyperna är exempel och skalan avgör inte vem som kan förstå en viss text.' : 'Legibly uses these six bands as rough guidance. They differ from the five-band table on lix.se. An exact cutoff belongs to the next band, for example 30 is Medium. Text types are illustrative; the scale does not establish who can understand a passage.'] }
+  }
   if (id === 'flesch-worked') {
     const result = englishReadability(inputs.fleschWorked)
     return { ...base, title: sv ? 'Ett genomräknat engelskt exempel' : 'A fully worked English example',

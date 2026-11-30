@@ -1,14 +1,17 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useContext, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { ViewportName } from '@/lib/scan-types'
 import { normaliseScanUrl, publicReportPath, startPublicScan } from '@/lib/public-scan'
 import { trackMetric } from '@/lib/analytics'
+import { WebsiteContext } from '@/components/tools/WebsiteWorkspace'
 import './scan-journey.css'
 
 export default function ScanLauncher({ lang, initialUrl = '', initialViewport = 'desktop', compact = false }: { lang: 'sv' | 'en'; initialUrl?: string; initialViewport?: ViewportName; compact?: boolean }) {
-  const sv = lang === 'sv', id = useId()
-  const [url, setUrl] = useState(initialUrl), [viewport, setViewport] = useState(initialViewport)
+  const sv = lang === 'sv', id = useId(), workspace = useContext(WebsiteContext)
+  const [url, setUrl] = useState(initialUrl || workspace?.scannerDraft?.url || ''), [viewport, setViewport] = useState(initialUrl ? initialViewport : workspace?.scannerDraft?.viewport || initialViewport)
+  const clearDraft = workspace?.setScannerDraft
+  useEffect(() => { clearDraft?.(null) }, [clearDraft])
   const [submitting, setSubmitting] = useState(false), [error, setError] = useState('')
   const request = useRef<AbortController | null>(null), locked = useRef(false)
   useEffect(() => () => request.current?.abort(), [])

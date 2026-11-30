@@ -1,0 +1,91 @@
+/** Local colour UI regression. No scans, uploads to services or analytics consent. */
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import puppeteer from 'puppeteer-core'
+const base = process.env.LEGIBLY_REDESIGN_ORIGIN || 'http://127.0.0.1:3080'
+const origin = new URL(base)
+if (origin.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(origin.hostname) || origin.origin !== base) throw new Error('Use a local review server.')
+const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'legibly-colour-ui-'))
+const browser = await puppeteer.launch({ headless: true, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })
+try {
+  for (const lang of ['sv', 'en']) for (const width of [390, 1280]) {
+    const context = await browser.createBrowserContext(), page = await context.newPage(), sv = lang === 'sv'
+    await page.setViewport({ width, height: 900 })
+    await page.evaluateOnNewDocument(() => { window.__copies = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.__copies.push(value) } } }) })
+    const click = async text => {
+      const handle = await page.evaluateHandle(text => [...document.querySelectorAll('button')].find(el => el.textContent.trim() === text), text)
+      const button = handle.asElement(); assert.ok(button, `Missing button: ${text}`); await button.click(); await handle.dispose()
+    }
+    const visit = async (slug, query = '') => {
+      const response = await page.goto(`${base}/tools/${slug}?lang=${lang}${query}`, { waitUntil: 'networkidle0' })
+      assert.equal(response.status(), 200)
+      await page.waitForSelector('[data-tool-result]')
+      assert.equal(await page.$$eval('button[type="submit"]', items => items.length), 0)
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('#tool-input details')].some(el => el.open)), false)
+    }
+    const noOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    await visit('contrast', '&foreground=%23777777&background=%23ffffff')
+    await page.waitForFunction(value => document.querySelector('[data-tool-result]')?.textContent.includes(value), {}, sv ? '4,5:1' : '4.5:1')
+    assert.match(await page.$eval('[data-tool-result]', el => el.textContent), sv ? /Brödtext: Underkänd/ : /Body text: Fail/)
+    await click(sv ? 'Föreslå godkänd färg' : 'Suggest a passing colour')
+    await page.waitForFunction(() => document.querySelector('[data-tool-result]')?.textContent.includes('#767676'))
+    await click(sv ? 'Använd' : 'Apply')
+    await page.waitForFunction(() => document.querySelector('#tool-input input:not([type])')?.value === '#767676')
+    await page.waitForFunction(() => /Brödtext: Godkänd|Body text: Pass/.test(document.querySelector('[data-tool-result]')?.textContent || ''))
+    await noOverflow()
+    await visit('contrast', '&foreground=%2300000080')
+    await page.$eval('#tool-input input[type="color"]', element => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(element, '#ff0000')
+      element.dispatchEvent(new Event('input', { bubbles: true })); element.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await page.waitForFunction(() => document.querySelector('#tool-input input:not([type])')?.value === '#ff000080')
+    await visit('contrast-fixer', '&foreground=%23f28c28&background=%23ffffff')
+    assert.equal(await page.$$eval('[data-tool-result] h3', elements => elements.length), 2)
+    await click(sv ? 'Kopiera färg' : 'Copy colour')
+    assert.match(await page.evaluate(() => window.__copies.at(-1)), /^#[0-9a-f]{6,8}$/)
+    await page.locator('#tool-input input:not([type])').fill('invalid')
+    await page.waitForSelector('[data-tool-result] [role="alert"]')
+    assert.equal(await page.$('[data-tool-result] h3'), null)
+    await noOverflow()
+    await visit('palette-checker')
+    await page.locator('textarea').fill('#000000\n#ffffff\n#777777')
+    await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 3)
+    assert.equal(await page.$$eval('tbody td', items => items.length), 9)
+    assert.ok(await page.$eval('tbody', el => el.textContent.includes('✗')))
+    await page.click('[data-tool-result] input[type="checkbox"]')
+    assert.equal(await page.$eval('tbody', el => el.textContent.includes('✗')), false)
+    assert.ok(await page.$eval('tbody', el => el.textContent.includes('✓')))
+    await noOverflow()
+    await visit('palette-builder', '&brand=%232ec27e')
+    assert.ok(await page.$eval('#palette-roles', el => el.textContent.includes('#2ec27e')))
+    assert.equal(await page.$eval('#palette-roles', el => /mutedSurface|onAccent|accentHover/.test(el.textContent)), false)
+    assert.ok(await page.$eval('#palette-roles', (el, term) => el.textContent.includes(term), sv ? 'Text på accent' : 'Text on accent'))
+    await noOverflow()
+    await visit('colour-converter')
+    await page.locator('#tool-input input:not([type])').fill('rgb(0 95 204 / 80%)')
+    await page.waitForFunction(() => document.querySelector('dd code')?.textContent === '#005fcccc')
+    await click(sv ? 'Kopiera HEX' : 'Copy HEX')
+    assert.equal(await page.evaluate(() => window.__copies.at(-1)), '#005fcccc')
+    await noOverflow()
+    await visit('colour-vision')
+    await page.locator('textarea').fill('#000000\n#ffffff')
+    await page.waitForFunction(() => document.querySelectorAll('[data-tool-result] li').length === 2)
+    const encoded = await page.evaluate(() => { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 2; return canvas.toDataURL('image/png').split(',')[1] })
+    const image = path.join(directory, 'sample.png'); fs.writeFileSync(image, Buffer.from(encoded, 'base64'))
+    await (await page.$('input[type="file"]')).uploadFile(image)
+    await click(sv ? 'Simulera bilden' : 'Simulate image')
+    await page.waitForFunction(() => /Bilden är klar.|The image is ready./.test(document.querySelector('#tool-input')?.textContent || ''))
+    assert.equal(await page.$$eval('canvas', elements => elements.filter(el => el.width === 2 && el.height === 2).length), 2)
+    await noOverflow()
+    await visit('typography')
+    assert.equal(await page.$$eval('input[type="range"]', items => items.length), 6)
+    const slider = await page.$('input[type="range"]'); await slider.focus(); await page.keyboard.press('ArrowRight')
+    assert.equal(await page.$eval('input[type="range"]', element => element.value), '19')
+    assert.equal(await page.$eval('[data-tool-result] > div', element => element.style.fontSize), '19px')
+    await noOverflow()
+    console.log(`${lang}/${width}: picker alpha, raw verdict, suggestion/apply, matrix/filter, roles, copy, local image, sliders and overflow passed`)
+    await context.close()
+  }
+} finally { await browser.close(); fs.rmSync(directory, { recursive: true, force: true }) }

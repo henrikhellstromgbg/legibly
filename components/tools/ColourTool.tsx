@@ -8,105 +8,214 @@ import type { VisionType } from '@/lib/colour-vision'
 type Language = 'sv' | 'en'
 type Settings = { foreground?: string; background?: string; canvas?: string; brand?: string }
 type Props = { slug: string; lang: Language; initialSettings?: Settings }
-function useDebounced<T>(value:T) {
- const [settled,setSettled]=useState(value)
- useEffect(()=>{const timer=setTimeout(()=>setSettled(value),150);return ()=>clearTimeout(timer)},[value])
- return settled
+const stack: CSSProperties = { display: 'grid', gap: 16, minWidth: 0 }
+const row: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }
+const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16, minWidth: 0 }
+const panel: CSSProperties = { padding: 20, border: '1px solid var(--lg-line)', borderRadius: 10, minWidth: 0 }
+const input: CSSProperties = { width: '100%', minHeight: 48, padding: '10px 12px', font: 'inherit', border: '1px solid #767676', borderRadius: 6, color: '#17212b', background: '#fff' }
+const ratio = (value: number, lang: Language) => value.toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const threshold = (value: number, lang: Language) => String(value).replace('.', lang === 'sv' ? ',' : '.')
+function useDebounced<T>(value: T) {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => { const timer = setTimeout(() => setSettled(value), 150); return () => clearTimeout(timer) }, [value])
+  return settled
 }
-function ratio(value:number,lang:Language) {return value.toLocaleString(lang==='sv'?'sv-SE':'en-GB',{minimumFractionDigits:1,maximumFractionDigits:1})}
-function useLiveMetric(valid:boolean,revision:string,lang:Language,toolId:number) {
- const edited=useRef(false),measured=useRef(false)
- useEffect(()=>{if(valid&&edited.current&&!measured.current)measured.current=trackMetric({event:'tool_success',locale:lang,toolId})},[valid,revision,lang,toolId])
- return ()=>{edited.current=true}
+function useLiveMetric(valid: boolean, revision: string, lang: Language, toolId: number) {
+  const edited = useRef(false), measured = useRef(false)
+  useEffect(() => { if (valid && edited.current && !measured.current) measured.current = trackMetric({ event: 'tool_success', locale: lang, toolId }) }, [valid, revision, lang, toolId])
+  return () => { edited.current = true }
 }
-const stack:CSSProperties={display:'grid',gap:18,minWidth:0}
-const row:CSSProperties={display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}
-const panel:CSSProperties={padding:20,border:'1px solid #ddd',borderRadius:10,minWidth:0}
-const textInput:CSSProperties={width:'100%',minHeight:48,padding:'10px 12px',font:'inherit',border:'1px solid #767676',borderRadius:6}
-function Field({label,value,onChange,type='text',min,max,step}:{label:string;value:string|number;onChange:(value:string)=>void;type?:string;min?:number;max?:number;step?:number}) {
- const id=useId()
- return <label htmlFor={id} style={{display:'grid',gap:6,minWidth:0}}>{label}<input id={id} value={value} onChange={e=>onChange(e.target.value)} type={type} min={min} max={max} step={step} maxLength={type==='text'?160:undefined} spellCheck={false} style={textInput}/></label>
+function Button({ children, onClick, disabled = false, secondary = false }: { children: ReactNode; onClick: () => void; disabled?: boolean; secondary?: boolean }) {
+  return <button type="button" className={`legibly-button${secondary ? ' legibly-button-secondary' : ''}`} onClick={onClick} disabled={disabled}>{children}</button>
 }
-function Button({children,onClick,type='button',disabled=false}:{children:ReactNode;onClick?:()=>void;type?:'button'|'submit';disabled?:boolean}){return <button className="legibly-button" type={type} onClick={onClick} disabled={disabled}>{children}</button>}
-function ErrorMessage({message}:{message:string}){return message?<p role="alert" style={{color:'#a51b1b'}}>{message}</p>:null}
-function download(text:string,name:string,type='text/plain'){
- const url=URL.createObjectURL(new Blob([text],{type})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+function More({ children, lang, levels = false }: { children: ReactNode; lang: Language; levels?: boolean }) {
+  return <details><summary style={{ minHeight: 44, cursor: 'pointer' }}>{levels ? (lang === 'sv' ? 'Fler nivåer' : 'More levels') : (lang === 'sv' ? 'Fler inställningar' : 'More settings')}</summary><div style={{ ...stack, paddingTop: 12 }}>{children}</div></details>
 }
-function colourList(value:string){const list=value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(list.length>12)throw new Error('Use 2–12 colours, one per line.');return list}
-function Swatch({colour,label}:{colour:string;label?:string}){return <span style={{display:'inline-flex',alignItems:'center',gap:8,overflowWrap:'anywhere'}}><span aria-hidden="true" style={{display:'inline-block',width:28,height:28,background:colour,border:'1px solid #777',borderRadius:4,flexShrink:0}}/>{label||colour}</span>}
-function Method({children,lang}:{children:ReactNode;lang:Language}){return <section style={{...stack,borderTop:'1px solid #ddd',paddingTop:24}}><h2 style={{fontSize:23}}>{lang==='sv'?'Metod':'Method'}</h2>{children}</section>}
-
-function ContrastView({lang,initialSettings}:Omit<Props,'slug'>){
- const sv=lang==='sv'
- const [foreground,setForeground]=useState(initialSettings?.foreground||'#333333'),[background,setBackground]=useState(initialSettings?.background||'#ffffff'),[canvas,setCanvas]=useState(initialSettings?.canvas||'#ffffff')
- const edited=useRef(false),measured=useRef(false)
- const [size,setSize]=useState('16'),[weight,setWeight]=useState('400'),[error,setError]=useState(''),[notice,setNotice]=useState('')
- const settledForeground=useDebounced(foreground),settledBackground=useDebounced(background),settledCanvas=useDebounced(canvas),settledSize=useDebounced(size),settledWeight=useDebounced(weight)
- let result:ReturnType<typeof contrastPair>|null=null,large=false
- try{if(Number(settledSize)<1||Number(settledSize)>200)throw new Error('Invalid font size.');result=contrastPair(settledForeground,settledBackground,settledCanvas);large=isLargeText(Number(settledSize),Number(settledWeight))}catch{result=null}
- const validResult=!!result
- useEffect(()=>{
-  if(!edited.current||measured.current||!validResult)return
-  const timer=setTimeout(()=>{measured.current=trackMetric({event:'tool_success',locale:lang,toolId:15})},800)
-  return ()=>clearTimeout(timer)
- },[foreground,background,canvas,size,weight,lang,validResult])
- function share(){if(!result){setError(sv?'Ange giltiga färger.':'Enter valid colours.');return}const url=new URL(location.href);url.search='';url.searchParams.set('foreground',settledForeground);url.searchParams.set('background',settledBackground);url.searchParams.set('canvas',settledCanvas);if(!navigator.clipboard){setNotice(url.href);return}void navigator.clipboard.writeText(url.href).then(()=>setNotice(sv?'Färglänken har kopierats.':'Colour link copied.')).catch(()=>setNotice(url.href))}
- return <div style={stack} onChangeCapture={()=>{edited.current=true}}><div className="tool-grid" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:16}}><Field label={sv?'Textfärg':'Foreground colour'} value={foreground} onChange={setForeground}/><Field label={sv?'Bakgrundsfärg':'Background colour'} value={background} onChange={setBackground}/><Field label={sv?'Underliggande ogenomskinlig färg':'Underlying opaque canvas'} value={canvas} onChange={setCanvas}/></div><div style={row}><Field label={sv?'Textstorlek (CSS px)':'Text size (CSS px)'} type="number" min={1} max={200} value={size} onChange={setSize}/><Field label={sv?'Teckenvikt (1–1000)':'Font weight (1–1000)'} type="number" min={1} max={1000} value={weight} onChange={setWeight}/></div>
- {result?<section style={stack} aria-live="polite"><div style={{...panel,background:formatRgb(result.background),color:formatRgb(result.foreground),fontSize:Number(settledSize)||16,fontWeight:Math.min(1000,Math.max(1,Number(settledWeight)))||400,lineHeight:1.5,overflowWrap:'anywhere'}}>{sv?'Exempeltext i de sammansatta färgerna':'Sample text in the composited colours'}</div><p style={{fontSize:36,fontVariantNumeric:'tabular-nums',lineHeight:1.2}}>{ratio(result.ratio,lang)}:1</p><p>{sv?'Bedömning använder det orundade värdet.':'Thresholds use the unrounded value.'}</p><ul style={{paddingLeft:22}}><li>{result.aa?'✓':'×'} AA · {sv?'vanlig text':'normal text'} ·{sv?'4,5':'4.5'}:1</li><li>{result.aaLarge?'✓':'×'} AA · {sv?'stor text':'large text'} ·3:1</li><li>{result.aaa?'✓':'×'} AAA · {sv?'vanlig text':'normal text'} ·7:1</li><li>{result.aaaLarge?'✓':'×'} AAA · {sv?'stor text':'large text'} ·{sv?'4,5':'4.5'}:1</li><li>{result.nonText?'✓':'×'} {sv?'Relevant icke-textuell kontrast':'Applicable non-text contrast'} ·3:1</li></ul><p>{sv?'Den valda texten räknas som':'The selected text is classified as'} <strong>{large?(sv?'stor':'large'):(sv?'normalstor':'normal size')}</strong>. {sv?'AA-textgräns':'AA text threshold'}: {large?3:(sv?'4,5':'4.5')}:1.</p><Button onClick={share}>{sv?'Kopiera länk till färgparet':'Copy a link to this colour pair'}</Button><p role="status">{notice}</p></section>:<p role="alert">{sv?'Ange en giltig HEX-, RGB- eller HSL-färg. Underliggande färg måste vara ogenomskinlig och textstorlek/vikt giltiga.':'Enter valid HEX, RGB or HSL colours, an opaque canvas and a valid font size/weight.'}</p>}
- <ErrorMessage message={error}/><Method lang={lang}><p>{sv?'Genomskinlig bakgrund läggs först över den underliggande färgen, sedan läggs texten över resultatet. Kontrasten beräknas från sRGB-luminans. Verktyget stöder HEX med3/4/6/8siffror, RGB/RGBA, HSL/HSLA (grader) och transparent. Variabler, namngivna färger och andra färgrymder stöds inte.':'A translucent background is composited over the opaque canvas, then the foreground over that result. Contrast uses sRGB relative luminance. Supported:3/4/6/8-digit HEX, RGB/RGBA, HSL/HSLA (degrees), transparent. Variables, named colours and other colour spaces are not supported.'}</p><p>{sv?'Stor text är minst 24 CSS px, eller minst 18,667 CSS px med fetstil (700+). Icke-textgränsen gäller relevanta delar av användargränssnitt och grafik, med undantag. Logotyper, inaktivt innehåll och vissa andra situationer har särskilda undantag. Ett färgpar är inte ett intyg om hela sidans tillgänglighet.':'Large text is at least 24 CSS px, or 18.667 CSS px at bold weight (700+). Non-text requirements concern applicable UI components and graphics with exceptions. Logos, inactive content and other specified cases have exceptions. A colour pair does not certify a page.'}</p><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C: Contrast (Minimum)</a><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">W3C: Non-text contrast</a></Method></div>
+function Method({ children, lang }: { children: ReactNode; lang: Language }) {
+  return <details style={{ borderTop: '1px solid var(--lg-line)', paddingTop: 12 }}><summary style={{ minHeight: 44, cursor: 'pointer' }}>{lang === 'sv' ? 'Så räknar vi' : 'How we calculate'}</summary><div style={{ ...stack, paddingTop: 12 }}>{children}</div></details>
 }
-
-function FixerView({lang,initialSettings}:Omit<Props,'slug'>){
- const sv=lang==='sv',[foreground,setForeground]=useState(initialSettings?.foreground||'#999999'),[background,setBackground]=useState(initialSettings?.background||'#ffffff'),[canvas,setCanvas]=useState(initialSettings?.canvas||'#ffffff'),[lock,setLock]=useState<'foreground'|'background'>('background'),[target,setTarget]=useState('4.5')
- const settledForeground=useDebounced(foreground),settledBackground=useDebounced(background),suggestionCanvas=useDebounced(canvas),settledLock=useDebounced(lock),suggestionTarget=useDebounced(target)
- const calculation=useMemo(()=>{try{return {suggestion:suggestContrast({foreground:settledForeground,background:settledBackground,canvas:suggestionCanvas,lock:settledLock,target:Number(suggestionTarget)}),error:''}}catch(error){return {suggestion:null,error:error instanceof Error?error.message:'Invalid colours.'}}},[settledForeground,settledBackground,suggestionCanvas,settledLock,suggestionTarget])
- const {suggestion,error}=calculation,edited=useLiveMetric(!error,`${settledForeground}|${settledBackground}|${suggestionCanvas}|${settledLock}|${suggestionTarget}`,lang,16)
- return <div style={stack} onChangeCapture={edited}><div style={stack}><Field label={sv?'Textfärg':'Foreground'} value={foreground} onChange={setForeground}/><Field label={sv?'Bakgrund':'Background'} value={background} onChange={setBackground}/><Field label={sv?'Ogenomskinlig underliggande färg':'Opaque canvas'} value={canvas} onChange={setCanvas}/><label style={stack}>{sv?'Lås färg':'Lock colour'}<select style={textInput} value={lock} onChange={e=>setLock(e.target.value as typeof lock)}><option value="background">{sv?'Behåll bakgrunden, ändra texten':'Keep background, change foreground'}</option><option value="foreground">{sv?'Behåll texten, ändra bakgrunden':'Keep foreground, change background'}</option></select></label><label style={stack}>{sv?'Minsta kontrast':'Minimum contrast'}<select value={target} onChange={e=>setTarget(e.target.value)} style={textInput}><option value="3">3:1</option><option value="4.5">4.5:1</option><option value="7">7:1</option></select></label></div><ErrorMessage message={error}/>
- {!error&&(suggestion?<section style={stack} aria-live="polite"><h2 style={{fontSize:23}}>{sv?'Verifierat förslag':'Verified suggestion'}</h2><p><Swatch colour={suggestion.colour}/> · {ratio(suggestion.ratio,lang)}:1 · {sv?'mål':'target'} {sv?suggestionTarget.replace('.',','):suggestionTarget}:1</p><div style={{...panel,color:formatRgb(contrastPair(suggestion.foreground,suggestion.background,suggestionCanvas).foreground),background:formatRgb(contrastPair(suggestion.foreground,suggestion.background,suggestionCanvas).background)}}>{sv?'Exempel i det föreslagna färgparet':'Sample in the suggested colour pair'}</div><a href={`/tools/contrast?foreground=${encodeURIComponent(suggestion.foreground)}&background=${encodeURIComponent(suggestion.background)}&canvas=${encodeURIComponent(suggestionCanvas)}`}>{sv?'Öppna detta färgpar i kontrastkontrollen':'Open this pair in the contrast checker'}</a><p>{sv?'Originalfärgerna ovan har inte ändrats.':'Your original colours above remain unchanged.'}</p></section>:<p role="status">{sv?'Inget färgförslag klarade målet med bibehållen genomskinlighet och låst färg. Prova annan opacitet, låsning eller målgräns.':'No candidate meets this target with the original alpha and locked colour. Try changing opacity, the lock or target.'}</p>)}
- <Method lang={lang}><p>{sv?'Vi undersöker2 049 ljushetsnivåer i HSL med ursprunglig nyans och mättnad. Bland de färger som faktiskt klarar kontrastmålet väljs det minsta euklidiska avståndet i linjär sRGB. Detta är en avgränsad sökning, inte en garanti om närmast möjliga perceptuella färg. Varje8-bitars färg räknas om innan den visas som godkänd.':'We search2,049 HSL lightness levels at the original hue and saturation. Among candidates that actually meet the target, we choose the smallest Euclidean distance in linear sRGB. This bounded search is not a guarantee of the global perceptual optimum. Every displayed8-bit colour is recalculated before it is marked passing.'}</p><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C: Contrast (Minimum)</a></Method></div>
+function Result({ children, lang }: { children: ReactNode; lang: Language }) {
+  return <section data-tool-result style={{ ...stack, ...panel }} aria-live="polite"><h2 style={{ fontSize: 24 }}>{lang === 'sv' ? 'Resultat' : 'Result'}</h2>{children}</section>
 }
-
-function PaletteCheckerView({lang}:{lang:Language}){
- const sv=lang==='sv',[raw,setRaw]=useState('#ffffff\n#171717\n#005fcc\n#e8f0ff'),settledRaw=useDebounced(raw)
- const calculation=useMemo(()=>{try{return {result:checkPalette(colourList(settledRaw)),error:''}}catch(error){return {result:null,error:error instanceof Error?error.message:'Invalid palette.'}}},[settledRaw])
- const {result,error}=calculation,edited=useLiveMetric(!!result,settledRaw,lang,17)
- return <div style={stack} onChangeCapture={edited}><div style={stack}><label style={stack}>{sv?'2–12 ogenomskinliga färger, en per rad':'2–12 opaque colours, one per line'}<textarea style={{...textInput,minHeight:150}} value={raw} maxLength={2000} onChange={e=>setRaw(e.target.value)} spellCheck={false}/></label></div><ErrorMessage message={error}/>{result&&<div style={{overflowX:'auto'}} aria-live="polite" tabIndex={0} role="region" aria-label={sv?'Kontrasttabell':'Contrast table'}><table style={{borderCollapse:'collapse',width:'100%',fontSize:14}}><caption style={{textAlign:'left',paddingBottom:12}}>{sv?'AA-textgräns 4,5:1; stor text 3:1. Samma kontrast gäller i omvänd ordning för dessa ogenomskinliga färger.':'Normal text AA 4.5:1; large text 3:1. Contrast is symmetric for these opaque pairs.'}</caption><thead><tr>{[sv?'Färgpar':'Pair','Kontrast / Contrast','AA',sv?'Stor text':'Large text'].map(label=><th key={label} scope="col" style={{padding:10,textAlign:'left',borderBottom:'1px solid #bbb'}}>{label}</th>)}</tr></thead><tbody>{result.pairs.map(pair=><tr key={`${pair.i}-${pair.j}`}><td style={{padding:10,borderBottom:'1px solid #ddd'}}><Swatch colour={pair.foreground}/><br/><Swatch colour={pair.background}/></td><td style={{padding:10,fontVariantNumeric:'tabular-nums'}}>{ratio(pair.ratio,lang)}:1</td><td style={{padding:10}}>{pair.aa?'✓':'×'}</td><td style={{padding:10}}>{pair.aaLarge?'✓':'×'}</td></tr>)}</tbody></table></div>}<Method lang={lang}><p>{sv?'En palett kan inte vara tillgänglig oberoende av användning. Tabellen kontrollerar par, inte hur färgerna används i knappar, diagram, fokus eller länkar. Genomskinliga färger behöver ett uttryckligt underlag i kontrastverktyget.':'A palette cannot be accessible independently of use. This table checks pairs, not how colours are used in buttons, charts, focus indicators or links. Translucent colours need an explicit canvas in the contrast tool.'}</p></Method></div>
+function ErrorMessage({ message }: { message: string }) { return message ? <p role="alert">{message}</p> : null }
+function Swatch({ colour, label }: { colour: string; label?: string }) {
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, overflowWrap: 'anywhere' }}><span aria-hidden="true" style={{ width: 28, height: 28, background: colour, border: '1px solid #767676', borderRadius: 4, flexShrink: 0 }} />{label || colour}</span>
 }
-
-function PaletteBuilderView({lang,initialSettings}:Omit<Props,'slug'>){
- const sv=lang==='sv',[brand,setBrand]=useState(initialSettings?.brand||'#005fcc'),settledBrand=useDebounced(brand)
- const calculation=useMemo(()=>{try{return {result:buildPalette(settledBrand),error:''}}catch(error){return {result:null,error:error instanceof Error?error.message:'Invalid colour.'}}},[settledBrand])
- const {result,error}=calculation,edited=useLiveMetric(!!result,settledBrand,lang,18)
- return <div style={stack} onChangeCapture={edited}><div style={stack}><Field label={sv?'Ogenomskinlig varumärkesfärg':'Opaque brand colour'} value={brand} onChange={setBrand}/></div><ErrorMessage message={error}/>{result&&<section style={stack} aria-live="polite"><div style={{...panel,background:result.colours.surface,color:result.colours.text,display:'grid',gap:18}}><h2 style={{fontSize:24}}>{sv?'Exempel på användning':'Usage preview'}</h2><p>{sv?'Text på vanlig och tonad yta.':'Text on normal and muted surfaces.'}</p><div style={{padding:12,background:result.colours.mutedSurface}}>{sv?'En tonad informationsyta':'A muted information surface'}</div><div style={row}><button type="button" style={{minHeight:44,padding:'10px 18px',borderRadius:6,border:0,background:result.colours.accent,color:result.colours.onAccent}}>{sv?'Knapp':'Button'}</button><button type="button" style={{minHeight:44,padding:'10px 18px',borderRadius:6,border:0,background:result.colours.accentHover,color:result.colours.onAccent}}>{sv?'Knapp, hovringsläge':'Button hover state'}</button></div><a href="#palette-roles" style={{color:result.colours.link,textDecoration:'underline'}}>{sv?'Exempellänk':'Example link'}</a><label style={stack}>{sv?'Exempelfält':'Example field'}<input placeholder={sv?'Skriv här':'Type here'} style={{...textInput,borderColor:result.colours.border}}/></label></div><div id="palette-roles" style={stack}>{Object.entries(result.colours).map(([role,value])=><p key={role}><Swatch colour={value} label={`${role}: ${value}`}/></p>)}</div><ul style={{paddingLeft:22}}>{result.checks.map(check=><li key={`${check.foreground}-${check.background}`}>{check.ratio>=check.required?'✓':'×'} {check.foreground} / {check.background}: {ratio(check.ratio,lang)}:1 · {sv?'minst':'minimum'}{sv?String(check.required).replace('.',','):check.required}:1</li>)}</ul><div style={row}><Button onClick={()=>download(result.css,'legibly-palette.css','text/css')}>{sv?'Ladda ned CSS':'Download CSS'}</Button><Button onClick={()=>download(result.json,'legibly-palette.json','application/json')}>{sv?'Ladda ned JSON':'Download JSON'}</Button></div><pre style={{...panel,overflowX:'auto',whiteSpace:'pre-wrap'}}>{result.css}</pre></section>}<Method lang={lang}><p>{sv?'Varumärkesfärgen bevaras. Svart eller vit knapptext väljs efter faktisk kontrast. Länk och hovringsfärg söks med den dokumenterade kontrastmetoden; alla listade kombinationer räknas om. De verifierade paren är begränsade till denna förhandsvisning. Kontrollera andra ytor, fokus, inaktiva lägen och användning i den verkliga webbplatsen.':'The brand colour is preserved. Black or white button text is selected by actual contrast. Link and hover colours use the documented contrast search and every listed pair is recalculated. Verification is limited to this preview. Check other surfaces, focus, disabled states and actual usage on your website.'}</p></Method></div>
+function ColourField({ label, value, onChange, lang, placeholder }: { label: string; value: string; onChange: (value: string) => void; lang: Language; placeholder?: string }) {
+  const id = useId()
+  let picker = '#000000', alpha = 1, valid = false
+  try { const colour = parseColour(value); picker = formatHex({ ...colour, a: 1 }); alpha = colour.a; valid = true } catch {}
+  return <div style={stack}><label htmlFor={id}>{label}</label><div style={{ display: 'grid', gridTemplateColumns: '48px minmax(0,1fr)', gap: 10 }}>
+    <input type="color" aria-label={`${label}: ${lang === 'sv' ? 'välj färg' : 'pick colour'}`} value={picker} onChange={event => onChange(formatHex({ ...parseColour(event.target.value), a: alpha }))} style={{ minWidth: 0, width: 48, height: 48, padding: 3, border: '1px solid #767676', borderRadius: 6, background: valid ? value : '#fff' }} />
+    <input id={id} value={value} onChange={event => onChange(event.target.value)} maxLength={160} spellCheck={false} autoCapitalize="none" aria-invalid={!valid} placeholder={placeholder} style={input} />
+  </div></div>
+}
+function NumberField({ label, value, onChange, min, max }: { label: string; value: string; onChange: (value: string) => void; min: number; max: number }) {
+  const id = useId()
+  return <label htmlFor={id} style={stack}>{label}<input id={id} type="number" value={value} min={min} max={max} onChange={event => onChange(event.target.value)} style={input} /></label>
+}
+function RangeField({ label, value, onChange, min, max, step = 1, unit = '', lang, disabled = false }: { label: string; value: string; onChange: (value: string) => void; min: number; max: number; step?: number; unit?: string; lang: Language; disabled?: boolean }) {
+  const id = useId(), shown = Number(value).toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB') + unit
+  return <label htmlFor={id} style={stack}>{label}: <output htmlFor={id}>{shown}</output><input id={id} type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={event => onChange(event.target.value)} aria-valuetext={shown} style={{ width: '100%', minHeight: 44 }} /></label>
+}
+function useCopy(lang: Language) {
+  const [notice, setNotice] = useState('')
+  async function copy(value: string) {
+    try { await navigator.clipboard.writeText(value); setNotice(lang === 'sv' ? 'Kopierat.' : 'Copied.') }
+    catch { setNotice(lang === 'sv' ? 'Kunde inte kopiera. Markera texten och kopiera själv.' : 'Could not copy. Select the text and copy it.') }
+  }
+  return { copy, notice }
+}
+function download(text: string, name: string, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type })), link = document.createElement('a')
+  link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+function colourList(value: string) {
+  const colours = value.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+  if (colours.length > 12) throw new Error('Too many colours.')
+  return colours
 }
 
-function ConverterView({lang}:{lang:Language}){
- const sv=lang==='sv',[input,setInput]=useState('hsl(215 100% 40% / 0.8)'),settledInput=useDebounced(input)
- const calculation=useMemo(()=>{try{const colour=parseColour(settledInput);return {output:{hex:formatHex(colour),rgb:formatRgb(colour),hsl:formatHsl(colour)},error:''}}catch(error){return {output:null,error:error instanceof Error?error.message:'Invalid colour.'}}},[settledInput])
- const {output,error}=calculation,edited=useLiveMetric(!!output,settledInput,lang,19)
- return <div style={stack} onChangeCapture={edited}><div style={stack}><Field label={sv?'HEX-, RGB- eller HSL-färg':'HEX, RGB or HSL colour'} value={input} onChange={setInput}/></div><ErrorMessage message={error}/>{output&&<section style={stack} aria-live="polite"><Swatch colour={output.rgb} label={sv?'Förhandsvisning (genomskinlighet över sidans vita bakgrund)':'Preview (alpha over the page’s white background)'}/><dl style={stack}>{Object.entries(output).map(([name,value])=><div key={name}><dt style={{fontWeight:600}}>{name.toUpperCase()}</dt><dd style={{overflowWrap:'anywhere'}}><code>{value}</code></dd></div>)}</dl></section>}<Method lang={lang}><p>{sv?'HEX avrundas till 8 bitar per kanal, även alpha. RGB/HSL visas med högst 4 decimaler. En tur och retur-konvertering kan därför skilja en kanalnivå. Stöder HEX med 3/4/6/8 siffror, RGB med tal/procent, HSL med grader/procent och valfri alpha. Namngivna färger, andra färgrymder, calc() och CSS-variabler avvisas.':'HEX is rounded to 8 bits per channel including alpha. RGB/HSL use up to 4 decimal places, so a round trip may differ by one channel level. Supports3/4/6/8-digit HEX, numeric/percentage RGB, degree/percentage HSL and optional alpha. Named colours, other spaces, calc() and CSS variables are rejected.'}</p></Method></div>
+/** Both public routes use the same inputs, verdicts and bounded suggestion engine. */
+function ContrastView({ lang, initialSettings, suggestionMode = false }: Omit<Props, 'slug'> & { suggestionMode?: boolean }) {
+  const sv = lang === 'sv'
+  const [foreground, setForeground] = useState(initialSettings?.foreground || (suggestionMode ? '#999999' : '#333333'))
+  const [background, setBackground] = useState(initialSettings?.background || '#ffffff'), [canvas, setCanvas] = useState(initialSettings?.canvas || '#ffffff')
+  const [size, setSize] = useState('16'), [weight, setWeight] = useState('400'), [target, setTarget] = useState('4.5')
+  const [lock, setLock] = useState<'foreground' | 'background'>('background'), [showSuggestion, setShowSuggestion] = useState(suggestionMode)
+  const fg = useDebounced(foreground), bg = useDebounced(background), base = useDebounced(canvas), px = useDebounced(size), bold = useDebounced(weight), goal = useDebounced(target), locked = useDebounced(lock)
+  const settled = fg === foreground && bg === background && base === canvas && px === size && bold === weight && goal === target && locked === lock
+  const calculation = useMemo(() => {
+    try {
+      if (Number(px) < 1 || Number(px) > 200) throw new Error('Invalid text size.')
+      const pair = contrastPair(fg, bg, base), large = isLargeText(Number(px), Number(bold))
+      const suggestion = showSuggestion ? suggestContrast({ foreground: fg, background: bg, canvas: base, lock: locked, target: Number(goal) }) : null
+      return { pair, large, suggestion, error: '' }
+    } catch { return { pair: null, large: false, suggestion: null, error: sv ? 'Skriv giltiga färger och välj en bakgrund utan genomskinlighet.' : 'Enter valid colours and use a solid base colour.' } }
+  }, [fg, bg, base, px, bold, locked, goal, showSuggestion, sv])
+  const { pair, large, suggestion, error } = calculation
+  const edited = useLiveMetric(!!pair && settled, `${fg}|${bg}|${base}|${px}|${bold}|${goal}|${locked}`, lang, suggestionMode ? 16 : 15)
+  const { copy, notice } = useCopy(lang)
+  function share() {
+    if (!pair || !settled) return
+    const url = new URL(location.href); url.pathname = '/tools/contrast'; url.search = ''; url.hash = ''
+    url.searchParams.set('foreground', fg); url.searchParams.set('background', bg); url.searchParams.set('canvas', base)
+    void copy(url.href)
+  }
+  function sample(fore: string, back: string) {
+    const colours = contrastPair(fore, back, base)
+    return <div style={{ ...panel, color: formatRgb(colours.foreground), background: formatRgb(colours.background), fontSize: Number(px), fontWeight: Number(bold), lineHeight: 1.5, overflowWrap: 'anywhere' }}>{sv ? 'Så här syns texten.' : 'This is how the text looks.'}</div>
+  }
+  return <div style={stack} onChangeCapture={edited}>
+    <div style={grid}><ColourField label={sv ? 'Textfärg' : 'Text colour'} value={foreground} onChange={setForeground} lang={lang} /><ColourField label={sv ? 'Bakgrund' : 'Background'} value={background} onChange={setBackground} lang={lang} /></div>
+    <Result lang={lang}>
+      <ErrorMessage message={error} />
+      {pair && <><p style={{ fontSize: 40, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>{ratio(pair.ratio, lang)}:1</p>
+        <p>{sv ? 'Brödtext' : 'Body text'}: <strong>{pair.aa ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}</strong>, {sv ? 'behöver' : 'needs'} {sv ? '4,5' : '4.5'}:1</p>
+        <p>{sv ? 'Stor text' : 'Large text'}: <strong>{pair.aaLarge ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}</strong>, {sv ? 'behöver' : 'needs'} 3:1</p>
+        {!suggestionMode && sample(fg, bg)}
+        {!showSuggestion && !pair.aa && <div><Button onClick={() => setShowSuggestion(true)}>{sv ? 'Föreslå godkänd färg' : 'Suggest a passing colour'}</Button></div>}
+        {showSuggestion && (suggestion ? <div style={stack}>
+          <div style={grid}><div style={stack}><h3>{sv ? 'Före' : 'Before'}</h3><p><Swatch colour={locked === 'background' ? fg : bg} /> · {ratio(pair.ratio, lang)}:1</p>{sample(fg, bg)}</div><div style={stack}><h3>{sv ? 'Efter' : 'After'}</h3><p><Swatch colour={suggestion.colour} /> · {ratio(suggestion.ratio, lang)}:1</p>{sample(suggestion.foreground, suggestion.background)}</div></div>
+          <div style={row}><Button disabled={!settled} onClick={() => void copy(suggestion.colour)}>{sv ? 'Kopiera färg' : 'Copy colour'}</Button><Button disabled={!settled} secondary onClick={() => { setForeground(suggestion.foreground); setBackground(suggestion.background) }}>{sv ? 'Använd' : 'Apply'}</Button></div>
+        </div> : <p>{sv ? 'Ingen färg klarar valet. Prova en annan bakgrund eller nivå.' : 'No colour meets this target. Try another base or level.'}</p>)}
+        <More lang={lang} levels><ul style={{ paddingLeft: 22 }}><li>AAA {sv ? 'brödtext' : 'body text'}: {pair.aaa ? '✓' : '✗'}, 7:1</li><li>AAA {sv ? 'stor text' : 'large text'}: {pair.aaaLarge ? '✓' : '✗'}, {sv ? '4,5' : '4.5'}:1</li><li>{sv ? 'Delar av knappar och grafik' : 'Parts of controls and graphics'}: {pair.nonText ? '✓' : '✗'}, 3:1</li></ul></More>
+        <div><button type="button" disabled={!settled} onClick={share} style={{ minHeight: 44, color: 'var(--lg-action)', textDecoration: 'underline', textUnderlineOffset: 4 }}>{sv ? 'Kopiera länk till färgparet' : 'Copy a link to this pair'}</button></div>
+      </>}
+      <p role="status">{notice}</p>
+    </Result>
+    <More lang={lang}><ColourField label={sv ? 'Bakgrund under genomskinlig färg' : 'Base under a see-through colour'} value={canvas} onChange={setCanvas} lang={lang} />
+      <div style={grid}><NumberField label={sv ? 'Textstorlek (px)' : 'Text size (px)'} value={size} onChange={setSize} min={1} max={200} /><NumberField label={sv ? 'Teckenvikt' : 'Font weight'} value={weight} onChange={setWeight} min={1} max={1000} /></div>
+      <label style={row}><input type="checkbox" checked={Number(weight) >= 700} onChange={event => setWeight(event.target.checked ? '700' : '400')} />{sv ? 'Fet text' : 'Bold text'}</label>
+      {pair && <p>{sv ? 'Vald textstorlek' : 'Chosen text size'}: {large ? (sv ? 'stor' : 'large') : (sv ? 'vanlig' : 'normal')}.</p>}
+      <label style={stack}>{sv ? 'Behåll' : 'Keep'}<select value={lock} onChange={event => setLock(event.target.value as typeof lock)} style={input}><option value="background">{sv ? 'Bakgrunden' : 'Background'}</option><option value="foreground">{sv ? 'Textfärgen' : 'Text colour'}</option></select></label>
+      <label style={stack}>{sv ? 'Krav för färgförslaget' : 'Suggestion target'}<select value={target} onChange={event => setTarget(event.target.value)} style={input}>{[3, 4.5, 7].map(value => <option key={value} value={value}>{threshold(value, lang)}:1</option>)}</select></label>
+    </More>
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}>
+      <li>{sv ? 'Brödtext behöver 4,5:1. Stor text behöver 3:1. Det är kontrastkrav, inte ett intyg för hela sidan.' : 'Body text needs 4.5:1. Large text needs 3:1. A passing pair does not certify the page.'}</li>
+      <li>{sv ? 'Stor text är minst 24 px, eller minst 18,67 px med teckenvikt 700. Logotyper och viss annan text har undantag.' : 'Large text is at least 24 px, or 18.67 px at weight 700. Logos and some other text have exceptions.'}</li>
+      <li>{sv ? 'Vi lägger först bakgrunden över den täckande färgen, sedan texten över bakgrunden. Bedömningen använder värdet före avrundning.' : 'We place the background over the solid base, then the text over that background. Verdicts use the unrounded ratio.'}</li>
+      <li>{sv ? 'Färgförslaget behåller färgton, mättnad och genomskinlighet. Vi provar 2 049 ljushetssteg och väljer närmast av de testade färger som klarar kravet.' : 'Suggestions keep hue, saturation and alpha. We test 2,049 lightness steps and choose the nearest tested colour that meets the target.'}</li>
+      <li>{sv ? 'Teknisk detalj: vi jämför euklidiskt avstånd i linjär sRGB, inte alla möjliga färger. Varje avrundat färgförslag kontrolleras igen.' : 'Technical detail: distance is Euclidean in linear sRGB, not a search of all colours. Every rounded candidate is checked again.'}</li>
+    </ul><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C: Contrast (Minimum)</a><a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">W3C: Non-text contrast</a></Method>
+  </div>
 }
 
-function VisionView({lang}:{lang:Language}){
- const sv=lang==='sv',[raw,setRaw]=useState('#d83038\n#14854b\n#005fcc\n#ffffff'),[type,setType]=useState<VisionType>('protan'),[severity,setSeverity]=useState('1'),[error,setError]=useState(''),[palette,setPalette]=useState<{original:string;simulated:string}[]>([]),[paletteLabel,setPaletteLabel]=useState(''),[busy,setBusy]=useState(false),[progress,setProgress]=useState(''),[imageInfo,setImageInfo]=useState('')
- const inputRef=useRef<HTMLInputElement>(null),originalCanvas=useRef<HTMLCanvasElement>(null),simulatedCanvas=useRef<HTMLCanvasElement>(null)
- const paletteEdited=useRef(false),paletteMeasured=useRef(false)
- useEffect(()=>{
-  let active=true
-  const timer=setTimeout(()=>{void (async()=>{
-   try{
-    const engine=await import('@/lib/colour-vision')
-    if(!active)return
-    if(!severity.trim())throw new Error('Enter simulation strength from 0 to 1.')
-    const values=colourList(raw)
-    if(values.length<1)throw new Error('Enter 1–12 colours.')
-    const result=values.map(value=>({original:formatRgb(parseColour(value)),simulated:formatRgb(engine.simulateColour(parseColour(value),type,Number(severity)))}))
-    setPalette(result);setPaletteLabel(`${type} · ${severity}`);setError('')
-    if(paletteEdited.current&&!paletteMeasured.current)paletteMeasured.current=trackMetric({event:'tool_success',locale:lang,toolId:20})
-   }catch(error){if(active){setPalette([]);setError(error instanceof Error?error.message:'Invalid palette.')}}
-  })()},150)
-  return ()=>{active=false;clearTimeout(timer)}
- },[raw,type,severity,lang])
+function PaletteCheckerView({ lang }: { lang: Language }) {
+  const sv = lang === 'sv', [raw, setRaw] = useState('#ffffff\n#171717\n#005fcc\n#e8f0ff'), [onlyPassing, setOnlyPassing] = useState(false), settled = useDebounced(raw)
+  const calculation = useMemo(() => { try { return { result: checkPalette(colourList(settled)), error: '' } } catch { return { result: null, error: sv ? 'Skriv 2–12 färger utan genomskinlighet, en per rad.' : 'Enter 2–12 solid colours, one per line.' } } }, [settled, sv])
+  const { result, error } = calculation, edited = useLiveMetric(!!result && raw === settled, settled, lang, 17)
+  function changeColour(index: number, value: string) { const values = colourList(raw); values[index] = value; setRaw(values.join('\n')) }
+  return <div style={stack} onChangeCapture={edited}>
+    <label style={stack}>{sv ? 'Din palett, en färg per rad' : 'Your palette, one colour per line'}<textarea style={{ ...input, minHeight: 130 }} value={raw} maxLength={2000} onChange={event => setRaw(event.target.value)} spellCheck={false} /></label>
+    <Result lang={lang}><ErrorMessage message={error} />{result && <>
+      <label style={row}><input type="checkbox" checked={onlyPassing} onChange={event => setOnlyPassing(event.target.checked)} />{sv ? 'Visa bara par som klarar brödtext' : 'Show only pairs that pass for body text'}</label>
+      <div style={{ overflowX: 'auto', maxWidth: '100%' }} role="region" tabIndex={0} aria-label={sv ? 'Kontrastmatris' : 'Contrast matrix'}><table style={{ borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}><caption style={{ textAlign: 'left', paddingBottom: 12 }}>{sv ? 'Brödtext behöver 4,5:1.' : 'Body text needs 4.5:1.'}</caption><thead><tr><th scope="col" style={{ padding: 8 }}>{sv ? 'Färgpar' : 'Colour pair'}</th>{result.colours.map((colour, index) => <th scope="col" key={index} style={{ padding: 8 }}><Swatch colour={colour} label={`${index + 1}: ${colour}`} /></th>)}</tr></thead><tbody>{result.colours.map((colour, i) => <tr key={i}><th scope="row" style={{ padding: 8, textAlign: 'left' }}><Swatch colour={colour} label={`${i + 1}: ${colour}`} /></th>{result.colours.map((_, j) => {
+        const pair = result.pairs.find(value => value.i === Math.min(i, j) && value.j === Math.max(i, j)), hidden = onlyPassing && pair && !pair.aa
+        return <td key={j} style={{ padding: 12, textAlign: 'center', whiteSpace: 'nowrap', border: '1px solid var(--lg-line)' }} aria-label={i === j ? (sv ? 'Samma färg' : 'Same colour') : hidden ? (sv ? 'Dolt par under kravet' : 'Hidden pair below target') : undefined}>{!pair || hidden ? '·' : <><span aria-label={pair.aa ? (sv ? 'Godkänd' : 'Pass') : (sv ? 'Underkänd' : 'Fail')}>{pair.aa ? '✓' : '✗'}</span> {ratio(pair.ratio, lang)}:1</>}</td>
+      })}</tr>)}</tbody></table></div>
+    </>}</Result>
+    {result && <More lang={lang}><div style={grid}>{result.colours.map((colour, index) => <ColourField key={index} label={`${sv ? 'Färg' : 'Colour'} ${index + 1}`} value={colour} onChange={value => changeColour(index, value)} lang={lang} />)}</div></More>}
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Vi jämför varje färgpar åt båda håll. Samma färg på sig själv visas inte.' : 'We compare each pair in both directions. We skip a colour paired with itself.'}</li><li>{sv ? '✓ betyder att paret når 4,5:1 före avrundning. Filtret döljer andra par.' : 'A check mark means the unrounded ratio reaches 4.5:1. The filter hides other pairs.'}</li><li>{sv ? 'Matrisen kräver täckande färger. Använd kontrastkontrollen för genomskinliga par och stor text.' : 'The matrix needs solid colours. Use the contrast tool for see-through pairs and large text.'}</li><li>{sv ? 'En palett gör inte hela sidan tillgänglig. Prova också fokus, länkar och knappar på sidan.' : 'A palette does not make a whole page accessible. Also test focus, links and controls on the page.'}</li></ul><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C: Contrast (Minimum)</a></Method>
+  </div>
+}
+
+const roleLabels: Record<string, Record<Language, string>> = {
+  surface: { sv: 'Bakgrund', en: 'Background' }, text: { sv: 'Text', en: 'Text' }, mutedSurface: { sv: 'Tonad yta', en: 'Tinted surface' }, accent: { sv: 'Accent', en: 'Accent' }, onAccent: { sv: 'Text på accent', en: 'Text on accent' }, accentHover: { sv: 'Accent vid hovring', en: 'Accent on hover' }, link: { sv: 'Länk', en: 'Link' }, border: { sv: 'Kant', en: 'Border' }, focus: { sv: 'Fokus', en: 'Focus' },
+}
+function PaletteBuilderView({ lang, initialSettings }: Omit<Props, 'slug'>) {
+  const sv = lang === 'sv', [brand, setBrand] = useState(initialSettings?.brand || '#005fcc'), settled = useDebounced(brand)
+  const calculation = useMemo(() => { try { return { result: buildPalette(settled), error: '' } } catch { return { result: null, error: sv ? 'Välj en färg utan genomskinlighet.' : 'Choose a solid colour.' } } }, [settled, sv])
+  const { result, error } = calculation, edited = useLiveMetric(!!result && brand === settled, settled, lang, 18)
+  return <div style={stack} onChangeCapture={edited}><ColourField label={sv ? 'Din varumärkesfärg' : 'Your brand colour'} value={brand} onChange={setBrand} lang={lang} />
+    <Result lang={lang}><ErrorMessage message={error} />{result && <>
+      <div style={{ ...stack, ...panel, background: result.colours.surface, color: result.colours.text }}><h3>{sv ? 'Så kan färgerna användas' : 'How to use the colours'}</h3><div style={{ padding: 12, background: result.colours.mutedSurface }}>{sv ? 'En tonad yta' : 'A tinted surface'}</div><div style={row}><button type="button" style={{ minHeight: 44, padding: '10px 18px', borderRadius: 6, border: 0, background: result.colours.accent, color: result.colours.onAccent }}>{sv ? 'Knapp' : 'Button'}</button><button type="button" style={{ minHeight: 44, padding: '10px 18px', borderRadius: 6, border: 0, background: result.colours.accentHover, color: result.colours.onAccent }}>{sv ? 'Knapp vid hovring' : 'Button on hover'}</button><a href="#palette-roles" style={{ color: result.colours.link, textDecoration: 'underline' }}>{sv ? 'Exempellänk' : 'Example link'}</a></div></div>
+      <dl id="palette-roles" style={grid}>{Object.entries(result.colours).map(([role, value]) => <div key={role}><dt>{roleLabels[role][lang]}</dt><dd><Swatch colour={value} /></dd></div>)}</dl>
+      <ul style={{ paddingLeft: 22 }}>{result.checks.map(check => <li key={`${check.foreground}-${check.background}`}>{check.ratio >= check.required ? '✓' : '✗'} {roleLabels[check.foreground][lang]} / {roleLabels[check.background][lang]}: {ratio(check.ratio, lang)}:1</li>)}</ul>
+      <div style={row}><Button disabled={brand !== settled} onClick={() => download(result.css, 'legibly-palette.css', 'text/css')}>{sv ? 'Ladda ned CSS' : 'Download CSS'}</Button><Button disabled={brand !== settled} secondary onClick={() => download(result.json, 'legibly-palette.json', 'application/json')}>{sv ? 'Ladda ned JSON' : 'Download JSON'}</Button></div>
+      <details><summary style={{ minHeight: 44 }}>{sv ? 'Visa CSS' : 'Show CSS'}</summary><pre data-copy-exclude tabIndex={0} style={{ ...panel, maxWidth: '100%', overflowX: 'auto' }}>{result.css}</pre></details>
+    </>}</Result>
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Din varumärkesfärg behålls. Vi väljer svart eller vit knapptext efter kontrasten.' : 'We keep your brand colour. We choose black or white button text by contrast.'}</li><li>{sv ? 'Länk och hovringsfärg tas fram med samma sökning som kontrastverktyget. Alla visade par kontrolleras igen.' : 'Link and hover colours use the contrast tool’s search. We check every shown pair again.'}</li><li>{sv ? 'Parens krav gäller bara den här vyn. Testa andra ytor, fokus och knappar där de ska användas.' : 'These targets apply to this view. Test other surfaces, focus and controls where you use them.'}</li></ul></Method>
+  </div>
+}
+
+function ConverterView({ lang }: { lang: Language }) {
+  const sv = lang === 'sv', [value, setValue] = useState('hsl(215 100% 40% / 0.8)'), settled = useDebounced(value)
+  const calculation = useMemo(() => { try { const colour = parseColour(settled); return { colour, output: { HEX: formatHex(colour), RGB: formatRgb(colour), HSL: formatHsl(colour) }, error: '' } } catch { return { colour: null, output: null, error: sv ? 'Skriv en färg som HEX, RGB eller HSL.' : 'Enter a HEX, RGB or HSL colour.' } } }, [settled, sv])
+  const { output, colour, error } = calculation, edited = useLiveMetric(!!output && value === settled, settled, lang, 19), { copy, notice } = useCopy(lang)
+  return <div style={stack} onChangeCapture={edited}><ColourField label={sv ? 'Din färg' : 'Your colour'} value={value} onChange={setValue} lang={lang} placeholder={sv ? '#005FCC, rgb(0 95 204) eller hsl(212 100% 40%)' : '#005FCC, rgb(0 95 204) or hsl(212 100% 40%)'} />
+    <Result lang={lang}><ErrorMessage message={error} />{output && colour && <><Swatch colour={formatRgb(colour)} label={sv ? 'Din färg' : 'Your colour'} /><dl style={stack}>{Object.entries(output).map(([name, text]) => <div key={name} style={stack}><dt>{name}</dt><dd style={{ ...row, margin: 0 }}><code data-copy-exclude style={{ overflowWrap: 'anywhere', flex: 1 }}>{text}</code><Button disabled={value !== settled} secondary onClick={() => void copy(text)}>{sv ? 'Kopiera' : 'Copy'} {name}</Button></dd></div>)}</dl></>}<p role="status">{notice}</p></Result>
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Du kan skriva HEX, RGB eller HSL, med eller utan genomskinlighet.' : 'Enter HEX, RGB or HSL, with or without alpha.'}</li><li>{sv ? 'Vi stöder inte färgnamn, CSS-variabler eller andra färgrymder.' : 'We do not support colour names, CSS variables or other colour spaces.'}</li><li>{sv ? 'Teknisk detalj: HEX avrundas till 8 bitar per kanal. RGB och HSL får högst fyra decimaler. En konvertering tillbaka kan därför skilja lite.' : 'Technical detail: HEX rounds to 8 bits per channel. RGB and HSL use up to four decimals. A round trip may differ slightly.'}</li></ul></Method>
+  </div>
+}
+
+const visionLabels: Record<VisionType, Record<Language, string>> = {
+  protan: { sv: 'Protanopi (svårt att se rött)', en: 'Protanopia (difficulty seeing red)' },
+  deutan: { sv: 'Deuteranopi (svårt att se grönt)', en: 'Deuteranopia (difficulty seeing green)' },
+  tritan: { sv: 'Tritanopi (svårt att se blått och gult)', en: 'Tritanopia (difficulty seeing blue and yellow)' },
+}
+function VisionView({ lang }: { lang: Language }) {
+  const sv = lang === 'sv', [raw, setRaw] = useState('#d83038\n#14854b\n#005fcc\n#ffffff'), [type, setType] = useState<VisionType>('protan'), [severity, setSeverity] = useState('1')
+  const [error, setError] = useState(''), [paletteError, setPaletteError] = useState(''), [palette, setPalette] = useState<{ original: string; simulated: string }[]>([])
+  const [busy, setBusy] = useState(false), [progress, setProgress] = useState(''), [imageInfo, setImageInfo] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null), originalCanvas = useRef<HTMLCanvasElement>(null), simulatedCanvas = useRef<HTMLCanvasElement>(null)
+  const edited = useRef(false), measured = useRef(false)
+  useEffect(() => {
+    let active = true
+    const timer = setTimeout(() => { void (async () => {
+      try {
+        const engine = await import('@/lib/colour-vision')
+        if (!active) return
+        if (!severity.trim()) throw new Error('Missing strength.')
+        const values = colourList(raw)
+        if (!values.length) throw new Error('Missing colours.')
+        const result = values.map(value => ({ original: formatRgb(parseColour(value)), simulated: formatRgb(engine.simulateColour(parseColour(value), type, Number(severity))) }))
+        setPalette(result); setPaletteError('')
+        if (edited.current && !measured.current) measured.current = trackMetric({ event: 'tool_success', locale: lang, toolId: 20 })
+      } catch { if (active) { setPalette([]); setPaletteError(sv ? 'Skriv 1–12 färger, en per rad.' : 'Enter 1–12 colours, one per line.') } }
+    })() }, 150)
+    return () => { active = false; clearTimeout(timer) }
+  }, [raw, type, severity, lang, sv])
  async function imageRun(){
   const file=inputRef.current?.files?.[0]
   if(!file){trackMetric({event:'tool_error',locale:lang,toolId:20,code:'invalid_input'});setError(sv?'Välj en PNG- eller JPEG-bild.':'Select a PNG or JPEG image.');return}
@@ -129,31 +238,48 @@ function VisionView({lang}:{lang:Language}){
     await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
    }
    afterContext.putImageData(pixels,0,0)
-   setImageInfo(`${type} · ${severity} · ${dimensions.width} × ${dimensions.height} → ${before.width} × ${before.height} px`)
+   setImageInfo(`${visionLabels[type][lang]} · ${dimensions.width} × ${dimensions.height} → ${before.width} × ${before.height} px`)
    trackMetric({event:'tool_success',locale:lang,toolId:20})
-   setProgress(sv?'Simuleringen är klar. Bilden har inte laddats upp.':'Simulation complete. The image was not uploaded.')
-  }catch(e){trackMetric({event:'tool_error',locale:lang,toolId:20,code:'unavailable'});setError(e instanceof Error?e.message:'Could not decode this image.');setProgress('')}finally{bitmap?.close();setBusy(false)}
+   setProgress(sv?'Bilden är klar.':'The image is ready.')
+  }catch{trackMetric({event:'tool_error',locale:lang,toolId:20,code:'unavailable'});setError(sv?'Bilden kunde inte läsas. Se gränserna under Så räknar vi.':'Could not read the image. See the limits under How we calculate.');setProgress('')}finally{bitmap?.close();setBusy(false)}
  }
- return <div style={stack} onChangeCapture={()=>{paletteEdited.current=true}}><label style={stack}>{sv?'Simulering':'Simulation'}<select style={textInput} value={type} onChange={e=>setType(e.target.value as VisionType)} disabled={busy}><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option></select></label><Field label={sv?'Simuleringsstyrka (0–1, inte en medicinsk bedömning)':'Simulation strength (0–1, not a clinical assessment)'} type="number" min={0} max={1} step={0.1} value={severity} onChange={setSeverity}/><div style={stack}><label style={stack}>{sv?'Palett, en färg per rad (högst 12)':'Palette, one colour per line (maximum 12)'}<textarea style={{...textInput,minHeight:140}} value={raw} maxLength={2000} onChange={e=>setRaw(e.target.value)}/></label></div>{palette.length>0&&<p role="status">{sv?'Senast beräknat':'Last calculated'}: {paletteLabel}</p>}{palette.length>0&&<ul style={{paddingLeft:0,listStyle:'none',display:'grid',gap:12}}>{palette.map((colour,i)=><li key={i} style={row}><Swatch colour={colour.original}/><span aria-hidden="true">→</span><Swatch colour={colour.simulated}/></li>)}</ul>}
- <section style={{...stack,...panel}}><h2 style={{fontSize:23}}>{sv?'Prova en lokal bild':'Try a local image'}</h2><label style={stack}>{sv?'PNG eller JPEG, högst 5 MB och 4 miljoner pixlar':'PNG or JPEG, maximum5MB and 4 million pixels'}<input ref={inputRef} type="file" accept="image/png,image/jpeg" disabled={busy}/></label><Button onClick={()=>void imageRun()} disabled={busy}>{sv?'Simulera bilden lokalt':'Simulate image locally'}</Button><p role="status">{progress}</p><p>{imageInfo}</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))',gap:16}}><figure style={{display:imageInfo?'block':'none'}}><canvas ref={originalCanvas} width={1} height={1} role="img" aria-label={sv?'Ursprunglig lokal bild':'Original local image'} style={{maxWidth:'100%',height:'auto',border:'1px solid #888'}}/><figcaption>{sv?'Original':'Original'}</figcaption></figure><figure style={{display:imageInfo?'block':'none'}}><canvas ref={simulatedCanvas} width={1} height={1} role="img" aria-label={sv?'Simulerad lokal bild':'Simulated local image'} style={{maxWidth:'100%',height:'auto',border:'1px solid #888'}}/><figcaption>{sv?'Simulering':'Simulation'}</figcaption></figure></div>{imageInfo&&<Button onClick={()=>simulatedCanvas.current?.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='legibly-simulation.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)})}>{sv?'Ladda ned simulerad PNG':'Download simulated PNG'}</Button>}</section><ErrorMessage message={error}/><Method lang={lang}><p>{sv?'Brettel 1997 med linjär sRGB, portad från Nicolas Burrus offentligt fria libDaltonLens (Unlicense). Alpha bevaras. Mellanlägen är en linjär blandning, inte en klinisk modell. Detta simulerar inte en viss persons upplevelse och ersätter inte tester med användare.':'Brettel 1997 in linear sRGB, ported from Nicolas Burrus’s public-domain libDaltonLens (Unlicense). Alpha is preserved. Intermediate strength is linear interpolation, not a clinical model. This does not reproduce an individual’s perception or replace user testing.'}</p><p>{sv?'Bilder behandlas endast i webbläsaren. Filformat och dimensioner kontrolleras innan avkodning; högst 4 096 px per sida och 4 miljoner pixlar. Förhandsvisningen minskas till högst 1 024 px per sida. Endast den avkodade första bildrutan används. Inga bilder eller texter skickas till en tjänst.':'Images stay in your browser. Format and dimensions are checked before decoding: maximum 4,096 px per side and 4 million pixels. Preview is resized to at most 1,024 px per side. Only the decoded first frame is used. No image or text is sent to a service.'}</p><a href="https://daltonlens.org/understanding-cvd-simulation/">DaltonLens: Understanding colour-vision simulation</a><a href="https://github.com/DaltonLens/libDaltonLens">Source and Unlicense</a></Method></div>
+  return <div style={stack} onChangeCapture={() => { edited.current = true }}>
+    <label style={stack}>{sv ? 'Typ' : 'Type'}<select value={type} onChange={event => setType(event.target.value as VisionType)} disabled={busy} style={input}>{Object.entries(visionLabels).map(([key, labels]) => <option key={key} value={key}>{labels[lang]}</option>)}</select></label>
+    <RangeField label={sv ? 'Styrka' : 'Strength'} value={severity} onChange={setSeverity} min={0} max={1} step={0.1} lang={lang} disabled={busy} />
+    <label style={stack}>{sv ? 'Din palett, en färg per rad' : 'Your palette, one colour per line'}<textarea style={{ ...input, minHeight: 130 }} value={raw} maxLength={2000} onChange={event => setRaw(event.target.value)} disabled={busy} spellCheck={false} /></label>
+    <Result lang={lang}><ErrorMessage message={paletteError} />{palette.length > 0 && <ul style={{ display: 'grid', gap: 12, padding: 0, listStyle: 'none' }}>{palette.map((colour, index) => <li key={index} style={row}><Swatch colour={colour.original} /><span aria-label={sv ? 'blir' : 'becomes'}>→</span><Swatch colour={colour.simulated} /></li>)}</ul>}</Result>
+    <section style={{ ...stack, ...panel }}><h2 style={{ fontSize: 24 }}>{sv ? 'Prova en bild' : 'Try an image'}</h2><label style={stack}>{sv ? 'Välj bild' : 'Choose image'}<input ref={inputRef} type="file" accept="image/png,image/jpeg" disabled={busy} style={{ minHeight: 44, maxWidth: '100%' }} /></label><p>{sv ? 'PNG eller JPEG, högst 5 MB.' : 'PNG or JPEG, up to 5 MB.'}</p>
+      <div><Button disabled={busy} onClick={() => void imageRun()}>{sv ? 'Simulera bilden' : 'Simulate image'}</Button></div><ErrorMessage message={error} /><p role="status">{progress}</p>{imageInfo && <p>{imageInfo}</p>}
+      <div style={grid}><figure style={{ display: imageInfo ? 'block' : 'none', margin: 0 }}><canvas ref={originalCanvas} width={1} height={1} role="img" aria-label={sv ? 'Din bild' : 'Your image'} style={{ maxWidth: '100%', height: 'auto', border: '1px solid #767676' }} /><figcaption>{sv ? 'Original' : 'Original'}</figcaption></figure><figure style={{ display: imageInfo ? 'block' : 'none', margin: 0 }}><canvas ref={simulatedCanvas} width={1} height={1} role="img" aria-label={sv ? 'Simulerad bild' : 'Simulated image'} style={{ maxWidth: '100%', height: 'auto', border: '1px solid #767676' }} /><figcaption>{sv ? 'Simulering' : 'Simulation'}</figcaption></figure></div>
+      {imageInfo && <div><Button onClick={() => simulatedCanvas.current?.toBlob(blob => { if (!blob) return; const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'legibly-simulation.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) })}>{sv ? 'Ladda ned PNG' : 'Download PNG'}</Button></div>}
+    </section>
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Bilden och färgerna stannar i din webbläsare.' : 'Your image and colours stay in your browser.'}</li><li>{sv ? 'Det här är en simulering, inte en viss persons syn. Prova också med användare.' : 'This is a simulation, not one person’s vision. Also test with users.'}</li><li>{sv ? 'Vi kontrollerar format och bildmått före avkodning. Högst 4 096 pixlar per sida och 4 miljoner pixlar tillåts.' : 'We check format and size before decoding. The limit is 4,096 pixels per side and 4 million pixels.'}</li><li>{sv ? 'Vyn minskas till högst 1 024 pixlar per sida. Endast första bildrutan används.' : 'The preview is resized to at most 1,024 pixels per side. Only the first frame is used.'}</li><li>{sv ? 'Teknisk detalj: Brettel 1997 i linjär sRGB, från libDaltonLens (Unlicense). Genomskinlighet bevaras. Mellanstyrkor är en linjär blandning, inte en medicinsk modell.' : 'Technical detail: Brettel 1997 in linear sRGB, from libDaltonLens (Unlicense). Alpha is preserved. Partial strength uses a linear blend, not a medical model.'}</li></ul><a href="https://daltonlens.org/understanding-cvd-simulation/">DaltonLens: Understanding colour-vision simulation</a><a href="https://github.com/DaltonLens/libDaltonLens">libDaltonLens</a></Method>
+  </div>
 }
 
-function TypographyView({lang}:{lang:Language}){
- const sv=lang==='sv',[text,setText]=useState(sv?'Bra typografi gör det lättare att följa en text. Prova storlek, radavstånd och radlängd med ditt eget innehåll.\n\nKontrollera även sidan vid zoom och med användarens egna textinställningar.':'Good typography makes text easier to follow. Try size, line height and line length with your own content.\n\nAlso inspect the page when zoomed and with users’ own text settings.'),[size,setSize]=useState('18'),[lineHeight,setLineHeight]=useState('1.6'),[lineLength,setLineLength]=useState('65'),[spacing,setSpacing]=useState('0'),[paragraph,setParagraph]=useState('1'),[scale,setScale]=useState('1.2'),[font,setFont]=useState('system-ui, sans-serif')
- const valid=text.length<=20000&&Number(size)>=12&&Number(size)<=48&&Number(lineHeight)>=1&&Number(lineHeight)<=2.5&&Number(lineLength)>=20&&Number(lineLength)<=100&&Number(spacing)>=0&&Number(spacing)<=0.3&&Number(paragraph)>=0&&Number(paragraph)<=3&&Number(scale)>=1&&Number(scale)<=1.5
- const css=`font-family: ${font};\nfont-size: ${size}px;\nline-height: ${lineHeight};\nmax-width: ${lineLength}ch;\nletter-spacing: ${spacing}em;\n/* Paragraph margin: ${paragraph}em; scale ratio: ${scale} */`
- return <div style={stack}><label style={stack}>{sv?'Din text, endast i webbläsaren (högst 20 000 tecken)':'Your text, in this browser only (maximum 20,000 characters)'}<textarea style={{...textInput,minHeight:150}} value={text} maxLength={40000} onChange={e=>setText(e.target.value)}/></label><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,180px),1fr))',gap:16}}><Field label={sv?'Textstorlek (12–48 px)':'Font size (12–48 px)'} type="number" min={12} max={48} value={size} onChange={setSize}/><Field label={sv?'Radavstånd (1–2,5)':'Line height (1–2.5)'} type="number" min={1} max={2.5} step={0.1} value={lineHeight} onChange={setLineHeight}/><Field label={sv?'Radlängd (20–100ch)':'Line length (20–100ch)'} type="number" min={20} max={100} value={lineLength} onChange={setLineLength}/><Field label={sv?'Teckenavstånd (0–0,3em)':'Letter spacing (0–0.3em)'} type="number" min={0} max={0.3} step={0.01} value={spacing} onChange={setSpacing}/><Field label={sv?'Styckeavstånd (0–3em)':'Paragraph spacing (0–3em)'} type="number" min={0} max={3} step={0.1} value={paragraph} onChange={setParagraph}/><Field label={sv?'Typografisk skala (1–1,5)':'Type scale (1–1.5)'} type="number" min={1} max={1.5} step={0.01} value={scale} onChange={setScale}/><label style={stack}>{sv?'Typsnitt':'Font family'}<select value={font} onChange={e=>setFont(e.target.value)} style={textInput}><option value="system-ui, sans-serif">System sans-serif</option><option value="Georgia, serif">Georgia / serif</option><option value="ui-monospace, monospace">System monospace</option></select></label></div>{valid?<section style={{...panel,overflowWrap:'anywhere'}} aria-label={sv?'Typografisk förhandsvisning':'Typography preview'}><div style={{fontFamily:font,fontSize:Number(size),lineHeight:Number(lineHeight),maxWidth:`${Number(lineLength)}ch`,letterSpacing:`${Number(spacing)}em`,marginInline:'auto'}}><div role="heading" aria-level={2} style={{fontSize:Number(size)*Number(scale)**2,lineHeight:1.2,marginBottom:'1em'}}>{sv?'Rubrik i vald skala':'Heading in the chosen scale'}</div>{text.trim()?text.split(/\n\s*\n/).map((p,i)=><p key={i} style={{marginBottom:`${Number(paragraph)}em`,whiteSpace:'pre-wrap'}}>{p}</p>):<p>{sv?'Skriv text för att se förhandsvisningen.':'Enter text to see the preview.'}</p>}</div></section>:<p role="alert">{sv?'Ange värden inom angivna intervall och högst 20 000 tecken.':'Use values within the shown ranges and at most20,000characters.'}</p>}<div style={row}><Button disabled={!valid} onClick={()=>{download(css,'legibly-typography.css','text/css');trackMetric({event:'tool_success',locale:lang,toolId:21})}}>{sv?'Ladda ned CSS-inställningar':'Download CSS settings'}</Button></div><Method lang={lang}><p>{sv?'Intervallen är praktiska designinställningar, inte automatiska WCAG-bedömningar. En lämplig radlängd eller teckenstorlek beror på innehåll, typsnitt och användare. Den valda skalan multiplicerar grundstorleken; exempelrubriken använder två steg. Prova med 200% zoom, smal vy och användarens egna inställningar.':'These ranges are design controls, not automatic WCAG verdicts. Appropriate line length and font size depend on content, typeface and users. The scale multiplies the base size; the example heading uses two steps. Inspect at 200% zoom, in a narrow viewport and with users’ own preferences.'}</p><a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html">W3C: Text spacing</a><a href="https://www.w3.org/WAI/WCAG22/Understanding/reflow.html">W3C: Reflow</a></Method></div>
+function TypographyView({ lang }: { lang: Language }) {
+  const sv = lang === 'sv', [text, setText] = useState(sv ? 'Bra typografi gör det lättare att följa en text. Prova storlek, radavstånd och radlängd med ditt eget innehåll.\n\nKontrollera även sidan vid zoom och med användarens egna textinställningar.' : 'Good typography makes text easier to follow. Try size, line height and line length with your own content.\n\nAlso inspect the page when zoomed and with users’ own text settings.')
+  const [size, setSize] = useState('18'), [lineHeight, setLineHeight] = useState('1.6'), [lineLength, setLineLength] = useState('65'), [spacing, setSpacing] = useState('0'), [paragraph, setParagraph] = useState('1'), [scale, setScale] = useState('1.2'), [font, setFont] = useState('system-ui, sans-serif')
+  const valid = text.length <= 20000 && Number(size) >= 12 && Number(size) <= 48 && Number(lineHeight) >= 1 && Number(lineHeight) <= 2.5 && Number(lineLength) >= 20 && Number(lineLength) <= 100 && Number(spacing) >= 0 && Number(spacing) <= 0.3 && Number(paragraph) >= 0 && Number(paragraph) <= 3 && Number(scale) >= 1 && Number(scale) <= 1.5
+  const css = `font-family: ${font};\nfont-size: ${size}px;\nline-height: ${lineHeight};\nmax-width: ${lineLength}ch;\nletter-spacing: ${spacing}em;\n/* Paragraph margin: ${paragraph}em; scale ratio: ${scale} */`
+  return <div style={stack}><label style={stack}>{sv ? 'Din text' : 'Your text'}<textarea value={text} onChange={event => setText(event.target.value)} maxLength={40000} style={{ ...input, minHeight: 130 }} /></label>
+    <Result lang={lang}>{valid ? <div style={{ fontFamily: font, fontSize: Number(size), lineHeight: Number(lineHeight), width: `min(100%, ${Number(lineLength)}ch)`, letterSpacing: `${Number(spacing)}em`, marginInline: 'auto', overflowWrap: 'anywhere' }}><h3 style={{ fontSize: Number(size) * Number(scale) ** 2, lineHeight: 1.2, marginBottom: '1em' }}>{sv ? 'Rubrik i vald storlek' : 'Heading in the chosen size'}</h3>{text.trim() ? <div data-copy-exclude>{text.split(/\n\s*\n/).map((content, index) => <p key={index} style={{ marginBottom: `${Number(paragraph)}em`, whiteSpace: 'pre-wrap' }}>{content}</p>)}</div> : <p>{sv ? 'Skriv text för att se resultatet.' : 'Enter text to see the result.'}</p>}</div> : <ErrorMessage message={sv ? 'Texten får ha högst 20 000 tecken.' : 'Use up to 20,000 characters.'} />}</Result>
+    <div style={grid}><RangeField label={sv ? 'Textstorlek' : 'Text size'} value={size} onChange={setSize} min={12} max={48} unit=" px" lang={lang} /><RangeField label={sv ? 'Radavstånd' : 'Line height'} value={lineHeight} onChange={setLineHeight} min={1} max={2.5} step={0.1} lang={lang} /><RangeField label={sv ? 'Radlängd' : 'Line length'} value={lineLength} onChange={setLineLength} min={20} max={100} unit={sv ? ' tecken' : ' characters'} lang={lang} /><RangeField label={sv ? 'Bokstavsavstånd' : 'Letter spacing'} value={spacing} onChange={setSpacing} min={0} max={0.3} step={0.01} lang={lang} /><RangeField label={sv ? 'Styckeavstånd' : 'Paragraph spacing'} value={paragraph} onChange={setParagraph} min={0} max={3} step={0.1} lang={lang} /><RangeField label={sv ? 'Rubrikstorlek' : 'Heading size'} value={scale} onChange={setScale} min={1} max={1.5} step={0.01} lang={lang} /></div>
+    <More lang={lang}><label style={stack}>{sv ? 'Typsnitt' : 'Font'}<select value={font} onChange={event => setFont(event.target.value)} style={input}><option value="system-ui, sans-serif">System sans-serif</option><option value="Georgia, serif">Georgia / serif</option><option value="ui-monospace, monospace">System monospace</option></select></label></More>
+    <div><Button disabled={!valid} onClick={() => { download(css, 'legibly-typography.css', 'text/css'); trackMetric({ event: 'tool_success', locale: lang, toolId: 21 }) }}>{sv ? 'Ladda ned CSS' : 'Download CSS'}</Button></div>
+    <Method lang={lang}><ul style={{ paddingLeft: 22 }}><li>{sv ? 'Reglagen hjälper dig att prova textens form. De ger inget automatiskt besked om tillgänglighet.' : 'The sliders let you try text styles. They do not give an automatic access verdict.'}</li><li>{sv ? 'Radlängden mäts i ungefärliga teckenbredder. Faktiskt antal bokstäver per rad beror på typsnittet.' : 'Line length uses rough character widths. The number of letters per line depends on the font.'}</li><li>{sv ? 'Rubrikstorlek ändrar en skala. Rubriken använder två steg från textens grundstorlek.' : 'Heading size changes a scale. The heading uses two steps from the base text size.'}</li><li>{sv ? 'Prova även smal skärm, 200 procent zoom och egna textinställningar. Högst 20 000 tecken kan visas.' : 'Also test a narrow screen, 200 percent zoom and custom text settings. The preview allows up to 20,000 characters.'}</li></ul><a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html">W3C: Text spacing</a><a href="https://www.w3.org/WAI/WCAG22/Understanding/reflow.html">W3C: Reflow</a></Method>
+  </div>
 }
 
-export default function ColourTool({slug,lang,initialSettings}:Props){
- switch(slug){
-  case 'contrast':return <ContrastView lang={lang} initialSettings={initialSettings}/>
-  case 'contrast-fixer':return <FixerView lang={lang} initialSettings={initialSettings}/>
-  case 'palette-checker':return <PaletteCheckerView lang={lang}/>
-  case 'palette-builder':return <PaletteBuilderView lang={lang} initialSettings={initialSettings}/>
-  case 'colour-converter':return <ConverterView lang={lang}/>
-  case 'colour-vision':return <VisionView lang={lang}/>
-  case 'typography':return <TypographyView lang={lang}/>
-  default:return <p role="alert">Unknown colour tool.</p>
- }
+export default function ColourTool({ slug, lang, initialSettings }: Props) {
+  switch (slug) {
+    case 'contrast': return <ContrastView lang={lang} initialSettings={initialSettings} />
+    case 'contrast-fixer': return <ContrastView lang={lang} initialSettings={initialSettings} suggestionMode />
+    case 'palette-checker': return <PaletteCheckerView lang={lang} />
+    case 'palette-builder': return <PaletteBuilderView lang={lang} initialSettings={initialSettings} />
+    case 'colour-converter': return <ConverterView lang={lang} />
+    case 'colour-vision': return <VisionView lang={lang} />
+    case 'typography': return <TypographyView lang={lang} />
+    default: return <p role="alert">{lang === 'sv' ? 'Verktyget finns inte.' : 'Tool not found.'}</p>
+  }
 }

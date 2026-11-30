@@ -1,6 +1,5 @@
 import { headers } from 'next/headers'
 import ToolsDirectory from '@/components/ToolsDirectory'
-import FeaturedContrast from '@/components/FeaturedContrast'
 import { availableTools } from '@/lib/tool-registry'
 import { localeForHeaders, siteOrigin, publicDomainsReady } from '@/lib/site'
 import '@/components/catalogue-redesign.css'
@@ -12,10 +11,9 @@ export async function generateMetadata() {
 export default async function Page() {
   const lang = localeForHeaders(await headers()), sv = lang === 'sv'
   return <main className="lg-catalogue-page" lang={lang}>
-    <a className="legibly-skip-link" href="#contrast">{sv ? 'Till kontrastkontrollen' : 'Skip to contrast checker'}</a>
-    <section className="lg-catalogue-intro lg-catalogue-container"><h1>{sv ? <>Verktyg för <mark className="lg-highlight">förbättringarna</mark></> : <>Tools for the <mark className="lg-highlight">fixes</mark></>}</h1><p>{sv ? 'Fria kontroller som fungerar på egen hand. Lokal text- och färgbehandling stannar i din webbläsare.' : 'Free checks you can run on their own. Local text and colour processing stays in your browser.'}</p></section>
+    <a className="legibly-skip-link" href="#tool-directory">{sv ? 'Till verktygen' : 'Skip to tools'}</a>
+    <section className="lg-catalogue-intro lg-catalogue-container"><h1>{sv ? <>Gratis verktyg för text och <mark className="lg-highlight">tillgänglighet</mark></> : <>Free tools for text and <mark className="lg-highlight">accessibility</mark></>}</h1><p>{sv ? 'Textverktygen körs i din webbläsare. Inget sparas.' : 'Text tools run in your browser. Nothing is saved.'}</p></section>
     <div className="lg-catalogue-main lg-catalogue-container">
-      <FeaturedContrast lang={lang} />
       <ToolsDirectory tools={availableTools()} lang={lang} />
     </div>
   </main>
