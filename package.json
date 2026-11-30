@@ -14,7 +14,8 @@
     "notifications:preview": "node scripts/notify.ts --dry-run",
     "notifications": "node --env-file-if-exists=.env.local scripts/notify.ts",
     "test:redesign:flow": "node scripts/verify-redesign-flow.mjs",
-    "test:redesign:report": "node scripts/verify-redesign-report.mjs"
+    "test:redesign:report": "node scripts/verify-redesign-report.mjs",
+    "lint:copy": "node scripts/lint-copy.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

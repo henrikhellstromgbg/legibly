@@ -19,3 +19,9 @@ Validation:296 unit tests passed,4 opt-in cases skipped; full ESLint and product
 4. Individual tools, catalogue and shared page-review tabs.
 5. Tool-specific examples and noindex demo.
 6. Strict copy lint, CI, integrated browser review and protected preview.
+
+## Phase 2: rendered copy lint
+
+`npm run lint:copy` now reads the actual Swedish/English tool pages in Chrome using the same `lix` and `englishReadability` engines as the product. Readability considers prose strings with at least six words; short labels still receive jargon checks. It checks40 help words,20 words per sentence, visible jargon and prose dashes. Closed methods, input values, code, navigation and related-article lists are excluded. The tool submits no scan forms and accepts local origins only. It starts a dedicated built-app server by default, or uses `COPY_LINT_ORIGIN` for an existing review server. Chrome must be installed.
+
+Baseline:92 initial/example page states audited,90 need changes. Full per-page metrics and offending examples are preserved in `reports/copy-lint-before.md` and `.json`. Report-only mode exits successfully for copy findings; loading/browser failures still fail. `--strict` is prepared for phase6. These scores measure rendered product prose, not the supplied text or customer report evidence, and are not quality certification.
