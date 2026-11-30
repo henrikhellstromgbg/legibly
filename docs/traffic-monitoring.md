@@ -27,7 +27,7 @@ Tool success means a valid calculation, completed scan or explicit export/genera
 - Search Console/Bing: search impressions, queries, clicks, indexing and sitemap results. Their data is separate from GA visits and may lag.
 - Commercial conversion is not enabled while billing/paid monitoring are disabled. Never label a tool success as revenue.
 
-No recurring paid research, advertising, live billing or customer email was activated. Privacy/support contact: henrik@henrikhellstrom.se. Public explanation: `/privacy`.
+No recurring paid research, advertising, live billing or customer email was activated. Privacy/support contact: info@legibly.eu (both domains). Public explanation: `/privacy`.
 
 ## Verification
 

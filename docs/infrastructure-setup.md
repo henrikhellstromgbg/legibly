@@ -227,3 +227,6 @@ Google/Bing domain ownership and sitemap submissions are complete. Google Swedis
 ## Redesign preview, 30 November 2026
 
 The new supplied design and durable private `/report/[id]` journey are prepared on the existing branch/project as a protected preview. The scanner API, production database and hosting architecture are unchanged. See [redesign/verification.md](redesign/verification.md) for preview URLs, actual hosted scan evidence, refresh/sharing/privacy checks and outstanding commercial placeholders. Production still resolves to `dpl_Ffx5k49sGdaXLvtKnnBm9EYYALGT`; no redesign promotion or DNS changes were made.
+
+
+Contact update, 30 November 2026: the owner selected `info@legibly.eu` for contact, support and privacy enquiries on both language domains. Application links are updated; this change does not configure mailbox delivery or alter DNS/email records.
