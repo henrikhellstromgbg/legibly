@@ -29,15 +29,15 @@ try {
       }, {}, value, message)
     }
     await button(sv ? 'Visa exempel' : 'Show example').click()
-    const original = 'anna@example.com\nkim@example.com\nanna@example.com\nsam@example.com\nkim@example.com'
-    const cleaned = 'anna@example.com\nkim@example.com\nsam@example.com'
-    await checkResult(cleaned, sv ? '2 dubbletter' : '2 duplicates')
+    const original = 'anna@example.com\nkim@example.com\nAnna@example.com\nsam@example.com \n\nkim@example.com\nlo@example.com\nsam@example.com'
+    const cleaned = 'anna@example.com\nkim@example.com\nsam@example.com \nlo@example.com'
+    await checkResult(cleaned, sv ? '3 dubbletter och 1 tom rad' : '3 duplicates and 1 blank line')
     assert.equal(await page.$eval('textarea:not([readonly])', el => el.value), original)
     await button(sv ? 'Fortsätt med resultatet' : 'Continue with result').click()
     await checkResult(cleaned, sv ? '0 dubbletter' : '0 duplicates')
     assert.equal(await page.$eval('textarea:not([readonly])', el => el.value), cleaned)
     await button(sv ? 'Ångra' : 'Undo').click()
-    await checkResult(cleaned, sv ? '2 dubbletter' : '2 duplicates')
+    await checkResult(cleaned, sv ? '3 dubbletter och 1 tom rad' : '3 duplicates and 1 blank line')
     assert.equal(await page.$eval('textarea:not([readonly])', el => el.value), original)
     await page.locator('textarea:not([readonly])').fill('Anna\nanna\n\nAnna')
     await checkResult('Anna', sv ? '2 dubbletter och 1 tom rad' : '2 duplicates and 1 blank line')

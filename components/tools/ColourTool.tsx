@@ -79,7 +79,7 @@ function colourList(value: string) {
 /** Both public routes use the same inputs, verdicts and bounded suggestion engine. */
 function ContrastView({ lang, initialSettings, suggestionMode = false }: Omit<Props, 'slug'> & { suggestionMode?: boolean }) {
   const sv = lang === 'sv'
-  const [foreground, setForeground] = useState(initialSettings?.foreground || (suggestionMode ? '#999999' : '#333333'))
+  const [foreground, setForeground] = useState(initialSettings?.foreground || (suggestionMode ? '#F28C28' : '#8A8A8A'))
   const [background, setBackground] = useState(initialSettings?.background || '#ffffff'), [canvas, setCanvas] = useState(initialSettings?.canvas || '#ffffff')
   const [size, setSize] = useState('16'), [weight, setWeight] = useState('400'), [target, setTarget] = useState('4.5')
   const [lock, setLock] = useState<'foreground' | 'background'>('background'), [showSuggestion, setShowSuggestion] = useState(suggestionMode)
@@ -142,7 +142,7 @@ function ContrastView({ lang, initialSettings, suggestionMode = false }: Omit<Pr
 }
 
 function PaletteCheckerView({ lang }: { lang: Language }) {
-  const sv = lang === 'sv', [raw, setRaw] = useState('#ffffff\n#171717\n#005fcc\n#e8f0ff'), [onlyPassing, setOnlyPassing] = useState(false), settled = useDebounced(raw)
+  const sv = lang === 'sv', [raw, setRaw] = useState('#ffffff\n#171717\n#005fcc\n#f5a623\n#e8f0ff'), [onlyPassing, setOnlyPassing] = useState(false), settled = useDebounced(raw)
   const calculation = useMemo(() => { try { return { result: checkPalette(colourList(settled)), error: '' } } catch { return { result: null, error: sv ? 'Skriv 2–12 färger utan genomskinlighet, en per rad.' : 'Enter 2–12 solid colours, one per line.' } } }, [settled, sv])
   const { result, error } = calculation, edited = useLiveMetric(!!result && raw === settled, settled, lang, 17)
   function changeColour(index: number, value: string) { const values = colourList(raw); values[index] = value; setRaw(values.join('\n')) }
@@ -164,7 +164,7 @@ const roleLabels: Record<string, Record<Language, string>> = {
   surface: { sv: 'Bakgrund', en: 'Background' }, text: { sv: 'Text', en: 'Text' }, mutedSurface: { sv: 'Tonad yta', en: 'Tinted surface' }, accent: { sv: 'Accent', en: 'Accent' }, onAccent: { sv: 'Text på accent', en: 'Text on accent' }, accentHover: { sv: 'Accent vid hovring', en: 'Accent on hover' }, link: { sv: 'Länk', en: 'Link' }, border: { sv: 'Kant', en: 'Border' }, focus: { sv: 'Fokus', en: 'Focus' },
 }
 function PaletteBuilderView({ lang, initialSettings }: Omit<Props, 'slug'>) {
-  const sv = lang === 'sv', [brand, setBrand] = useState(initialSettings?.brand || '#005fcc'), settled = useDebounced(brand)
+  const sv = lang === 'sv', [brand, setBrand] = useState(initialSettings?.brand || '#2EC27E'), settled = useDebounced(brand)
   const calculation = useMemo(() => { try { return { result: buildPalette(settled), error: '' } } catch { return { result: null, error: sv ? 'Välj en färg utan genomskinlighet.' : 'Choose a solid colour.' } } }, [settled, sv])
   const { result, error } = calculation, edited = useLiveMetric(!!result && brand === settled, settled, lang, 18)
   return <div style={stack} onChangeCapture={edited}><ColourField label={sv ? 'Din varumärkesfärg' : 'Your brand colour'} value={brand} onChange={setBrand} lang={lang} />
@@ -180,7 +180,7 @@ function PaletteBuilderView({ lang, initialSettings }: Omit<Props, 'slug'>) {
 }
 
 function ConverterView({ lang }: { lang: Language }) {
-  const sv = lang === 'sv', [value, setValue] = useState('hsl(215 100% 40% / 0.8)'), settled = useDebounced(value)
+  const sv = lang === 'sv', [value, setValue] = useState('rgb(0 95 204 / 80%)'), settled = useDebounced(value)
   const calculation = useMemo(() => { try { const colour = parseColour(settled); return { colour, output: { HEX: formatHex(colour), RGB: formatRgb(colour), HSL: formatHsl(colour) }, error: '' } } catch { return { colour: null, output: null, error: sv ? 'Skriv en färg som HEX, RGB eller HSL.' : 'Enter a HEX, RGB or HSL colour.' } } }, [settled, sv])
   const { output, colour, error } = calculation, edited = useLiveMetric(!!output && value === settled, settled, lang, 19), { copy, notice } = useCopy(lang)
   return <div style={stack} onChangeCapture={edited}><ColourField label={sv ? 'Din färg' : 'Your colour'} value={value} onChange={setValue} lang={lang} placeholder={sv ? '#005FCC, rgb(0 95 204) eller hsl(212 100% 40%)' : '#005FCC, rgb(0 95 204) or hsl(212 100% 40%)'} />

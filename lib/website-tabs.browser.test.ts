@@ -165,3 +165,40 @@ test('a provided private report with empty extracted text never borrows text fro
     }
   } finally { await browser.close() }
 })
+
+test('the website example fills only this host’s demo URL and never starts a scan', { skip: !origin }, async () => {
+  const browser = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })
+  try {
+    for (const lang of ['sv', 'en']) {
+      const context = await browser.createBrowserContext(), page = await context.newPage()
+      let starts = 0
+      await page.setRequestInterception(true)
+      page.on('request', request => {
+        const target = new URL(request.url())
+        if (target.origin === new URL(origin!).origin && target.pathname === '/api/scan') {
+          if (request.method() === 'POST') starts++
+          void request.abort()
+        } else {
+          const headers = { ...request.headers() }
+          if (target.origin === new URL(origin!).origin && process.env.LEGIBLY_UI_TEST_BYPASS) headers['x-vercel-protection-bypass'] = process.env.LEGIBLY_UI_TEST_BYPASS
+          void request.continue({ headers })
+        }
+      })
+      await page.goto(`${origin}/tools/heading-outline?lang=${lang}`, { waitUntil: 'networkidle0' })
+      assert.equal(await page.$('.tool-website form [role=status]'), null, 'demo notice is not shown before choosing the example')
+      await page.evaluate(label => {
+        const button = [...document.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === label)
+        if (!button) throw new Error('Missing example action')
+        button.click()
+      }, lang === 'sv' ? 'Prova med en exempelsida' : 'Try an example page')
+      await page.waitForFunction(expected => document.querySelector<HTMLInputElement>('#website-url')?.value === expected, {}, `${new URL(origin!).origin}/exempel/demosida`)
+      await page.waitForNetworkIdle({ idleTime: 100, timeout: 1000 })
+      assert.equal(await page.$eval('#website-url', node => (node as HTMLInputElement).value), `${new URL(origin!).origin}/exempel/demosida`)
+      const isPublic = new URL(origin!).protocol === 'https:' && ['legibly.se', 'legibly.eu'].includes(new URL(origin!).hostname)
+      if (isPublic) assert.equal(await page.$('.tool-website form [role=status]'), null)
+      else assert.match(await page.$eval('.tool-website form [role=status]', node => node.textContent || ''), lang === 'sv' ? /offentligt publicerad/ : /once it is public/)
+      assert.equal(starts, 0)
+      await context.close()
+    }
+  } finally { await browser.close() }
+})

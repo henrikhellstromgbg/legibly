@@ -71,3 +71,22 @@ test('role palette export preserves brand and independently meets all declared p
   assert.match(result.css,/--accent:/);assert.equal(JSON.parse(result.json).colours.accent,brand)
  }
 })
+
+test('tool examples show mixed thresholds, a real orange fix and dark text on the green brand',()=>{
+ const grey=contrastPair('#8A8A8A','#FFFFFF')
+ assert.ok(grey.ratio>=3&&grey.ratio<4.5)
+ assert.equal(grey.aa,false);assert.equal(grey.aaLarge,true)
+ const orange=contrastPair('#F28C28','#FFFFFF')
+ assert.ok(orange.ratio<3)
+ const fixed=suggestContrast({foreground:'#F28C28',background:'#FFFFFF',target:4.5})!
+ assert.ok(fixed);assert.ok(contrastRatio(fixed.foreground,fixed.background)>=4.5)
+ const palette=checkPalette(['#FFFFFF','#171717','#005FCC','#F5A623','#E8F0FF'])
+ assert.equal(palette.pairs.length,10)
+ assert.ok(palette.pairs.some(pair=>pair.aa));assert.ok(palette.pairs.some(pair=>!pair.aa))
+ assert.ok(contrastRatio('#F5A623','#FFFFFF')<3)
+ const green=buildPalette('#2EC27E')
+ assert.equal(green.colours.onAccent,'#000000')
+ assert.ok(contrastRatio('#000000','#2EC27E')>=4.5)
+ assert.ok(contrastRatio('#ffffff','#2EC27E')<4.5)
+ assert.equal(formatHex('rgb(0 95 204 / 80%)'),'#005fcccc')
+})
