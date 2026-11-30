@@ -50,4 +50,3 @@ export const reportWords = {
 export const reportImpactLabels: Record<Impact | 'unknown', Record<Language, string>> = {
   critical: { sv: 'Kritisk', en: 'Critical' }, serious: { sv: 'Allvarlig', en: 'Serious' }, moderate: { sv: 'Måttlig', en: 'Moderate' }, minor: { sv: 'Mindre', en: 'Minor' }, unknown: { sv: 'Ej graderad', en: 'Not rated' },
 }
-
