@@ -40,8 +40,7 @@ export default function ScanJourney({
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const rescanLock = useRef(false),
     auditPanel = useRef<HTMLDivElement>(null);
-  const [auditOpen, setAuditOpen] = useState(false),
-    [auditSlug, setAuditSlug] = useState("heading-outline");
+  const [auditSlug, setAuditSlug] = useState("heading-outline");
   const [reload, setReload] = useState(0),
     [rescanPending, setRescanPending] = useState(false),
     [rescanError, setRescanError] = useState(""),
@@ -121,11 +120,8 @@ export default function ScanJourney({
   }
   function openAuditTool(slug: string) {
     setAuditSlug(slug);
-    setAuditOpen(true);
     requestAnimationFrame(() => {
-      auditPanel.current
-        ?.querySelector<HTMLElement>("[data-slot=collapsible-trigger]")
-        ?.focus({ preventScroll: true });
+      auditPanel.current?.focus({ preventScroll: true });
       auditPanel.current?.scrollIntoView({ block: "start", behavior: "auto" });
     });
   }
@@ -400,8 +396,7 @@ export default function ScanJourney({
               <>{uiCopy("scanjourney-apply-tools-to-this-captured-page", sv)}</>
             }
             ref={auditPanel}
-            open={auditOpen}
-            onOpenChange={setAuditOpen}
+            tabIndex={-1}
             className="lg-scan-audit-tools"
           >
             <p className="lg-scan-privacy">

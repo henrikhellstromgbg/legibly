@@ -1321,7 +1321,7 @@ function VisionView({ lang }: { lang: Language }) {
         <ul className="colour-list">
           <li>
             {uiCopy(
-              "tools-colourtool-your-image-and-colours-stay-in-your-browser-all-swatches-use-a-white-backgroun",
+              "tools-colourtool-swatches-use-a-white-background",
               sv,
             )}
           </li>

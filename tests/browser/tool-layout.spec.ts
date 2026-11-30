@@ -84,11 +84,15 @@ for (const locale of ["sv", "en"] as const)
               page.getByRole("button", { name: names[0], exact: true }),
             ).toBeEnabled();
           }
+          await expect(
+            disclosure.locator(":scope > [data-text-disclosure-content]"),
+          ).toBeVisible();
+          await expect(
+            page.locator(
+              "#tool-input [data-text-disclosure-trigger], #tool-input [data-slot=collapsible-trigger], #tool-input [data-slot=accordion-trigger]",
+            ),
+          ).toHaveCount(0);
           if (viewport.width >= 900) {
-            await expect(disclosure).toHaveAttribute("data-state", "open");
-            await expect(
-              disclosure.locator(":scope > [data-text-disclosure-trigger]"),
-            ).toBeHidden();
             const left = (await input.boundingBox())!,
               right = (await output.boundingBox())!;
             expect(
@@ -128,7 +132,6 @@ for (const locale of ["sv", "en"] as const)
               "result actions share a row",
             ).toBeLessThanOrEqual(2);
           } else {
-            await expect(disclosure).toHaveAttribute("data-state", "closed");
             const left = (await input.boundingBox())!,
               right = (await output.boundingBox())!;
             expect(right.y).toBeGreaterThan(left.y + left.height);

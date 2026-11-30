@@ -201,12 +201,7 @@
 .audit-disclosure {
   min-width: 0;
 }
-.audit-disclosure [data-slot="accordion-trigger"] {
-  min-height: var(--lg-control-h);
-}
-.audit-disclosure [data-slot="accordion-content"] {
-  font: var(--lg-body);
-}
+
 .audit-field:has(> [data-slot="select-trigger"]),
 .audit-field:has(> [data-slot="input"]),
 .audit-field:has(> [data-slot="textarea"]) {
@@ -234,8 +229,4 @@
   word-spacing: inherit;
   white-space: pre-wrap;
   overflow-wrap: inherit;
-}
-
-.audit-disclosure [data-slot="accordion-content"][data-state="closed"] {
-  display: none;
 }

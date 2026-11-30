@@ -87,15 +87,8 @@ try {
       await page.$eval("textarea:not([readonly])", (el) => el.value),
       original,
     );
-    if (
-      !(await page.$eval(
-        ".tool-transform-options",
-        (el) => el.dataset.state === "open",
-      ))
-    )
-      await page.click(
-        ".tool-transform-options > [data-text-disclosure-trigger]",
-      );
+    assert.ok(await page.$eval('.tool-transform-options [data-text-disclosure-content]', el => el.getClientRects().length > 0), 'settings are always visible');
+    assert.equal(await page.$$eval('[data-text-disclosure-trigger]', els => els.length), 0);
     await page.locator("textarea:not([readonly])").fill("Anna\nanna\n\nAnna");
     await checkResult(
       "Anna",
@@ -170,13 +163,7 @@ try {
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
     assert.equal(columns, lang === "sv" ? 1 : 2);
-    assert.equal(
-      await page.$$eval(
-        '.tool-text-method[data-state="open"]',
-        (els) => els.length,
-      ),
-      0,
-    );
+    assert.ok(await page.$eval('.tool-text-method [data-text-disclosure-content]', el => el.getClientRects().length > 0));
     await page.goto(`${base}/tools/lix?lang=${lang}`, {
       waitUntil: "networkidle0",
     });

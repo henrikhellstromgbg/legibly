@@ -1,12 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ContentSection } from "./content-section";
 import {
   Select,
   SelectContent,
@@ -29,7 +24,7 @@ export function AuditDisclosureSummary({
   return <>{children}</>;
 }
 
-/** Shared composition of the canonical shadcn Accordion for single optional explanations. */
+/** Static information section; summary children provide the heading. */
 export function AuditDisclosure({
   children,
   className,
@@ -50,21 +45,16 @@ export function AuditDisclosure({
     }> => React.isValidElement(child) && child.type === AuditDisclosureSummary,
   );
   return (
-    <Accordion
-      type="single"
-      collapsible
+    <ContentSection
+      title={summary?.props.children}
+      headingClassName={summary?.props.className}
       className={cn("audit-disclosure", className)}
       {...props}
     >
-      <AccordionItem value="content">
-        <AccordionTrigger className={summary?.props.className}>
-          {summary?.props.children}
-        </AccordionTrigger>
-        <AccordionContent forceMount>
-          {parts.filter((child) => child !== summary)}
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+      <div className="audit-section-content content-section-body">
+        {parts.filter((child) => child !== summary)}
+      </div>
+    </ContentSection>
   );
 }
 

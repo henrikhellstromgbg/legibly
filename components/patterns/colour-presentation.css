@@ -32,17 +32,7 @@
 .colour-result .colour-result-title {
   font-size: 1.5rem;
 }
-.colour-disclosure > [data-slot="accordion-item"] {
-  border: 0;
-}
-.colour-disclosure [data-slot="accordion-trigger"] {
-  min-height: var(--lg-control-h);
-  padding-block: var(--space-3);
-  font-size: inherit;
-}
-.colour-disclosure [data-slot="accordion-content"] {
-  font-size: inherit;
-}
+
 .colour-method {
   border-top: 1px solid var(--lg-line);
   padding-top: var(--space-3);

@@ -12,7 +12,7 @@
   padding-inline: var(--lg-gutter);
 }
 .lg-catalogue-intro {
-  padding-block: 56px 32px;
+  padding-block: var(--space-8) var(--space-4);
 }
 .lg-catalogue-intro h1 {
   margin: 0;
@@ -41,11 +41,6 @@
 .lg-catalogue-main h4 {
   margin: 0;
   font: var(--lg-h3);
-}
-.lg-catalogue-main :is(button, a):focus-visible,
-.lg-catalogue-main :is(input, select):focus-visible {
-  outline: 3px solid var(--lg-action);
-  outline-offset: 2px;
 }
 .lg-catalogue-search {
   display: flex;
@@ -332,7 +327,7 @@
     padding-inline: 24px;
   }
   .lg-catalogue-intro {
-    padding-top: 40px;
+    padding-top: var(--space-6);
   }
   .lg-tool-cards {
     grid-template-columns: minmax(0, 1fr);
@@ -404,3 +399,5 @@
 [data-vision-grid] caption {
   padding-bottom: 6px;
 }
+
+.lg-catalogue-main.tool-page { padding-top: 0; }

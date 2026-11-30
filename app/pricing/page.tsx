@@ -5,12 +5,7 @@ import { Card } from "@/components/ui/card";
 import "@/components/patterns/editorial.css";
 import { uiCopy } from "@/lib/i18n/ui-copy";
 import { socialMetadata } from "@/lib/social";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
+import { ContentSection } from "@/components/patterns/content-section";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { localeForHeaders, publicDomainsReady, siteOrigin } from "@/lib/site";
@@ -88,16 +83,13 @@ export default async function Pricing() {
         </div>
         <section className="lg-faq">
           <h2>{uiCopy("pricing-page-questions", sv)}</h2>
-          <Accordion type="single" collapsible className="lg-faq-list">
-            {faq.map(([q, a], index) => (
-              <AccordionItem key={q} value={String(index)}>
-                <AccordionTrigger>{q}</AccordionTrigger>
-                <AccordionContent>
-                  <p>{a}</p>
-                </AccordionContent>
-              </AccordionItem>
+          <div className="lg-faq-list">
+            {faq.map(([q, a]) => (
+              <ContentSection key={q} title={q}>
+                <p>{a}</p>
+              </ContentSection>
             ))}
-          </Accordion>
+          </div>
         </section>
       </section>
     </main>

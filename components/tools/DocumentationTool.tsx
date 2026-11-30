@@ -78,16 +78,6 @@ function Sources({ sources }: { sources: { title: string; url: string }[] }) {
     </ul>
   );
 }
-function Privacy({ lang }: { lang: DocumentationLocale }) {
-  return (
-    <p className="tool-muted">
-      {uiCopy(
-        "tools-documentationtool-your-input-stays-in-this-browser",
-        lang === "sv",
-      )}
-    </p>
-  );
-}
 function Method({
   lang,
   children,
@@ -260,7 +250,6 @@ function SpacingTool({ lang }: { lang: DocumentationLocale }) {
           </UIButton>
         </div>
         <p role="status">{message}</p>
-        <Privacy lang={lang} />
         <Method lang={lang} spacing>
           <ul className="audit-list">
             <li>
@@ -506,7 +495,6 @@ function ChecklistTool({ lang }: { lang: DocumentationLocale }) {
           </p>
         )}
         <p role="status">{message}</p>
-        <Privacy lang={lang} />
         <Method lang={lang}>
           <p>
             {uiCopy(
@@ -984,7 +972,6 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
             </Disclosure>
           </section>
         )}
-        <Privacy lang={lang} />
         <Method lang={lang}>
           <p>
             {input.kind === "public-sector"

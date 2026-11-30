@@ -96,3 +96,25 @@ test("UI boundary rejects legacy control styling on library components", () => {
     [],
   );
 });
+
+test("Information and settings use static sections instead of expanders", () => {
+  assert.equal(
+    auditProductSource("Example.tsx", "<Accordion>{content}</Accordion>")
+      .length,
+    1,
+  );
+  assert.equal(
+    auditProductSource(
+      "Example.tsx",
+      "<CollapsibleTrigger>{title}</CollapsibleTrigger>",
+    ).length,
+    1,
+  );
+  assert.deepEqual(
+    auditProductSource(
+      "Example.tsx",
+      "<ContentSection title={title}>{content}</ContentSection>",
+    ),
+    [],
+  );
+});

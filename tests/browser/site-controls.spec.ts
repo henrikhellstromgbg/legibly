@@ -130,6 +130,16 @@ for (const locale of ["sv", "en"])
         })
         .click();
       await expect(settings).toBeFocused();
+      await page.goto(`/pricing?lang=${locale}`);
+      await expect(
+        page.locator(
+          ".lg-faq-list [data-slot=accordion-trigger], .lg-faq-list [data-slot=collapsible-trigger]",
+        ),
+      ).toHaveCount(0);
+      const answers = page.locator(".lg-faq-list p");
+      expect(await answers.count()).toBeGreaterThan(0);
+      for (const answer of await answers.all())
+        await expect(answer).toBeVisible();
       await page.goto(`/tools/reading-time?lang=${locale}`);
       await expect(
         page.locator(".tool-text-actions .tool-text-language"),

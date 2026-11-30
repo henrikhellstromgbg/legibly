@@ -6,10 +6,6 @@
   background: none;
   color: inherit;
 }
-:focus-visible {
-  outline: 3px solid var(--lg-action);
-  outline-offset: 2px;
-}
 
 /* Existing utilities inherit the supplied design, without replacing tool engines. */
 body {
@@ -26,9 +22,17 @@ body {
     color: var(--lg-action-hover);
   }
 }
-:where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--lg-action);
-  outline-offset: 2px;
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex="0"]
+):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
   box-shadow: none;
 }
 h1,

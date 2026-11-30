@@ -80,3 +80,10 @@ Verification:
 - Full350-test command passes with341passes/9opt-in skips using Node's explicit `--test-force-exit`. The ordinary `npm test` run stalled after successful browser-fixture assertions on local Node25 due to an open browser-test handle; no assertions were removed and the project runtime remains Node24. The test command/package configuration was not weakened.
 
 No calculation/scanner engine, deployment protection, quota, DNS or billing configuration changed. Production remains unpublished.
+
+
+## Owner follow-up: static sections and useful text results
+
+Later owner instructions supersede the earlier expandable-settings and initial-zero designs. Product information/settings now use one static ContentSection pattern. Empty analysis inputs hide computed output; Clear removes both comparison values immediately. LIX/Flesch tools now start with before/after fields and retain their actual language-specific formulas. The language picker uses full searchable IANA names and existing shadcn/Radix primitives, with cmdk as its one new dependency. See static-sections-plan.md and language-catalog.md for scope, provenance and limitations.
+
+The owner explicitly authorised merge, push and production deployment on 2026-11-30. This authorisation does not activate billing, email campaigns or paid monitoring. Previously recorded preview-only outcomes remain historical evidence.

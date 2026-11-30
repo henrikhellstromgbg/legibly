@@ -62,6 +62,15 @@ export function auditProductSource(filename, source) {
         "Put fixed visible copy in shared content or locale catalogs.",
       );
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (
+        /^(?:Accordion(?:Item|Trigger|Content)?|Collapsible(?:Trigger|Content)?)$/.test(
+          node.tagName.getText(tree),
+        )
+      )
+        report(
+          node,
+          "Use a static ContentSection for information and settings.",
+        );
       if (nativeControls.has(node.tagName.getText(tree)))
         report(node, "Use the shared shadcn component or library composition.");
       for (const attribute of node.attributes.properties)

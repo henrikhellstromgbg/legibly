@@ -34,7 +34,7 @@ export default function ToolShell({
         <p>{tool.intro?.[lang] ?? tool.description[lang]}</p>
       </section>
       <div className="lg-catalogue-main lg-catalogue-container tool-page">
-        <div id="tool-input" tabIndex={-1}>
+        <div id="tool-input" tabIndex={-1} className="outline-none">
           {children}
         </div>
         {articles.length > 0 && (

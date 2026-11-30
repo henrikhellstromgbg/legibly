@@ -1,5 +1,29 @@
 // Shared Swedish/English interface copy. Keep literal control labels out of page implementations.
 const messages = {
+  "language-picker-choose": { sv: "Välj språk", en: "Choose a language" },
+  "language-picker-search": { sv: "Sök språk", en: "Search languages" },
+  "language-picker-loading": {
+    sv: "Hämtar språklistan…",
+    en: "Loading languages…",
+  },
+  "language-picker-empty": {
+    sv: "Inget språk matchar sökningen.",
+    en: "No language matches your search.",
+  },
+  "language-picker-more": {
+    sv: "Fler språk matchar. Skriv mer för att begränsa listan.",
+    en: "More languages match. Type more to narrow the list.",
+  },
+  "language-picker-load-error": {
+    sv: "Språklistan kunde inte hämtas.",
+    en: "The language list could not be loaded.",
+  },
+  "language-picker-retry": { sv: "Försök igen", en: "Try again" },
+  "language-picker-unnamed-selection": {
+    sv: "Det valda språket saknar namn i listan.",
+    en: "The current language has no listed name.",
+  },
+
   "articlepage-sources": {
     sv: "Källor: ",
     en: "Sources: ",
@@ -437,8 +461,8 @@ const messages = {
     en: "Use language",
   },
   "tools-texttool-detect-language": {
-    sv: "Välj automatiskt",
-    en: "Detect language",
+    sv: "Identifiera svenska eller engelska",
+    en: "Detect Swedish or English",
   },
   "tools-texttool-updating-result": {
     sv: "Uppdaterar resultatet…",
@@ -613,8 +637,8 @@ const messages = {
     en: "The result is too long for this field. Download it.",
   },
   "tools-texttool-show-removed": {
-    sv: "Visa borttagna",
-    en: "Show removed",
+    sv: "Borttagna rader",
+    en: "Removed lines",
   },
   "tools-texttool-sort-the-result": {
     sv: "Sortera resultatet",
@@ -977,8 +1001,8 @@ const messages = {
   },
   "tools-texttool-words-and-sentences-follow-the-text-language-we-use-the-browser-s-intl-segmenter":
     {
-      sv: "Ord och meningar delas upp efter textens språk. Vi använder webbläsarens Intl.Segmenter för detta.",
-      en: "Words and sentences follow the text language. We use the browser’s Intl.Segmenter for this.",
+      sv: "Vi delar in texten i ord och meningar efter valt språk.",
+      en: "We split the text into words and sentences using your chosen language.",
     },
   "tools-texttool-numbers-count-as-words-emoji-do-not-a-hyphen-can-split-a-word":
     {
@@ -996,8 +1020,8 @@ const messages = {
     },
   "tools-texttool-search-titles-and-descriptions-depend-on-display-space-not-a-fixed-character-cou":
     {
-      sv: "Söktitlar och beskrivningar begränsas av hur texten visas, inte ett fast antal tecken. SMS-riktvärdet 160 gäller GSM-7. Emoji kan ge en lägre gräns. Ett synligt tecken kallas grafem. Kodpunkter och UTF-8-byte beskriver hur texten lagras.",
-      en: "Search titles and descriptions depend on display space, not a fixed character count. The SMS guide of 160 applies to GSM-7. Emoji can lower that limit. A visible character is called a grapheme. Code points and UTF-8 bytes describe how text is stored.",
+      sv: "Söktitlar har ingen fast teckengräns. Bredden avgör hur mycket som syns. SMS-riktvärdet 160 gäller enkel text. Emoji och vissa andra tecken kan sänka gränsen.",
+      en: "Search titles have no fixed character limit. Width sets how much is shown. The SMS guide of 160 is for basic text. Emoji and some other characters can lower the limit.",
     },
   "tools-texttool-time-is-the-word-count-divided-by-your-chosen-words-per-minute-pauses-and-images":
     {
@@ -1021,22 +1045,22 @@ const messages = {
     },
   "tools-texttool-these-formulas-are-for-english-syllables-are-estimated-from-spelling-names-numbe":
     {
-      sv: "Formlerna gäller engelska. Stavelser uppskattas från stavningen; namn, tal och förkortningar kan ge fel.",
+      sv: "Formlerna gäller engelsk text. Vi räknar stavelser utifrån stavningen. Namn, tal och korta former som USA kan ge fel.",
       en: "These formulas are for English. Syllables are estimated from spelling; names, numbers and acronyms can affect the count.",
     },
   "tools-texttool-grade-level-uses-a-u-s-school-scale-not-the-reader-s-age-results-can-fall-outsid":
     {
-      sv: "Skolnivån är en amerikansk skala, inte läsarens ålder. Värden kan hamna utanför 0–100 och vanliga skolår.",
-      en: "Grade level uses a U.S. school scale, not the reader’s age. Results can fall outside 0–100 or school years.",
+      sv: "Skolnivån avser skolår i USA, inte läsarens ålder. Reading Ease kan vara under 0 eller över 100. Skolnivån kan också hamna utanför vanliga skolår.",
+      en: "Grade level uses U.S. school years, not the reader’s age. Reading Ease can fall below 0 or above 100. Grade level can also fall outside normal school years.",
     },
   "tools-texttool-we-look-for-repetition-long-sentences-spaces-and-selected-style-choices-in-swedi":
     {
-      sv: "Vi letar efter upprepningar, långa meningar, mellanslag och vissa stilval i svenska och engelska.",
+      sv: "Vi söker efter upprepade ord, långa meningar och extra mellanslag. Vi ger också råd om stilen i svensk och engelsk text.",
       en: "We look for repetition, long sentences, spaces and selected style choices in Swedish and English.",
     },
   "tools-texttool-this-is-not-a-full-language-review-repetition-and-passive-voice-may-be-intended-":
     {
-      sv: "Förslagen är inte en fullständig språkgranskning. Upprepningar och passiv form kan vara avsiktliga. Högst 60 förslag visas.",
+      sv: "Råden gäller delar av texten. Upprepade ord och passiv form kan vara avsiktliga. Vi visar högst 60 råd.",
       en: "This is not a full language review. Repetition and passive voice may be intended. Up to 60 suggestions are shown.",
     },
   "tools-texttool-word-comparisons-ignore-case-the-share-is-based-on-the-words-or-phrases-left-aft":
@@ -1061,8 +1085,8 @@ const messages = {
     },
   "tools-texttool-this-is-local-text-comparison-not-a-plagiarism-check-large-differences-are-bound":
     {
-      sv: "Jämförelsen är lokal, inte en plagiatkontroll. Stora skillnader begränsas till 1000 ändrade token och 500000 tabellceller.",
-      en: "This is local text comparison, not a plagiarism check. Large differences are bounded to 1000 changed tokens and 500000 table cells.",
+      sv: "Du ser skillnader mellan dina texter. Verktyget söker inte efter kopior på nätet. Om många ord har ändrats kan du behöva jämföra kortare delar eller välja rader.",
+      en: "You see changes between your texts. This tool does not search the web for copied text. For large changes, compare shorter sections or choose lines.",
     },
   "tools-texttool-sentence-case-starts-sentences-with-a-capital-the-last-mode-starts-each-word-wit":
     {
@@ -1106,8 +1130,8 @@ const messages = {
     },
   "tools-texttool-comparisons-use-unicode-nfc-text-language-can-affect-comparisons-that-ignore-cas":
     {
-      sv: "Jämförelser använder Unicode NFC. Textens språk kan påverka jämförelser utan hänsyn till stora och små bokstäver.",
-      en: "Comparisons use Unicode NFC. Text language can affect comparisons that ignore case.",
+      sv: "Olika sätt att lagra samma bokstav räknas som lika. Valt språk kan påverka vilka stora och små bokstäver som hör ihop.",
+      en: "Different ways to store the same letter count as equal. The chosen language can affect which upper and lower case letters match.",
     },
   "tools-texttool-swedish-sorts-and-after-z-line-2-comes-before-line-10": {
     sv: "Å, ä och ö sorteras efter z på svenska. Rad 2 kommer före rad 10.",
@@ -1490,13 +1514,13 @@ const messages = {
     },
   "tools-documentationtool-voluntary-information-describes-your-work-and-known-issues-it-does-not-":
     {
-      sv: "Frivillig information beskriver ert arbete och kända brister. Den ersätter inte ett dokument som lagen kräver.",
-      en: "Voluntary information describes your work and known issues. It does not replace a document required by law.",
+      sv: "Beskriv ert arbete och kända brister. Frivillig information ersätter inte det dokument som lagen kan kräva.",
+      en: "Describe your work and known issues. Voluntary information does not replace a document that the law may require.",
     },
   "tools-documentationtool-check-each-claim-against-your-evidence-legibly-has-not-checked-your-ass":
     {
-      sv: "Granska varje påstående mot ert underlag. Legibly har inte kontrollerat er bedömning. En skanning avgör inte om lagen är uppfylld.",
-      en: "Check each claim against your evidence. Legibly has not checked your assessment. A scan cannot decide whether the law is met.",
+      sv: "Kontrollera era påståenden mot det ni har testat. Legibly granskar inte era svar. En skanning visar inte om lagen följs.",
+      en: "Check your claims against your tests. Legibly does not review your answers. A scan cannot show whether the law is met.",
     },
   "tools-documentationtool-empty-fields-become-not-supplied-never-no-issues-up-to-4-000-characters":
     {
@@ -1505,8 +1529,8 @@ const messages = {
     },
   "tools-documentationtool-arrange-accessible-publication-and-real-contact-routes-eaa-information-":
     {
-      sv: "Ordna tillgänglig publicering och riktiga kontaktvägar. EAA-information behöver finnas i tal och skrift, tillsammans med tjänsten. En textfil ordnar inte detta.",
-      en: "Arrange accessible publication and real contact routes. EAA information needs written and oral access alongside the service. A text file does not provide these.",
+      sv: "Publicera texten så att den går att läsa och använda. Ange hur ni kan kontaktas. EAA kräver både tal och skrift tillsammans med tjänsten. En textfil räcker inte.",
+      en: "Publish the text so people can read and use it. Give real contact routes. EAA information needs speech and writing alongside the service. A text file is not enough.",
     },
   "tools-documentationtool-this-tool-does-not-exist": {
     sv: "Det här verktyget finns inte.",
@@ -2217,15 +2241,14 @@ const messages = {
     sv: "Ladda ned PNG",
     en: "Download PNG",
   },
-  "tools-colourtool-your-image-and-colours-stay-in-your-browser-all-swatches-use-a-white-backgroun":
-    {
-      sv: "Bilden och färgerna stannar i din webbläsare. Alla färgrutor visas på vit bakgrund.",
-      en: "Your image and colours stay in your browser. All swatches use a white background.",
-    },
+  "tools-colourtool-swatches-use-a-white-background": {
+    sv: "Alla färgrutor visas på vit bakgrund.",
+    en: "All swatches use a white background.",
+  },
   "tools-colourtool-we-compare-all-pairs-in-oklab-a-warning-needs-at-least-0-20-in-the-normal-view":
     {
-      sv: "Vi jämför alla färgpar i OKLab. En varning kräver minst 0,20 i normalvyn och under 0,15 i en simulering. Gränserna är våra fasta tumregler, inte WCAG-krav eller en medicinsk bedömning.",
-      en: "We compare all pairs in OKLab. A warning needs at least 0.20 in the normal view and below 0.15 in a simulation. These are our fixed heuristics, not WCAG rules or a clinical assessment.",
+      sv: "Vi varnar om två olika färger kan bli svåra att skilja åt i en simulering. Det är ett grovt stöd, inte ett WCAG-krav eller ett syntest.",
+      en: "We warn when two distinct colours may be hard to tell apart in a simulated view. This is a rough guide, not a WCAG rule or an eye test.",
     },
   "tools-colourtool-see-through-colours-are-placed-on-white-when-we-measure-their-difference-too-s":
     {
@@ -2297,22 +2320,22 @@ const messages = {
   },
   "tools-colourtool-the-sliders-let-you-try-text-styles-they-do-not-give-an-automatic-access-verdi":
     {
-      sv: "Reglagen hjälper dig att prova textens form. De ger inget automatiskt besked om tillgänglighet.",
+      sv: "Prova hur texten ser ut med reglagen. Granska också den riktiga sidan för att se om den går att använda.",
       en: "The sliders let you try text styles. They do not give an automatic access verdict.",
     },
   "tools-colourtool-line-length-uses-rough-character-widths-the-number-of-letters-per-line-depends":
     {
-      sv: "Radlängden mäts i ungefärliga teckenbredder. Faktiskt antal bokstäver per rad beror på typsnittet.",
+      sv: "Radlängden är ett ungefärligt mått. Hur många tecken som får plats beror på valt typsnitt.",
       en: "Line length uses rough character widths. The number of letters per line depends on the font.",
     },
   "tools-colourtool-heading-size-changes-a-scale-the-heading-uses-two-steps-from-the-base-text-siz":
     {
-      sv: "Rubrikstorlek ändrar en skala. Rubriken använder två steg från textens grundstorlek.",
+      sv: "Rubriken blir större i två steg utifrån vald textstorlek och skala.",
       en: "Heading size changes a scale. The heading uses two steps from the base text size.",
     },
   "tools-colourtool-also-test-a-narrow-screen-200-percent-zoom-and-custom-text-settings-the-previe":
     {
-      sv: "Prova även smal skärm, 200 procent zoom och egna textinställningar. Högst 20 000 tecken kan visas.",
+      sv: "Prova också smal skärm och 200 procent zoom. Testa med egna val för textens form. Du kan visa högst 20 000 tecken.",
       en: "Also test a narrow screen, 200 percent zoom and custom text settings. The preview allows up to 20,000 characters.",
     },
   "tools-colourtool-tool-not-found": {

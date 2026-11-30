@@ -10,12 +10,7 @@ import {
 import { uiCopy } from "@/lib/i18n/ui-copy";
 import { parseColour, formatHex } from "@/lib/colour";
 import { Slider } from "@/components/ui/slider";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ContentSection } from "./content-section";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -46,20 +41,14 @@ export function ColourDisclosure({
   method?: boolean;
 }) {
   return (
-    <Accordion
-      type="single"
-      collapsible
+    <ContentSection
+      title={title}
       className={
         method ? "colour-disclosure colour-method" : "colour-disclosure"
       }
     >
-      <AccordionItem value="content">
-        <AccordionTrigger>{title}</AccordionTrigger>
-        <AccordionContent>
-          <div className="colour-stack">{children}</div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+      <div className="colour-stack">{children}</div>
+    </ContentSection>
   );
 }
 export function ColourResult({

@@ -79,6 +79,7 @@
   font-variant-numeric: tabular-nums;
 }
 .tool-text-big-value strong {
+  font-family: var(--font-family-numeric);
   font-size: var(--text-hero-value-font);
   line-height: 1.15;
 }
@@ -193,12 +194,6 @@
 .tool-transform-toolbar > button {
   margin: 0;
 }
-.tool-transform-toolbar .tool-transform-privacy {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--text-space-tight);
-  margin: 0 0 0 auto;
-}
 
 .tool-transform-result a[aria-disabled="true"] {
   color: var(--lg-text-muted);
@@ -285,11 +280,6 @@
   width: var(--text-number-width);
   max-width: 100%;
 }
-.tool-invisible-toggle {
-  width: fit-content;
-  max-width: 100%;
-  justify-self: start;
-}
 .tool-transform-retention {
   max-width: var(--text-settings-width);
   margin: 0;
@@ -331,12 +321,6 @@
     grid-column: 2;
     grid-row: 3;
     align-self: start;
-  }
-}
-@media (max-width: 899px) {
-  .tool-transform-toolbar .tool-transform-privacy {
-    flex-basis: 100%;
-    margin-left: 0;
   }
 }
 
@@ -449,22 +433,6 @@
   background: var(--lg-critical-bg);
   color: var(--lg-critical);
 }
-.ui-text-disclosure-trigger {
-  display: flex;
-  justify-content: flex-start;
-  min-height: var(--text-control-height);
-  height: auto;
-  padding-inline: 0;
-  white-space: normal;
-  text-align: left;
-  font: inherit;
-}
-.ui-text-disclosure-trigger > svg {
-  transition: transform var(--text-transition-time);
-}
-.ui-text-disclosure-trigger[data-state="open"] > svg {
-  transform: rotate(180deg);
-}
 .ui-text-disclosure,
 .ui-text-disclosure > [data-text-disclosure-content] {
   min-width: 0;
@@ -520,11 +488,6 @@
 .tool-transform-options .ui-text-disclosure {
   max-width: var(--text-settings-width);
 }
-@media (min-width: 900px) {
-  .tool-transform-options > [data-text-disclosure-trigger] {
-    display: none;
-  }
-}
 
 :root {
   --text-editor-height: 13.125rem;
@@ -569,12 +532,6 @@
   --text-number-width: 6rem;
 }
 
-.ui-text-privacy-icon {
-  width: var(--space-4);
-  height: var(--space-4);
-  flex-shrink: 0;
-}
-
 .tool-text-settings > [data-slot="label"] {
   max-width: var(--text-settings-width);
 }
@@ -583,3 +540,10 @@
   max-width: var(--container-narrow);
   min-width: 0;
 }
+
+.ui-text-numeric {
+  font-family: var(--font-family-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-text-settings > [data-slot="button"] { justify-self: start; }

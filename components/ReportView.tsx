@@ -242,7 +242,6 @@ export default function ReportView({
     uid = useId(),
     [filter, setFilter] = useState<ReportFilter>("all");
   const scopeDetails = useRef<HTMLDivElement>(null);
-  const [scopeOpen, setScopeOpen] = useState(false);
   const areas = reportAreaCounts(report.groups),
     severity = reportSeverityCounts(report.groups);
   const filtered = report.groups.filter(
@@ -260,11 +259,8 @@ export default function ReportView({
   function showScope() {
     const details = scopeDetails.current;
     if (!details) return;
-    setScopeOpen(true);
     requestAnimationFrame(() => {
-      details
-        .querySelector<HTMLElement>("[data-slot=collapsible-trigger]")
-        ?.focus({ preventScroll: true });
+      details.focus({ preventScroll: true });
       details.scrollIntoView({ block: "start", behavior: "auto" });
     });
   }
@@ -467,9 +463,8 @@ export default function ReportView({
         title={<>{t.details}</>}
         heading
         className="lg-report-scope"
-        open={scopeOpen}
-        onOpenChange={setScopeOpen}
         ref={scopeDetails}
+        tabIndex={-1}
         id={`${uid}-scope`}
       >
         <div className="lg-report-scope-body">

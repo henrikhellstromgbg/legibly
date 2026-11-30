@@ -1,22 +1,10 @@
 "use client";
 
-import {
-  useId,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { ChevronDown, LockKeyhole } from "lucide-react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { ContentSection } from "./content-section";
 import {
   Select,
   SelectContent,
@@ -68,36 +56,21 @@ export function TextDisclosure({
   title,
   children,
   className,
-  forceOpen = false,
 }: {
   title: ReactNode;
   children: ReactNode;
   className?: string;
-  forceOpen?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
   return (
-    <Collapsible
-      open={forceOpen || expanded}
-      onOpenChange={setExpanded}
+    <ContentSection
+      title={title}
       className={cn("ui-text-disclosure", className)}
       data-text-disclosure
     >
-      <CollapsibleTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          className="ui-text-disclosure-trigger"
-          data-text-disclosure-trigger
-        >
-          {title}
-          <ChevronDown aria-hidden="true" />
-        </Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent data-text-disclosure-content>
+      <div data-text-disclosure-content className="content-section-body">
         {children}
-      </CollapsibleContent>
-    </Collapsible>
+      </div>
+    </ContentSection>
   );
 }
 
@@ -155,34 +128,5 @@ export function TextFrequencyBar({ share }: { share: number }) {
         }
       />
     </span>
-  );
-}
-
-const textSettingsDesktopQuery = "(min-width: 900px)";
-function subscribeTextSettingsDesktop(listener: () => void) {
-  const media = window.matchMedia(textSettingsDesktopQuery);
-  media.addEventListener("change", listener);
-  return () => media.removeEventListener("change", listener);
-}
-export function useTextSettingsDesktop() {
-  return useSyncExternalStore(
-    subscribeTextSettingsDesktop,
-    () => window.matchMedia(textSettingsDesktopQuery).matches,
-    () => false,
-  );
-}
-
-export function TextPrivacy({
-  id,
-  children,
-}: {
-  id: string;
-  children: ReactNode;
-}) {
-  return (
-    <p id={id} className="tool-muted tool-transform-privacy">
-      <LockKeyhole className="ui-text-privacy-icon" aria-hidden="true" />
-      {children}
-    </p>
   );
 }
