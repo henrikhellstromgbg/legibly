@@ -37,3 +37,12 @@ Fresh local tests before social metadata integration:322unit tests pass/9opt-in 
 Final integrated build and lint pass after semantic theme aliases and social metadata. Eleven metadata/article checks pass. Desktop/mobile browser smoke passes both locales for page-specific OG/X metadata, canonical URLs, logo and icon assets, compact black acceptance, persistence, zero Google requests and private exclusions. All128tool page/viewport axe/overflow checks pass. All56text-tool cases reached passing assertions. The standalone Puppeteer text and consent runners retained Node25 handles after printing their passing assertions; the separate Playwright smoke exited normally. This local runner-cleanup limitation is recorded rather than treating idle runners as completed processes.
 
 Social cards: `public/social/legibly-sv.png` and `legibly-en.png`,1200×630. Reproduce with `node scripts/generate-social-images.mjs` using the installed Next ImageResponse and bundled font. Public pages explicitly opt into `lib/social.ts`; private paths have no inherited social image. Images use canonical language domains, so public sharing crawlers can refresh them only after an authorised production release. No external sharing outcome is claimed from a protected preview.
+
+## Protected hosted preview
+
+Verified implementation commit `465e8884bf8a6d36e40437f237bfa9c2c42d09c8` on Vercel preview deployment `dpl_3gQQe7tJSTwmyiYNHZi5Fzi9vCw1`:
+https://legibly-md5qwn1jq-henrikhellstromgbgs-projects.vercel.app
+
+The same final browser smoke passed against hosted Vercel for Swedish and English: home/tools/tool/guides/pricing/privacy return200 with expected canonical OG/X metadata; supplied logo and icon/social files load; compact black acceptance works at390/1280, choice persists on reload, no Google requests occur, and private dashboard has neither consent UI nor OG image. Preview protection remains enabled; the test bypass was scoped to this exact owned origin and is not recorded here. Public social-image URLs intentionally point at canonical production domains and are not claimed live before release.
+
+GitHub quality run for the implementation: https://github.com/henrikhellstromgbg/legibly/actions/runs/46427010816 . Status should be read from GitHub; local build/lint and hosted smoke passed. PR1 contains the updated56screenshots and both social cards. No production deployment, merge, DNS change, payment or new paid service occurred.
