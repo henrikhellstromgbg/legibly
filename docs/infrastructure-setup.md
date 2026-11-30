@@ -237,3 +237,24 @@ Email observation, 30 November 2026: a public MX query for `legibly.eu` now retu
 ### Component-library review preview,30 November2026
 
 Verified protected preview:https://legibly-r7iuqyeqa-henrikhellstromgbgs-projects.vercel.app (e2f57b3, existing Legibly project/team). Both language routes and private metadata/consent boundaries pass. One actual Neon/Sandbox-backed desktop job completed with explicit partial coverage and useful evidence; details are in docs/scanner-runtime.md. No DNS, nameserver, production alias, email, plan or live-billing changes were made. Existing Vercel Pro/Neon infrastructure was reused; this verification does not estimate provider billing from request counts. No new paid service was purchased.
+
+
+## Authorised UI/tool release — 30 November 2026
+
+The owner explicitly requested commit, merge, push and production deployment. PR2 merged into the toolkit branch (`6175ccd`), then PR1 merged into main (`eeec63d`). The main merge has exactly the same Git tree as the verified source `dd35fa2910fdb69a26c2469ce40cd3d529927a47`. Existing unrelated local changes were preserved.
+
+The existing Legibly project/team built a separate **production-environment** deployment with automatic domain promotion withheld, then passed 16 Swedish/English desktop/mobile browser checks before promotion. Published deployment: **`dpl_Hv8wy2Ae3c6wEBpY5gZSwakLQbyK`**, <https://legibly-owjtcnfap-henrikhellstromgbgs-projects.vercel.app>. Both <https://legibly.se> and <https://legibly.eu> resolve to that deployment and report Ready. Preview configuration was not promoted as production.
+
+Post-promotion verification:
+
+- 16 real public browser checks passed on Swedish `.se` and English `.eu` at 390/1280px: HTTP200, correct HTML language/self-canonical, indexable production metadata, no horizontal overflow or page exceptions, working before/after examples, immediate Clear/empty-result removal, no expanding information sections and no Google requests before consent.
+- Scrollbar visibility changes moved the header **0px** at both widths on both public domains. The generic deployment address remained noindex during candidate checks.
+- Valid HTTPS responses for apex/www; HTTP308 upgrades and www308 redirects preserve paths/query strings. No DNS, certificate configuration or email records were changed.
+- One actual production desktop scan of Legibly's own demo completed: one successful page, zero failed pages, two failed rules/two affected elements and 23 scoped passed checks. A private-network input returned400. No usage counters were reset. This one request-boundary check supplements the existing isolation tests; it does not prove all network security properties by itself.
+- CI succeeded on the identical source tree, including production build, unit tests, ESLint, UI boundaries, strict copy and all52Playwright scenarios. Local evidence:348unit passes/9opt-in skips;92copy states/0findings;128axe/overflow checks;56text-tool cases;4website-tab fixtures; private-report fixtures passed. One locally overloaded browser case timed out and passed its isolated rerun; CI passed the full matrix.
+
+Machine-readable non-sensitive evidence: [verification/release-2026-11-30.json](verification/release-2026-11-30.json). No report capabilities, secret values or customer inputs are stored there.
+
+Infrastructure, environment names and recurring cost model remain as recorded above. Existing Vercel Pro/Neon/Sandbox and recovery cron are reused. Automatic main deployment remains disabled; no plan upgrade, new subscription, live billing, monitoring intake, email campaign or advertising activation occurred. The local language catalogue adds no external runtime API service.
+
+Rollback: promote the immediately preceding production deployment `dpl_Ffx5k49sGdaXLvtKnnBm9EYYALGT` with `vercel promote https://legibly-7gpo48whg-henrikhellstromgbgs-projects.vercel.app --scope henrikhellstromgbgs-projects --yes`. Do not roll back DNS or persistent data for this application-only release. The prior deployment retains its own environment snapshot; reverify both domains and scanner intake after any rollback.

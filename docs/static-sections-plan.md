@@ -15,3 +15,8 @@ Owner scope: remove expanding information/settings views site-wide; explain/remo
 - The searchable language control displays full language names from the local IANA CC0 catalogue. Detection remains explicitly limited to Swedish/English; catalogue choice does not claim translated UI or universal formula support.
 - Scrollbar space is reserved at the document root; shared focus styling targets interactive controls rather than programmatic section containers.
 - Production build, unit suite (348 passed, nine opt-in skips), strict copy audit (92 states, zero findings) and independent read-only review completed. Integrated browser, accessibility and release evidence is recorded in the release section of infrastructure-setup.md.
+
+
+## Release verification
+
+Owner-authorised release completed on 2026-11-30. CI passed all52Playwright cases; local matrix passed51plus its isolated timeout rerun. All56text-tool cases,128public axe/overflow cases, private-report fixtures and4website-tab fixtures passed. TypeScript, ESLint and UI boundary guard passed (49productfiles,0violations). Both public domains passed16post-release browser checks and the bounded hosted demo scan completed. See infrastructure-setup.md for the deployment, evidence and rollback.

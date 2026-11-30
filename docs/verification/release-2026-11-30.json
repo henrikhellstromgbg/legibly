@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-30",
+  "sourceCommit": "dd35fa2910fdb69a26c2469ce40cd3d529927a47",
+  "mainMergeCommit": "eeec63dfb695f6789948060e280419bd6a1c0f5b",
+  "deployment": "dpl_Hv8wy2Ae3c6wEBpY5gZSwakLQbyK",
+  "deploymentUrl": "https://legibly-owjtcnfap-henrikhellstromgbgs-projects.vercel.app",
+  "publicBrowserChecks": {
+    "checks": 16,
+    "results": [
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 390,
+        "path": "/",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 390,
+        "path": "/tools/character-counter",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 390,
+        "path": "/tools/lix",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 390,
+        "path": "/guider",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 1280,
+        "path": "/",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 1280,
+        "path": "/tools/character-counter",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 1280,
+        "path": "/tools/lix",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.se",
+        "lang": "sv",
+        "width": 1280,
+        "path": "/guider",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 390,
+        "path": "/",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 390,
+        "path": "/tools/character-counter",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 390,
+        "path": "/tools/readability",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 390,
+        "path": "/guides",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 1280,
+        "path": "/",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 1280,
+        "path": "/tools/character-counter",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 1280,
+        "path": "/tools/readability",
+        "status": 200
+      },
+      {
+        "origin": "https://legibly.eu",
+        "lang": "en",
+        "width": 1280,
+        "path": "/guides",
+        "status": 200
+      }
+    ]
+  },
+  "scanner": {
+    "privateNetworkRejected": true,
+    "scan": "completed",
+    "summary": {
+      "completed": 1,
+      "failed": 0,
+      "failedRules": 2,
+      "affectedElements": 2,
+      "reviewChecks": 0,
+      "passedChecks": 23
+    },
+    "pages": [
+      {
+        "status": "completed",
+        "coverage": "complete",
+        "engine": "axe-core",
+        "viewport": "desktop"
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "scheme": "http",
+      "host": "legibly.se",
+      "status": 308,
+      "location": "https://legibly.se/tools?check=redirect"
+    },
+    {
+      "scheme": "http",
+      "host": "www.legibly.se",
+      "status": 308,
+      "location": "https://www.legibly.se/tools?check=redirect"
+    },
+    {
+      "scheme": "http",
+      "host": "legibly.eu",
+      "status": 308,
+      "location": "https://legibly.eu/tools?check=redirect"
+    },
+    {
+      "scheme": "http",
+      "host": "www.legibly.eu",
+      "status": 308,
+      "location": "https://www.legibly.eu/tools?check=redirect"
+    },
+    {
+      "scheme": "https",
+      "host": "legibly.se",
+      "status": 200,
+      "location": null
+    },
+    {
+      "scheme": "https",
+      "host": "www.legibly.se",
+      "status": 308,
+      "location": "https://legibly.se/tools?check=redirect"
+    },
+    {
+      "scheme": "https",
+      "host": "legibly.eu",
+      "status": 200,
+      "location": null
+    },
+    {
+      "scheme": "https",
+      "host": "www.legibly.eu",
+      "status": 308,
+      "location": "https://legibly.eu/tools?check=redirect"
+    }
+  ],
+  "validation": {
+    "unitPassed": 348,
+    "unitOptInSkipped": 9,
+    "copyStates": 92,
+    "copyFindings": 0,
+    "publicAxeOverflowCases": 128,
+    "textToolCases": 56,
+    "playwrightCases": 52,
+    "websiteTabFixtures": 4,
+    "ci": "https://github.com/henrikhellstromgbg/legibly/actions/runs/46497067102",
+    "ciConclusion": "success"
+  },
+  "limitations": [
+    "Bounded automated checks do not prove accessibility conformance.",
+    "Language catalogue choices do not imply translated interfaces or universal readability/detection support.",
+    "No live billing, paid monitoring, outbound email or advertising was activated."
+  ]
+}
