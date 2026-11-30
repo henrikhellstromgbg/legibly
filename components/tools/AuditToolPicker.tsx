@@ -1,4 +1,6 @@
 'use client'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 import { useId } from 'react'
 import { TOOLS } from '@/lib/tool-registry'
@@ -12,9 +14,9 @@ export default function AuditToolPicker({ value, onChange, lang }: { value: stri
     .sort((a, b) => (a.slug === 'contrast' ? 100 : a.id) - (b.slug === 'contrast' ? 100 : b.id))
   return <fieldset className="audit-tool-picker">
     <legend>{sv ? 'Granska samma sida' : 'Inspect this page'}</legend>
-    <div className="audit-tool-options">{views.map(tool => <label key={tool.slug} className={value === tool.slug ? 'audit-tool-choice is-selected' : 'audit-tool-choice'}>
-      <input type="radio" name={id} value={tool.slug} checked={value === tool.slug} onChange={() => onChange(tool.slug)} />
+    <div className="audit-tool-options">{views.map(tool => <Label unstyled key={tool.slug} className={value === tool.slug ? 'audit-tool-choice is-selected' : 'audit-tool-choice'}>
+      <Input unstyled type="radio" name={id} value={tool.slug} checked={value === tool.slug} onChange={() => onChange(tool.slug)} />
       {labels[tool.slug] || tool.title[lang]}
-    </label>)}</div>
+    </Label>)}</div>
   </fieldset>
 }

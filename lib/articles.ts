@@ -1,3 +1,4 @@
+import { socialMetadata } from './social.ts'
 import type { Metadata } from 'next'
 import { ARTICLES } from '../content/articles.ts'
 import type { Article, ArticleCategory, ArticleLocale } from '../content/article-types.ts'
@@ -43,11 +44,13 @@ export function articleLanguages(article: Article, readyLocales: readonly Articl
 export function articleMetadata(article: Article, readyLocales: readonly ArticleLocale[] = [], articles: readonly Article[] = ARTICLES): Metadata {
   if (!isPublishedArticle(article)) return { title: 'Article not found', robots: { index: false, follow: false }, alternates: { canonical: null, languages: {} } }
   const canonical = `${siteOrigin(article.locale)}${articlePath(article)}`
+  const social = socialMetadata(article.locale, article.title, article.description, articlePath(article))
   return {
     title: `${article.title} – Legibly`, description: article.description,
+    ...social,
     alternates: { canonical, languages: articleLanguages(article, readyLocales, articles) },
     ...(article.author ? { authors: [{ name: article.author.name, url: article.author.url }] } : {}),
-    openGraph: { type: 'article', title: article.title, description: article.description,
+    openGraph: { ...social.openGraph, type: 'article', title: article.title, description: article.description,
       url: canonical, locale: article.locale === 'sv' ? 'sv_SE' : 'en_GB',
       publishedTime: article.publishedAt!, ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}) },
   }

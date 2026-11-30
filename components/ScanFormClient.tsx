@@ -1,5 +1,9 @@
 'use client'
 
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
+
 import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ViewportName } from '@/lib/scan-types'
@@ -30,13 +34,13 @@ export default function ScanFormClient({ lang = 'sv' }: { lang?: 'sv' | 'en' }) 
   }
 
   return <form className="scan-form" action="/results" method="get" onSubmit={handleSubmit}>
-    <input type="hidden" name="lang" value={lang} />
-    <label htmlFor={inputId}>{sv ? 'Sidans webbadress' : 'Page URL'}</label>
+    <Input unstyled type="hidden" name="lang" value={lang} />
+    <Label unstyled htmlFor={inputId}>{sv ? 'Sidans webbadress' : 'Page URL'}</Label>
     <div className="scan-form-row">
-      <input id={inputId} className="scan-url-input" type="text" inputMode="url" name="url" required maxLength={2048} placeholder="https://example.com" value={url} onChange={event => setUrl(event.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!error} aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ''}`} />
-      <button type="submit" className="legibly-button" disabled={loading}>{loading ? (sv ? 'Öppnar skanning…' : 'Opening scan…') : (sv ? 'Skanna sidan' : 'Scan page')}</button>
+      <Input unstyled id={inputId} className="scan-url-input" type="text" inputMode="url" name="url" required maxLength={2048} placeholder="https://example.com" value={url} onChange={event => setUrl(event.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!error} aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ''}`} />
+      <Button variant="unstyled" type="submit" className="legibly-button" disabled={loading}>{loading ? (sv ? 'Öppnar skanning…' : 'Opening scan…') : (sv ? 'Skanna sidan' : 'Scan page')}</Button>
     </div>
-    <fieldset className="scan-viewport"><legend>{sv ? 'Skärmstorlek för testet' : 'Viewport to test'}</legend>{(['desktop', 'mobile'] as const).map(value => <label key={value}><input type="radio" name="viewport" value={value} checked={viewport === value} onChange={() => setViewport(value)} /><span>{value === 'desktop' ? (sv ? 'Dator · 1280 × 800' : 'Desktop · 1280 × 800') : (sv ? 'Mobil · 390 × 844' : 'Mobile · 390 × 844')}</span></label>)}</fieldset>
+    <fieldset className="scan-viewport"><legend>{sv ? 'Skärmstorlek för testet' : 'Viewport to test'}</legend>{(['desktop', 'mobile'] as const).map(value => <Label unstyled key={value}><Input unstyled type="radio" name="viewport" value={value} checked={viewport === value} onChange={() => setViewport(value)} /><span>{value === 'desktop' ? (sv ? 'Dator · 1280 × 800' : 'Desktop · 1280 × 800') : (sv ? 'Mobil · 390 × 844' : 'Mobile · 390 × 844')}</span></Label>)}</fieldset>
     <p id={`${inputId}-hint`} className="scan-form-hint">{sv ? 'En offentlig sida, i ursprungligt läge. Ingen e-postadress behövs. Läsbehörig skanning utan formulärinlämning.' : 'One public page in its initial state. No email address needed. Read-only scanning without form submissions.'}</p>
     {error && <p id={`${inputId}-error`} className="scan-form-error" role="alert">{error}</p>}
   </form>

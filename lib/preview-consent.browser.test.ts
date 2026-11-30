@@ -40,10 +40,13 @@ test('preview consent UI honors choices without loading Google and stays absent 
       assert.equal(googleRequests.length, 0)
       const geometry = await page.evaluate(() => {
         const banner = document.querySelector('#legibly-analytics-consent')!, spacer = banner.previousElementSibling!
-        return { banner: banner.getBoundingClientRect().height, spacer: spacer.getBoundingClientRect().height, overflow: document.documentElement.scrollWidth > innerWidth }
+        return { banner: banner.getBoundingClientRect().height, spacer: spacer.getBoundingClientRect().height, width: banner.getBoundingClientRect().width, overflow: document.documentElement.scrollWidth > innerWidth }
       })
       assert.ok(geometry.spacer >= geometry.banner, 'preview banner also reserves room for page controls')
       assert.equal(geometry.overflow, false)
+      assert.equal(await page.$eval('.legibly-consent-actions button:first-child', node => getComputedStyle(node).backgroundColor), 'rgb(0, 0, 0)')
+      assert.ok(geometry.width <= 440, 'notice stays compact on desktop')
+      assert.ok(geometry.banner <= 180, 'notice uses a short text and action row')
       if (process.env.LEGIBLY_COOKIE_SCREENSHOTS === '1') { fs.mkdirSync('docs/tool-layout/screenshots', { recursive: true }); await page.screenshot({ path: `docs/tool-layout/screenshots/cookie-${lang}-${width}.png` }) }
       await click(lang === 'sv' ? 'Avvisa analys' : 'Reject analytics')
       await page.waitForSelector('#legibly-analytics-consent', { hidden: true })

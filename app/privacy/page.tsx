@@ -1,12 +1,13 @@
+import { socialMetadata } from '@/lib/social'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { localeForHeaders, publicDomainsReady, siteOrigin } from '@/lib/site'
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = localeForHeaders(await headers())
-  return {
-    title: locale === 'sv' ? 'Integritet och kakor – Legibly' : 'Privacy and cookies – Legibly',
-    description: locale === 'sv' ? 'Så hanterar Legibly text, skanningsrapporter och valfri besöksanalys. Kontakt och dina rättigheter.' : 'How Legibly handles text, scan reports and optional traffic analytics. Contact details and your rights.',
+  const title = locale === 'sv' ? 'Integritet och kakor – Legibly' : 'Privacy and cookies – Legibly'
+  const description = locale === 'sv' ? 'Så hanterar Legibly text, skanningsrapporter och valfri besöksanalys. Kontakt och dina rättigheter.' : 'How Legibly handles text, scan reports and optional traffic analytics. Contact details and your rights.'
+  return { title, description, ...socialMetadata(locale, title, description, '/privacy'),
     alternates: {
       canonical: `${siteOrigin(locale)}/privacy`,
       languages: Object.fromEntries(publicDomainsReady().map(language => [language, `${siteOrigin(language)}/privacy`])),

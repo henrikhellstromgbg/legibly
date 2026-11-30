@@ -1,5 +1,9 @@
 'use client'
 
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+
 import { useContext, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { ViewportName } from '@/lib/scan-types'
 import { normaliseScanUrl, publicReportPath, startPublicScan } from '@/lib/public-scan'
@@ -37,14 +41,14 @@ export default function ScanLauncher({ lang, initialUrl = '', initialViewport = 
   }
   return <div className={`lg-scan-launch${compact ? ' lg-scan-launch-compact' : ''}`}>
     <form className="lg-scan-form" onSubmit={submit} aria-describedby={`${id}-privacy`} aria-busy={submitting}>
-      <label className="lg-scan-label" htmlFor={`${id}-url`}>{sv ? 'Sidans webbadress' : 'Page URL'}</label>
+      <Label unstyled className="lg-scan-label" htmlFor={`${id}-url`}>{sv ? 'Sidans webbadress' : 'Page URL'}</Label>
       <div className="lg-scan-input-row">
-        <input id={`${id}-url`} type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} placeholder="https://example.com" maxLength={2048} required value={url} disabled={submitting} onChange={event => setUrl(event.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
-        <button className="lg-scan-submit" type="submit" disabled={submitting}>{sv ? 'Kontrollera sidan' : 'Check the page'}</button>
+        <Input unstyled id={`${id}-url`} type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} placeholder="https://example.com" maxLength={2048} required value={url} disabled={submitting} onChange={event => setUrl(event.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
+        <Button variant="unstyled" className="lg-scan-submit" type="submit" disabled={submitting}>{sv ? 'Kontrollera sidan' : 'Check the page'}</Button>
       </div>
       <fieldset className="lg-scan-viewport" disabled={submitting}><legend>{sv ? 'Skärmstorlek' : 'Viewport'}</legend><div className="lg-scan-segments">
-        <button type="button" aria-pressed={viewport === 'desktop'} onClick={() => setViewport('desktop')}>{sv ? 'Dator' : 'Desktop'} 1280</button>
-        <button type="button" aria-pressed={viewport === 'mobile'} onClick={() => setViewport('mobile')}>{sv ? 'Mobil' : 'Mobile'} 390</button>
+        <Button variant="unstyled" type="button" aria-pressed={viewport === 'desktop'} onClick={() => setViewport('desktop')}>{sv ? 'Dator' : 'Desktop'} 1280</Button>
+        <Button variant="unstyled" type="button" aria-pressed={viewport === 'mobile'} onClick={() => setViewport('mobile')}>{sv ? 'Mobil' : 'Mobile'} 390</Button>
       </div></fieldset>
       <span className="sr-only" role="status">{submitting ? (sv ? 'Skanningen startas. Rapporten öppnas strax.' : 'Starting the scan. Your report will open shortly.') : ''}</span>
       {error && <p id={`${id}-error`} className="lg-scan-error" role="alert">{error}</p>}

@@ -1,3 +1,4 @@
+import { socialMetadata } from '@/lib/social'
 import { headers } from 'next/headers'
 import { permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -17,8 +18,9 @@ export function articleQuery(values: ArticleSearchParams) {
 export async function articleIndexMetadata(): Promise<Metadata> {
   const locale = localeForHeaders(await headers())
   const languages = Object.fromEntries(publicDomainsReady().filter(language => publishedArticles(language).length > 0).map(language => [language, `${siteOrigin(language)}${articleIndexPath(language)}`]))
-  return { title: locale === 'sv' ? 'Guider för läsbarhet och tillgänglighet – Legibly' : 'Readability and accessibility guides – Legibly',
-    description: locale === 'sv' ? 'Praktiska exempel om text, kontrast och webbplatsers tillgänglighet. Tydliga metoder, källor och begränsningar.' : 'Practical examples for writing, contrast and website accessibility. Clear methods, sources and limitations.',
+  const title = locale === 'sv' ? 'Guider för läsbarhet och tillgänglighet – Legibly' : 'Readability and accessibility guides – Legibly'
+  const description = locale === 'sv' ? 'Praktiska exempel om text, kontrast och webbplatsers tillgänglighet. Tydliga metoder, källor och begränsningar.' : 'Practical examples for writing, contrast and website accessibility. Clear methods, sources and limitations.'
+  return { title, description, ...socialMetadata(locale, title, description, articleIndexPath(locale)),
     alternates: { canonical: `${siteOrigin(locale)}${articleIndexPath(locale)}`, languages } }
 }
 export async function renderArticleIndex(prefix: 'guides' | 'guider', searchParams?: Promise<ArticleSearchParams>) {

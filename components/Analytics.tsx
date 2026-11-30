@@ -1,4 +1,5 @@
 'use client'
+import { Button } from '@/components/ui/button'
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -91,14 +92,13 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
     requestAnimationFrame(() => settingsButton.current?.focus())
   }
   return <div lang={lang} style={{ maxWidth: 1120, margin: '0 auto', padding: '16px', color: '#333', fontSize: 14 }}>
-    <button ref={settingsButton} type="button" className="legibly-button legibly-button-secondary" style={{ minHeight: 48 }} aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'legibly-analytics-consent' : undefined} onClick={() => setSettingsOpen(open => !open)}>{sv ? 'Analysinställningar' : 'Analytics settings'}</button>
+    <Button variant="unstyled" ref={settingsButton} type="button" className="legibly-consent-settings" aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'legibly-analytics-consent' : undefined} onClick={() => setSettingsOpen(open => !open)}>{sv ? 'Analysinställningar' : 'Analytics settings'}</Button>
     {settingsOpen && <>
       <div ref={spacer} aria-hidden="true" style={{ height: 210 }} />
-      <section ref={banner} id="legibly-analytics-consent" aria-label={sv ? 'Valfri besöksanalys' : 'Optional traffic analytics'} style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, borderTop: '1px solid #bbb', background: '#fff', padding: 16, boxShadow: '0 -4px 20px #00000012' }}>
-        <div style={{ maxWidth: 1088, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
-          <div style={{ flex: '1 1 420px' }}>{previewOnly && <p style={{ margin: '0 0 8px' }}>{sv ? 'Förhandsvisning: ingen besöksdata skickas.' : 'Preview: no visitor data is sent.'}</p>}<p style={{ margin: 0 }}>{sv ? 'Får vi använda Google Analytics för att mäta besök och verktygsanvändning? Inklistrad text, skannade adresser och rapportinnehåll skickas inte.' : 'May we use Google Analytics to measure visits and tool usage? Pasted text, scanned addresses and report contents are not sent.'}</p><p style={{ margin: '8px 0 0' }}><Link href="/privacy">{sv ? 'Så hanterar vi uppgifterna' : 'How we handle this data'}</Link> · {sv ? 'Du kan ändra ditt val när som helst.' : 'You can change your choice at any time.'}</p></div>
-          <div style={{ display: 'flex', gap: 8, flex: '1 1 280px' }}><button type="button" className="legibly-button legibly-button-secondary" style={{ flex: 1, minHeight: 48 }} onClick={() => choose('denied')}>{sv ? 'Avvisa analys' : 'Reject analytics'}</button><button type="button" className="legibly-button legibly-button-secondary" style={{ flex: 1, minHeight: 48 }} onClick={() => choose('granted')}>{sv ? 'Tillåt analys' : 'Accept analytics'}</button></div>
-        </div>
+      <section ref={banner} id="legibly-analytics-consent" aria-label={sv ? 'Valfri besöksanalys' : 'Optional traffic analytics'} className="legibly-consent-banner">
+        <p className="legibly-consent-copy">{sv ? 'Vi använder Google Analytics om du godkänner analyscookies. ' : 'We use Google Analytics if you accept analytics cookies. '}<Link href="/privacy">{sv ? 'Läs mer' : 'Learn more'}</Link>.</p>
+        <div className="legibly-consent-actions"><Button variant="unstyled" type="button" onClick={() => choose('granted')}>{sv ? 'Tillåt analys' : 'Accept analytics'}</Button><Button variant="unstyled" type="button" onClick={() => choose('denied')}>{sv ? 'Avvisa analys' : 'Reject analytics'}</Button></div>
+        {previewOnly && <p className="legibly-consent-preview">{sv ? 'Förhandsvisning: ingen besöksdata skickas.' : 'Preview: no visitor data is sent.'}</p>}
       </section>
     </>}
     <span className="sr-only" role="status">{previewOnly && consent !== 'unknown' ? (sv ? 'Ditt val är sparat. Ingen besöksdata skickas.' : 'Your choice is saved. No visitor data is sent.') : consent === 'denied' ? (sv ? 'Besöksanalys är avstängd.' : 'Traffic analytics is off.') : consent === 'granted' ? (sv ? 'Besöksanalys är tillåten.' : 'Traffic analytics is allowed.') : ''}</span>

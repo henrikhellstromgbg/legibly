@@ -1,3 +1,4 @@
+import { socialMetadata } from '@/lib/social'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import ScanLauncher from '@/components/ScanLauncher'
@@ -5,8 +6,10 @@ import { urlToolsAvailable } from '@/lib/tool-registry'
 import { localeForHeaders } from '@/lib/site'
 
 export async function generateMetadata() {
-  const sv = localeForHeaders(await headers()) === 'sv'
-  return { title: sv ? 'Hitta tillgänglighetsproblem på din webbplats | Legibly' : 'Find accessibility issues on your website | Legibly', description: sv ? 'Skanna en sida efter vanliga tillgänglighetsproblem. Se vad som behöver åtgärdas och få hjälp att lösa det.' : 'Scan a page for common accessibility problems. See what needs attention and get guidance on how to fix it.' }
+  const locale = localeForHeaders(await headers()), sv = locale === 'sv'
+  const title = sv ? 'Hitta tillgänglighetsproblem på din webbplats | Legibly' : 'Find accessibility issues on your website | Legibly'
+  const description = sv ? 'Skanna en sida efter vanliga tillgänglighetsproblem. Se vad som behöver åtgärdas och få hjälp att lösa det.' : 'Scan a page for common accessibility problems. See what needs attention and get guidance on how to fix it.'
+  return { title, description, ...socialMetadata(locale, title, description, '/') }
 }
 export default async function Home() {
   const lang = localeForHeaders(await headers()), sv = lang === 'sv', guides = sv ? '/guider' : '/guides'

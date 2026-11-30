@@ -1,4 +1,7 @@
 'use client'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
@@ -19,11 +22,11 @@ export default function GuideDirectory({ guides, locale, categories, initialQuer
   }
   return <div className="lg-guide-directory">
     <form role="search" className="lg-catalogue-search" onSubmit={event => event.preventDefault()}>
-      <label htmlFor="guide-query">{sv ? 'Sök bland guiderna' : 'Search guides'}<input id="guide-query" name="q" type="search" placeholder={sv ? 'Till exempel: kontrast' : 'For example: contrast'} maxLength={100} value={query} onChange={event => update(event.target.value, topic)} /></label>
+      <Label unstyled htmlFor="guide-query">{sv ? 'Sök bland guiderna' : 'Search guides'}<Input unstyled id="guide-query" name="q" type="search" placeholder={sv ? 'Till exempel: kontrast' : 'For example: contrast'} maxLength={100} value={query} onChange={event => update(event.target.value, topic)} /></Label>
     </form>
     <div className="lg-filter-chips" role="group" aria-label={sv ? 'Filtrera efter ämne' : 'Filter by topic'}>
-      <button type="button" aria-pressed={topic === 'all'} onClick={() => update(query, 'all')}>{sv ? 'Alla' : 'All'}</button>
-      {Object.entries(categories).map(([category, labels]) => <button key={category} type="button" aria-pressed={topic === category} onClick={() => update(query, category as GuideTopic)}>{labels[locale]}</button>)}
+      <Button variant="unstyled" type="button" aria-pressed={topic === 'all'} onClick={() => update(query, 'all')}>{sv ? 'Alla' : 'All'}</Button>
+      {Object.entries(categories).map(([category, labels]) => <Button variant="unstyled" key={category} type="button" aria-pressed={topic === category} onClick={() => update(query, category as GuideTopic)}>{labels[locale]}</Button>)}
     </div>
     {featured && <Link className="lg-featured-guide" href={featured.path}>
       <div className="lg-featured-guide-symbol" aria-hidden="true"><span className="lg-highlight">{featured.id === 'eaa-scope' ? 'EAA' : 'Aa'}</span></div>
