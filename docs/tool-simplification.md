@@ -25,3 +25,11 @@ Validation:296 unit tests passed,4 opt-in cases skipped; full ESLint and product
 `npm run lint:copy` now reads the actual Swedish/English tool pages in Chrome using the same `lix` and `englishReadability` engines as the product. Readability considers prose strings with at least six words; short labels still receive jargon checks. It checks40 help words,20 words per sentence, visible jargon and prose dashes. Closed methods, input values, code, navigation and related-article lists are excluded. The tool submits no scan forms and accepts local origins only. It starts a dedicated built-app server by default, or uses `COPY_LINT_ORIGIN` for an existing review server. Chrome must be installed.
 
 Baseline:92 initial/example page states audited,90 need changes. Full per-page metrics and offending examples are preserved in `reports/copy-lint-before.md` and `.json`. Report-only mode exits successfully for copy findings; loading/browser failures still fail. `--strict` is prepared for phase6. These scores measure rendered product prose, not the supplied text or customer report evidence, and are not quality certification.
+
+## Phase 3: shared text frame
+
+Text tools now put input and results before controls, privacy/settings and closed per-tool methods. Transform tools use two columns from900px and stack on mobile. Copy/download and continuing with the result replace the old apply-preview pattern. A10-second inline notice offers undo. Retained text and explicit cross-tool handoffs stay in memory, never storage or URLs.
+
+A tested conservative Swedish/English detector supports automatic language selection where appropriate, with explicit valid-language-code overrides. LIX always uses Swedish and Flesch English. A likely wrong-language notice transfers the text through memory. Other tools keep locale-aware operations without a repeated language picker. Near-limit help appears at90percent; methods explain the retained UTF-16 bound.
+
+Validation:300 unit tests passed,4 opt-in skips; full lint and production build passed. The updated browser fixture passed both languages,390/1280px transform layout, input preservation, copy actions/continue/undo, option changes, scoped closed methods and memory-only language transfer. No numerical engine or example changes were made in this phase.
