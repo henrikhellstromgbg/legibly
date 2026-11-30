@@ -1,8 +1,10 @@
 'use client'
+import { uiCopy } from '@/lib/i18n/ui-copy'
 
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
+import type { ReactNode } from 'react'
 import type { AnalyticsArticle } from '@/lib/analytics'
 
 type Props = { lang: 'sv' | 'en'; publicHost: boolean; articles?: AnalyticsArticle[] }
@@ -18,15 +20,15 @@ export function SiteHeader(props: Props) {
   const path = usePathname(), sv = props.lang === 'sv'
   const section = path.startsWith('/tools') ? 'tools' : /^\/(guides|guider)/.test(path) ? 'guides' : path === '/pricing' ? 'pricing' : path === '/' || path.startsWith('/report/') ? 'scan' : ''
   return <>
-    <a href="#legibly-main" className="legibly-skip-link" onClick={event => { event.preventDefault(); const target = document.getElementById('legibly-main'); target?.focus(); target?.scrollIntoView() }}>{sv ? 'Till innehållet' : 'Skip to content'}</a>
-    <header className="lg-site-header"><nav className="lg-container lg-site-nav" aria-label={sv ? 'Huvudmeny' : 'Main navigation'}>
-      <Link className="lg-logo" href="/" aria-label={sv ? 'Legibly, startsida' : 'Legibly, home'}><Image src="/legibly-logo.svg" alt="" width={329} height={104} className="lg-logo-image" priority /></Link>
-      <div className="lg-nav-links">{[['scan', '/', sv ? 'Skanna' : 'Scan'], ['tools', '/tools', sv ? 'Verktyg' : 'Tools'], ['guides', sv ? '/guider' : '/guides', sv ? 'Guider' : 'Guides'], ['pricing', '/pricing', sv ? 'Priser' : 'Pricing']].map(([key, href, title]) => <Link key={key} href={href} aria-current={section === key ? 'page' : undefined}>{title}</Link>)}</div>
-      <a className="lg-language" href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{sv ? 'English' : 'Svenska'}</a>
+    <a href="#legibly-main" className="legibly-skip-link" onClick={event => { event.preventDefault(); const target = document.getElementById('legibly-main'); target?.focus(); target?.scrollIntoView() }}>{uiCopy("sitechrome-skip-to-content", sv)}</a>
+    <header className="lg-site-header"><nav className="lg-container lg-site-nav" aria-label={uiCopy("sitechrome-main-navigation", sv)}>
+      <Link className="lg-logo" href="/" aria-label={uiCopy("sitechrome-legibly-home", sv)}><Image src="/legibly-logo.svg" alt="" width={329} height={104} className="lg-logo-image" priority /></Link>
+      <div className="lg-nav-links">{[['scan', '/', uiCopy("sitechrome-scan", sv)], ['tools', '/tools', uiCopy("sitechrome-tools", sv)], ['guides', sv ? '/guider' : '/guides', uiCopy("sitechrome-guides", sv)]].map(([key, href, title]) => <Link key={key} href={href} aria-current={section === key ? 'page' : undefined}>{title}</Link>)}</div>
+      <a className="lg-language" href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{uiCopy("sitechrome-svenska", sv)}</a>
     </nav></header>
   </>
 }
-export function SiteFooter(props: Props) {
+export function SiteFooter(props: Props & { children?: ReactNode }) {
   const path = usePathname(), sv = props.lang === 'sv'
-  return <footer className="lg-site-footer"><div className="lg-container lg-footer-inner"><nav aria-label={sv ? 'Sidfot' : 'Footer'}><Link href="/privacy">{sv ? 'Integritet' : 'Privacy'}</Link><a href="mailto:info@legibly.eu">{sv ? 'Kontakt' : 'Contact'}</a><a href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{sv ? 'English' : 'Svenska'}</a></nav></div></footer>
+  return <footer className="lg-site-footer"><div className="lg-container lg-footer-inner"><nav aria-label={uiCopy("sitechrome-footer", sv)}><Link href="/privacy">{uiCopy("sitechrome-privacy", sv)}</Link><a href="mailto:info@legibly.eu">{uiCopy("sitechrome-contact", sv)}</a><a href={languageLink(path, props)} hrefLang={sv ? 'en' : 'sv'} lang={sv ? 'en' : 'sv'}>{uiCopy("sitechrome-svenska", sv)}</a>{props.children}</nav></div></footer>
 }

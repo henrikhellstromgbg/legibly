@@ -30,8 +30,8 @@ for (const locale of ['sv', 'en'] as const) for (const viewport of [{ width: 128
         await expect(page.getByRole('button', { name: names[0], exact: true })).toBeEnabled()
       }
       if (viewport.width >= 900) {
-        await expect(disclosure).toHaveAttribute('open', '')
-        await expect(disclosure.locator(':scope > summary')).toBeHidden()
+        await expect(disclosure).toHaveAttribute('data-state', 'open')
+        await expect(disclosure.locator(':scope > [data-text-disclosure-trigger]')).toBeHidden()
         const left = (await input.boundingBox())!, right = (await output.boundingBox())!
         expect(Math.abs(left.y - right.y), 'textarea tops align within 2px').toBeLessThanOrEqual(2)
         expect(Math.abs(left.height - right.height), 'textarea heights match').toBeLessThanOrEqual(2)
@@ -42,12 +42,12 @@ for (const locale of ['sv', 'en'] as const) for (const viewport of [{ width: 128
         const boxes = await Promise.all(names.map(name => page.getByRole('button', { name, exact: true }).boundingBox()))
         expect(Math.max(...boxes.map(b => b!.y)) - Math.min(...boxes.map(b => b!.y)), 'result actions share a row').toBeLessThanOrEqual(2)
       } else {
-        await expect(disclosure).not.toHaveAttribute('open', '')
+        await expect(disclosure).toHaveAttribute('data-state', 'closed')
         const left = (await input.boundingBox())!, right = (await output.boundingBox())!
         expect(right.y).toBeGreaterThan(left.y + left.height)
         expect((await settings.boundingBox())!.y).toBeGreaterThan(right.y + right.height)
       }
-      const fields = await settings.locator('select,input[type=number]').evaluateAll(elements => elements.filter(el => !!el.getClientRects().length).map(el => el.getBoundingClientRect().width))
+      const fields = await settings.locator('select,input[type=number],[role=combobox]').evaluateAll(elements => elements.filter(el => !!el.getClientRects().length).map(el => el.getBoundingClientRect().width))
       for (const width of fields) expect(width).toBeLessThanOrEqual(321)
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
       await screenshot(page, `${slug}-${locale}-${viewport.width}-${state}`)

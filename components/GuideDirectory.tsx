@@ -1,7 +1,9 @@
 'use client'
+import { sharedText } from '@/lib/i18n/shared-text'
+import { uiCopy } from '@/lib/i18n/ui-copy'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { CategoryFilter } from '@/components/ui/category-filter'
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
@@ -22,19 +24,16 @@ export default function GuideDirectory({ guides, locale, categories, initialQuer
   }
   return <div className="lg-guide-directory">
     <form role="search" className="lg-catalogue-search" onSubmit={event => event.preventDefault()}>
-      <Label unstyled htmlFor="guide-query">{sv ? 'Sök bland guiderna' : 'Search guides'}<Input unstyled id="guide-query" name="q" type="search" placeholder={sv ? 'Till exempel: kontrast' : 'For example: contrast'} maxLength={100} value={query} onChange={event => update(event.target.value, topic)} /></Label>
+      <Label htmlFor="guide-query">{uiCopy("guidedirectory-search-guides", sv)}<Input id="guide-query" name="q" type="search" placeholder={uiCopy("guidedirectory-for-example-contrast", sv)} maxLength={100} value={query} onChange={event => update(event.target.value, topic)} /></Label>
     </form>
-    <div className="lg-filter-chips" role="group" aria-label={sv ? 'Filtrera efter ämne' : 'Filter by topic'}>
-      <Button variant="unstyled" type="button" aria-pressed={topic === 'all'} onClick={() => update(query, 'all')}>{sv ? 'Alla' : 'All'}</Button>
-      {Object.entries(categories).map(([category, labels]) => <Button variant="unstyled" key={category} type="button" aria-pressed={topic === category} onClick={() => update(query, category as GuideTopic)}>{labels[locale]}</Button>)}
-    </div>
+    <CategoryFilter className="lg-filter-chips" label={uiCopy("guidedirectory-filter-by-topic",sv)} value={topic} onValueChange={value=>update(query,value as GuideTopic)} options={[{value:'all',label:uiCopy("guidedirectory-all",sv)}, ...Object.entries(categories).map(([value,labels])=>({value,label:labels[locale]}))]}/>
     {featured && <Link className="lg-featured-guide" href={featured.path}>
       <div className="lg-featured-guide-symbol" aria-hidden="true"><span className="lg-highlight">{featured.id === 'eaa-scope' ? 'EAA' : 'Aa'}</span></div>
-      <div><p className="lg-featured-guide-meta">{categories[featured.category][locale]} · {sv ? 'cirka' : 'about'} {featured.minutes} min</p><h2>{featured.title}</h2><p>{featured.description}</p></div>
+      <div><p className="lg-featured-guide-meta">{categories[featured.category][locale]} · {uiCopy("guidedirectory-about", sv)} {featured.minutes} {sharedText["guidedirectory-min"]}</p><h2>{featured.title}</h2><p>{featured.description}</p></div>
     </Link>}
     <section aria-labelledby="guide-results-heading">
-      <div className="lg-results-heading"><h2 id="guide-results-heading">{query || topic !== 'all' ? (sv ? 'Matchande guider' : 'Matching guides') : (sv ? 'Alla guider' : 'All guides')}</h2><p role="status">{filtered.length} {sv ? 'guider' : 'guides'}</p></div>
-      {filtered.length ? <ul className="lg-guide-list">{filtered.map(guide => <li key={guide.id}><Link href={guide.path}><span className="lg-guide-topic">{categories[guide.category][locale]}</span><span className="lg-guide-title">{guide.title}</span><span className="lg-guide-time">{sv ? 'ca' : 'about'} {guide.minutes} min</span></Link></li>)}</ul> : <p className="lg-catalogue-empty">{sv ? 'Ingen guide matchar sökningen. Prova ett annat ord eller välj Alla.' : 'No guides match. Try another word or choose All.'}</p>}
+      <div className="lg-results-heading"><h2 id="guide-results-heading">{query || topic !== 'all' ? (uiCopy("guidedirectory-matching-guides", sv)) : (uiCopy("guidedirectory-all-guides", sv))}</h2><p role="status">{filtered.length} {uiCopy("guidedirectory-guides", sv)}</p></div>
+      {filtered.length ? <ul className="lg-guide-list">{filtered.map(guide => <li key={guide.id}><Link href={guide.path}><span className="lg-guide-topic">{categories[guide.category][locale]}</span><span className="lg-guide-title">{guide.title}</span><span className="lg-guide-time">{uiCopy("guidedirectory-about-2", sv)} {guide.minutes} {sharedText["guidedirectory-min"]}</span></Link></li>)}</ul> : <p className="lg-catalogue-empty">{uiCopy("guidedirectory-no-guides-match-try-another-word-or-choose-all", sv)}</p>}
     </section>
   </div>
 }

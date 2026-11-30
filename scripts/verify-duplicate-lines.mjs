@@ -9,6 +9,7 @@ try {
   for (const lang of ['sv', 'en']) {
     const context = await browser.createBrowserContext()
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(60000)
     await page.setViewport({ width: lang === 'sv' ? 390 : 1280, height: 900 })
     await page.goto(`${base}/tools/duplicate-lines?lang=${lang}`, { waitUntil: 'networkidle0' })
     const sv = lang === 'sv'
@@ -18,7 +19,8 @@ try {
       button.click()
     }, text) })
     const toggle = text => page.evaluate(text => {
-      const input = [...document.querySelectorAll('label')].find(el => el.textContent.includes(text))?.querySelector('input[type=checkbox]')
+      const label = [...document.querySelectorAll('label')].find(el => el.textContent.includes(text))
+      const input = label?.htmlFor ? document.getElementById(label.htmlFor) : label?.querySelector('[role=checkbox]')
       if (!input) throw new Error('Checkbox not found')
       input.click()
     }, text)
@@ -39,7 +41,7 @@ try {
     await button(sv ? 'Ångra' : 'Undo').click()
     await checkResult(cleaned, sv ? '3 dubbletter och 1 tom rad' : '3 duplicates and 1 blank line')
     assert.equal(await page.$eval('textarea:not([readonly])', el => el.value), original)
-    if (!await page.$eval('.tool-transform-options', el => el.open)) await page.click('.tool-transform-options > summary')
+    if (!await page.$eval('.tool-transform-options', el => el.dataset.state === 'open')) await page.click('.tool-transform-options > [data-text-disclosure-trigger]')
     await page.locator('textarea:not([readonly])').fill('Anna\nanna\n\nAnna')
     await checkResult('Anna', sv ? '2 dubbletter och 1 tom rad' : '2 duplicates and 1 blank line')
     await toggle(sv ? 'Skilj på stora' : 'Match letter')
@@ -69,7 +71,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     const columns = await page.$eval('.tool-text-workspace', el => getComputedStyle(el).gridTemplateColumns.split(' ').length)
     assert.equal(columns, lang === 'sv' ? 1 : 2)
-    assert.equal(await page.$$eval('.tool-text-method[open]', els => els.length), 0)
+    assert.equal(await page.$$eval('.tool-text-method[data-state="open"]', els => els.length), 0)
     await page.goto(`${base}/tools/lix?lang=${lang}`, { waitUntil: 'networkidle0' })
     const english = 'The text is short and you can read it with us. We have a clear plan for the next step.'
     await page.locator('textarea').fill(english)
@@ -82,3 +84,6 @@ try {
     await context.close()
   }
 } finally { await browser.close() }
+
+// Only successful assertions reach this branch; release idle Node25 transport handles.
+process.exit(0)

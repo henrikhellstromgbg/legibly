@@ -36,7 +36,7 @@ test('preview consent UI honors choices without loading Google and stays absent 
       }, text)
       await open(`/tools/word-counter?lang=${lang}`)
       await page.waitForSelector('#legibly-analytics-consent', { visible: true })
-      assert.match(await page.$eval('#legibly-analytics-consent', node => node.textContent || ''), lang === 'sv' ? /Förhandsvisning: ingen besöksdata skickas/ : /Preview: no visitor data is sent/)
+      assert.equal(await page.$('.legibly-consent-preview'), null)
       assert.equal(googleRequests.length, 0)
       const geometry = await page.evaluate(() => {
         const banner = document.querySelector('#legibly-analytics-consent')!, spacer = banner.previousElementSibling!
@@ -54,7 +54,7 @@ test('preview consent UI honors choices without loading Google and stays absent 
       assert.equal(await page.$$eval('button[aria-controls="legibly-analytics-consent"]', nodes => nodes.length), 0, 'closed settings never reference a missing panel')
       await page.reload({ waitUntil: 'networkidle0' })
       assert.equal(await page.$('#legibly-analytics-consent'), null)
-      await click(lang === 'sv' ? 'Analysinställningar' : 'Analytics settings')
+      await click(lang === 'sv' ? 'Cookieinställningar' : 'Cookie settings')
       await page.waitForSelector('#legibly-analytics-consent', { visible: true })
       await click(lang === 'sv' ? 'Tillåt analys' : 'Accept analytics')
       await page.waitForSelector('#legibly-analytics-consent', { hidden: true })
@@ -67,7 +67,7 @@ test('preview consent UI honors choices without loading Google and stays absent 
       for (const path of ['/report/consent-fixture#token=fixture-access-token', '/dashboard', '/exempel/demosida', '/api/scan']) {
         await open(path)
         assert.equal(await page.$('#legibly-analytics-consent'), null)
-        assert.equal(await page.$$eval('button', nodes => nodes.some(node => /Analysinställningar|Analytics settings/.test(node.textContent || ''))), false)
+        assert.equal(await page.$$eval('button', nodes => nodes.some(node => /Cookieinställningar|Cookie settings/.test(node.textContent || ''))), false)
         assert.equal(await page.$('#legibly-google-analytics'), null)
       }
       assert.equal(googleRequests.length, 0)

@@ -1,15 +1,21 @@
 'use client'
+import { sharedText } from '@/lib/i18n/shared-text'
+import { workspaceCopy } from '@/lib/i18n/workspace-copy'
+import '@/components/ui/workspace-layout.css'
 
+import { Checkbox } from '@/components/ui/checkbox'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import '@/components/ui/scan-controls.css'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
-import { Disclosure, DisclosureSummary } from '@/components/ui/disclosure'
+import { ScanDisclosure } from '@/components/ui/scan-disclosure'
 
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import ReportView from '@/components/ReportView'
-import type { ScanReport, ViewportName } from '@/lib/scan-types'
+import { VIEWPORTS, type ScanReport, type ViewportName } from '@/lib/scan-types'
 import type { Comparison } from '@/lib/monitoring'
 
 type Site = {
@@ -22,17 +28,10 @@ type Job = { id: string; status: 'queued' | 'running' | 'completed' | 'failed'; 
 type Account = { email: string; plan: string; trialEndsAt?: string; emailVerified: boolean }
 type WorkspaceData = { account: Account | null; sites?: Site[]; reports?: SavedReport[]; jobs?: Job[] }
 type Discovery = { pages: { url: string; source: string }[]; failures: { url: string; error: string }[]; truncated: boolean }
-
-const stack = { display: 'grid', gap: 16 } as const
-const panel = { ...stack, padding: '24px 0', borderTop: '1px solid #ddd', minWidth: 0 } as const
-const row = { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' } as const
-const fieldset = { border: 0, padding: 0, minWidth: 0 } as const
-const checkbox = { display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44 } as const
-const wrap = { overflowWrap: 'anywhere' } as const
-const jobLabels: Record<Job['status'], string> = { queued: 'I kö', running: 'Skanning pågår', completed: 'Slutförd', failed: 'Kunde inte slutföras' }
+const jobLabels: Record<Job['status'], string> = { queued: workspaceCopy["i-ko"], running: workspaceCopy["skanning-pagar"], completed: workspaceCopy["slutford"], failed: workspaceCopy["kunde-inte-slutforas"] }
 
 function formatDate(value: string | null | undefined) {
-  if (!value) return 'Inte planerad'
+  if (!value) return workspaceCopy["inte-planerad"]
   const date = new Date(value)
   return Number.isNaN(date.valueOf()) ? value : new Intl.DateTimeFormat('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
@@ -47,7 +46,7 @@ async function api<T>(path: string, method = 'GET', body?: object, signal?: Abor
     ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
   })
   const result = await response.json().catch(() => null)
-  if (!response.ok) throw new RequestError(result?.error || 'Åtgärden kunde inte slutföras. Försök igen.', response.status)
+  if (!response.ok) throw new RequestError(result?.error || workspaceCopy["atgarden-kunde-inte-slutforas-forsok-igen"], response.status)
   return result as T
 }
 
@@ -73,17 +72,17 @@ function SiteEditor({ site, pageLimit, emailVerified, onRefresh, onJob, onError,
 
   async function act(action: () => Promise<void>) {
     setBusy(true); onError(''); onMessage('')
-    try { await action() } catch (error) { onError(error instanceof Error ? error.message : 'Åtgärden misslyckades.') }
+    try { await action() } catch (error) { onError(error instanceof Error ? error.message : workspaceCopy["atgarden-misslyckades"]) }
     finally { setBusy(false) }
   }
   function validSelection() {
-    if (!selected.length || selected.length > pageLimit) throw new Error(`Välj mellan 1 och ${pageLimit} sidor.`)
+    if (!selected.length || selected.length > pageLimit) throw new Error(workspaceCopy["valj-mellan-1-och-sidor"](pageLimit))
     for (const value of selected) {
       let url: URL
-      try { url = new URL(value) } catch { throw new Error(`Ange en fullständig sidadress: ${value}`) }
-      if (url.origin !== new URL(site.origin).origin) throw new Error('Alla valda sidor måste tillhöra samma webbplats och använda samma protokoll.')
+      try { url = new URL(value) } catch { throw new Error(workspaceCopy["ange-en-fullstandig-sidadress"](value)) }
+      if (url.origin !== new URL(site.origin).origin) throw new Error(workspaceCopy["alla-valda-sidor-maste-tillhora-samma-webbplats-och-anvanda-samma-protokoll"])
     }
-    if (!viewports.length) throw new Error('Välj minst en skärmstorlek.')
+    if (!viewports.length) throw new Error(workspaceCopy["valj-minst-en-skarmstorlek"])
   }
   async function save() {
     validSelection()
@@ -94,45 +93,45 @@ function SiteEditor({ site, pageLimit, emailVerified, onRefresh, onJob, onError,
     const next = checked ? [...new Set([...selected, url])] : selected.filter(value => value !== url)
     setPages(next.join('\n'))
   }
-  return <section style={panel} aria-labelledby={`site-${site.id}`}>
-    <h3 id={`site-${site.id}`} style={{ fontSize: 22, lineHeight: 1.4, ...wrap }}>{site.origin}</h3>
-    <p>{site.verifiedAt ? `Ägarskap verifierat ${formatDate(site.verifiedAt)}` : 'Verifiera domänens ägarskap innan du startar bevakning eller hämtar sidförslag.'}</p>
-    {!site.verifiedAt && <div style={stack}>
-      <p>Lägg till följande TXT-post i domänens DNS. Posten kan behöva tid för att bli synlig.</p>
-      <dl><dt><strong>Namn</strong></dt><dd style={wrap}><code>_legibly.{hostname}</code></dd><dt><strong>Exakt värde</strong></dt><dd style={wrap}><code>{site.verificationToken}</code></dd></dl>
-      <div><Button variant="unstyled" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api(`/api/sites/${site.id}/verify`, 'POST', {}); await onRefresh(); onMessage('Domänens ägarskap har verifierats.') })}>Kontrollera DNS-posten</Button></div>
+  return <section className="workspace-panel" aria-labelledby={`site-${site.id}`}>
+    <h3 id={`site-${site.id}`} className="workspace-layout-1">{site.origin}</h3>
+    <p>{site.verifiedAt ? workspaceCopy["agarskap-verifierat"](formatDate(site.verifiedAt)) : workspaceCopy["verifiera-domanens-agarskap-innan-du-startar-bevakning-eller-hamtar-sidfors"]}</p>
+    {!site.verifiedAt && <div className="workspace-stack">
+      <p>{workspaceCopy["lagg-till-foljande-txt-post-i-domanens-dns-posten-kan-behova-tid-for-att-bl"]}</p>
+      <dl><dt><strong>{workspaceCopy["namn"]}</strong></dt><dd className="workspace-wrap"><code>{workspaceCopy["legibly"]}{hostname}</code></dd><dt><strong>{workspaceCopy["exakt-varde"]}</strong></dt><dd className="workspace-wrap"><code>{site.verificationToken}</code></dd></dl>
+      <div><Button variant="outline" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api(`/api/sites/${site.id}/verify`, 'POST', {}); await onRefresh(); onMessage(workspaceCopy["domanens-agarskap-har-verifierats"]) })}>{workspaceCopy["kontrollera-dns-posten"]}</Button></div>
     </div>}
-    <form style={stack} onSubmit={event => { event.preventDefault(); void act(async () => { await save(); onMessage('Sidval och inställningar har sparats.') }) }}>
-      <Label unstyled htmlFor={`pages-${site.id}`}>Valda sidor, en fullständig adress per rad</Label>
-      <Textarea unstyled id={`pages-${site.id}`} value={pages} rows={5} onChange={event => setPages(event.target.value)} spellCheck={false} style={{ width: '100%', padding: 12, border: '1px solid #aaa', borderRadius: 8, font: 'inherit', fontSize: 16 }} aria-describedby={`pages-hint-${site.id}`} />
-      <p id={`pages-hint-${site.id}`}>{selected.length} av högst {pageLimit} sidor. Endast dessa sidor skannas. Varje sida och skärmstorlek förbrukar en testenhet, även vid misslyckade försök.</p>
-      <fieldset style={fieldset}><legend style={{ marginBottom: 8 }}>Skärmstorlekar</legend><div style={row}>{(['desktop', 'mobile'] as const).map(viewport => <Label unstyled key={viewport} style={checkbox}><Input unstyled type="checkbox" checked={viewports.includes(viewport)} onChange={event => setViewports(current => event.target.checked ? [...current, viewport] : current.filter(item => item !== viewport))} style={{ marginTop: 5 }} />{viewport === 'desktop' ? 'Dator, 1280 × 800' : 'Mobil, 390 × 844'}</Label>)}</div></fieldset>
-      <Label unstyled style={checkbox}><Input unstyled type="checkbox" checked={notifications} disabled={!emailVerified} onChange={event => setNotifications(event.target.checked)} style={{ marginTop: 5 }} />Jag vill ha e-postsammanfattningar om betydelsefulla förändringar för kontots webbplatser. Inställningen gäller hela kontot. Leverans är ännu inte verifierad i förhandsversionen.</Label>
-      {!emailVerified && <p>Verifiera kontots e-postadress innan du aktiverar sammanfattningar.</p>}
-      <div style={row}><Button variant="unstyled" type="submit" className="legibly-button legibly-button-secondary" disabled={busy}>Spara sidval</Button><Button variant="unstyled" type="button" className="legibly-button" disabled={busy || !site.verifiedAt} onClick={() => act(async () => { await save(); const result = await api<{ jobId: string }>(`/api/sites/${site.id}/scan`, 'POST', {}); onJob({ id: result.jobId, siteId: site.id, status: 'queued' }); onMessage('Skanningen ligger i kön. Resultatet visas automatiskt när det är klart.') })}>Spara och skanna</Button></div>
+    <form className="workspace-stack" onSubmit={event => { event.preventDefault(); void act(async () => { await save(); onMessage(workspaceCopy["sidval-och-installningar-har-sparats"]) }) }}>
+      <Label  htmlFor={`pages-${site.id}`}>{workspaceCopy["valda-sidor-en-fullstandig-adress-per-rad"]}</Label>
+      <Textarea  id={`pages-${site.id}`} value={pages} rows={5} onChange={event => setPages(event.target.value)} spellCheck={false} className="workspace-layout-2" aria-describedby={`pages-hint-${site.id}`} />
+      <p id={`pages-hint-${site.id}`}>{selected.length} {workspaceCopy["av-hogst"]}{pageLimit} {workspaceCopy["sidor-endast-dessa-sidor-skannas-varje-sida-och-skarmstorlek-forbrukar-en-t"]}</p>
+      <fieldset className="workspace-fieldset"><legend className="workspace-layout-3">{workspaceCopy["skarmstorlekar"]}</legend><div className="workspace-row">{(['desktop', 'mobile'] as const).map(viewport => <Label  key={viewport} className="workspace-checkbox"><Checkbox checked={viewports.includes(viewport)} onCheckedChange={checked => setViewports(current => checked === true ? [...current, viewport] : current.filter(item => item !== viewport))} className="workspace-layout-4" />{workspaceCopy[viewport === 'desktop' ? "desktop" : "mobile"]} · {VIEWPORTS[viewport].width} × {VIEWPORTS[viewport].height}</Label>)}</div></fieldset>
+      <Label  className="workspace-checkbox"><Checkbox checked={notifications} disabled={!emailVerified} onCheckedChange={checked => setNotifications(checked === true)} className="workspace-layout-4" />{workspaceCopy["jag-vill-ha-e-postsammanfattningar-om-betydelsefulla-forandringar-for-konto"]}</Label>
+      {!emailVerified && <p>{workspaceCopy["verifiera-kontots-e-postadress-innan-du-aktiverar-sammanfattningar"]}</p>}
+      <div className="workspace-row"><Button variant="outline" type="submit" className="legibly-button legibly-button-secondary" disabled={busy}>{workspaceCopy["spara-sidval"]}</Button><Button variant="default" type="button" className="legibly-button" disabled={busy || !site.verifiedAt} onClick={() => act(async () => { await save(); const result = await api<{ jobId: string }>(`/api/sites/${site.id}/scan`, 'POST', {}); onJob({ id: result.jobId, siteId: site.id, status: 'queued' }); onMessage(workspaceCopy["skanningen-ligger-i-kon-resultatet-visas-automatiskt-nar-det-ar-klart"]) })}>{workspaceCopy["spara-och-skanna"]}</Button></div>
     </form>
-    <div style={stack}>
-      <div><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy || !site.verifiedAt} onClick={() => act(async () => { const result = await api<Discovery>(`/api/sites/${site.id}/discover`, 'POST', {}); setDiscovery(result); onMessage('Sidförslag hämtade. Markera vilka sidor du vill välja och spara sidvalet.') })}>Hämta sidförslag</Button></div>
-      {discovery && <fieldset style={fieldset}><legend style={{ marginBottom: 12 }}>Välj bland upptäckta sidor</legend><p>Att hämta sidförslag startar ingen tillgänglighetsskanning.</p>{discovery.pages.map(page => <Label unstyled key={page.url} style={{ ...checkbox, ...wrap }}><Input unstyled type="checkbox" checked={selected.includes(page.url)} disabled={!selected.includes(page.url) && selected.length >= pageLimit} onChange={event => togglePage(page.url, event.target.checked)} style={{ marginTop: 5, flexShrink: 0 }} /><span>{page.url}</span></Label>)}{discovery.truncated && <p>Gränsen för sidförslag nåddes. Det kan finnas fler sidor.</p>}{discovery.failures.length > 0 && <Disclosure unstyled><DisclosureSummary unstyled>Sidor som inte kunde hämtas ({discovery.failures.length})</DisclosureSummary><ul style={{ paddingLeft: 24 }}>{discovery.failures.map((failure, index) => <li key={`${failure.url}-${index}`} style={wrap}>{failure.url}: {failure.error}</li>)}</ul></Disclosure>}</fieldset>}
+    <div className="workspace-stack">
+      <div><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy || !site.verifiedAt} onClick={() => act(async () => { const result = await api<Discovery>(`/api/sites/${site.id}/discover`, 'POST', {}); setDiscovery(result); onMessage(workspaceCopy["sidforslag-hamtade-markera-vilka-sidor-du-vill-valja-och-spara-sidvalet"]) })}>{workspaceCopy["hamta-sidforslag"]}</Button></div>
+      {discovery && <fieldset className="workspace-fieldset"><legend className="workspace-layout-5">{workspaceCopy["valj-bland-upptackta-sidor"]}</legend><p>{workspaceCopy["att-hamta-sidforslag-startar-ingen-tillganglighetsskanning"]}</p>{discovery.pages.map(page => <Label  key={page.url} className="workspace-layout-6"><Checkbox checked={selected.includes(page.url)} disabled={!selected.includes(page.url) && selected.length >= pageLimit} onCheckedChange={checked => togglePage(page.url, checked === true)} className="workspace-layout-7" /><span>{page.url}</span></Label>)}{discovery.truncated && <p>{workspaceCopy["gransen-for-sidforslag-naddes-det-kan-finnas-fler-sidor"]}</p>}{discovery.failures.length > 0 && <ScanDisclosure title={<>{workspaceCopy["sidor-som-inte-kunde-hamtas"]}{discovery.failures.length})</>} ><ul className="workspace-layout-8">{discovery.failures.map((failure, index) => <li key={`${failure.url}-${index}`} className="workspace-wrap">{failure.url}: {failure.error}</li>)}</ul></ScanDisclosure>}</fieldset>}
     </div>
-    <p>Veckokontroll: {site.scheduleEnabled ? formatDate(site.nextScanAt) : 'Avstängd'}. Kräver att bakgrundsprocessen körs.</p>
-    <div style={row}>
-      <Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy || !site.verifiedAt} onClick={() => act(async () => { await api(`/api/sites/${site.id}`, 'PATCH', { scheduleEnabled: !site.scheduleEnabled }); await onRefresh(); onMessage(site.scheduleEnabled ? 'Veckobevakningen har stoppats.' : 'Veckobevakningen har aktiverats.') })}>{site.scheduleEnabled ? 'Stoppa veckobevakning' : 'Aktivera veckobevakning'}</Button>
-      <Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => { if (window.confirm(`Ta bort ${site.origin}, dess rapporter och delningslänkar? Åtgärden går inte att ångra.`)) void act(async () => { await api(`/api/sites/${site.id}`, 'DELETE'); await onRefresh(); onMessage('Webbplatsen och dess sparade underlag har tagits bort.') }) }}>Ta bort webbplats</Button>
+    <p>{workspaceCopy["veckokontroll"]}{site.scheduleEnabled ? formatDate(site.nextScanAt) : workspaceCopy["avstangd"]}{workspaceCopy["kraver-att-bakgrundsprocessen-kors"]}</p>
+    <div className="workspace-row">
+      <Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy || !site.verifiedAt} onClick={() => act(async () => { await api(`/api/sites/${site.id}`, 'PATCH', { scheduleEnabled: !site.scheduleEnabled }); await onRefresh(); onMessage(site.scheduleEnabled ? workspaceCopy["veckobevakningen-har-stoppats"] : workspaceCopy["veckobevakningen-har-aktiverats"]) })}>{site.scheduleEnabled ? workspaceCopy["stoppa-veckobevakning"] : workspaceCopy["aktivera-veckobevakning"]}</Button>
+      <Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => { if (window.confirm(workspaceCopy["ta-bort-dess-rapporter-och-delningslankar-atgarden-gar-inte-att-angra"](site.origin))) void act(async () => { await api(`/api/sites/${site.id}`, 'DELETE'); await onRefresh(); onMessage(workspaceCopy["webbplatsen-och-dess-sparade-underlag-har-tagits-bort"]) }) }}>{workspaceCopy["ta-bort-webbplats"]}</Button>
     </div>
   </section>
 }
 
 function ChangeList({ changes }: { changes?: Comparison }) {
-  if (!changes) return <p>Förändringar visas när det finns underlag att jämföra. Misslyckade sidtester räknas inte som åtgärdade problem.</p>
+  if (!changes) return <p>{workspaceCopy["forandringar-visas-nar-det-finns-underlag-att-jamfora-misslyckade-sidtester"]}</p>
   const labels: Record<Comparison['changes'][number]['status'], string> = {
-    baseline: 'Utgångsläge', new: 'Nytt', recurring: 'Kvarstår', reappeared: 'Återkommet', 'no-longer-detected': 'Upptäcks inte längre',
+    baseline: workspaceCopy["utgangslage"], new: workspaceCopy["nytt"], recurring: workspaceCopy["kvarstar"], reappeared: workspaceCopy["aterkommet"], 'no-longer-detected': workspaceCopy["upptacks-inte-langre"],
   }
-  return <div style={stack}>
-    <p>Endast jämförbara, genomförda sidtester används. Att ett problem inte längre upptäcks är inget intyg om tillgänglighet.</p>
-    {changes.baselineChanged && <p className="report-notice">Någon sida har fått ett nytt utgångsläge eftersom testmotorn, konfigurationen eller slutadressen ändrats. Sådana fynd räknas inte som nya webbplatsproblem.</p>}
-    {changes.changes.length ? <ul style={{ paddingLeft: 24 }}>{changes.changes.map(entry => <li key={entry.key} style={wrap}><strong>{labels[entry.status]}</strong>: {entry.title || entry.ruleId} · {entry.url} · {entry.viewport} · {entry.state}{entry.affectedElementDelta !== undefined && entry.affectedElementDelta !== 0 && <> · {entry.affectedElementDelta > 0 ? '+' : ''}{entry.affectedElementDelta} berörda element (tidigare {entry.previousAffectedElements}, nu {entry.affectedElements})</>}</li>)}</ul> : <p>Inga fyndförändringar visas i det jämförbara underlaget.</p>}
-    {changes.unavailable.length > 0 && <Disclosure unstyled><DisclosureSummary unstyled>Underlag som inte kan jämföras ({changes.unavailable.length})</DisclosureSummary><ul style={{ paddingLeft: 24 }}>{changes.unavailable.map((item, index) => <li key={`${item.url}-${item.viewport}-${index}`} style={wrap}>{item.url} · {item.viewport} · {item.state}: {item.reason}</li>)}</ul><p>Problem på dessa sidor eller i dessa tillstånd räknas inte som åtgärdade.</p></Disclosure>}
+  return <div className="workspace-stack">
+    <p>{workspaceCopy["endast-jamforbara-genomforda-sidtester-anvands-att-ett-problem-inte-langre-"]}</p>
+    {changes.baselineChanged && <p className="report-notice">{workspaceCopy["nagon-sida-har-fatt-ett-nytt-utgangslage-eftersom-testmotorn-konfiguratione"]}</p>}
+    {changes.changes.length ? <ul className="workspace-layout-8">{changes.changes.map(entry => <li key={entry.key} className="workspace-wrap"><strong>{labels[entry.status]}</strong>: {entry.title || entry.ruleId} · {entry.url} · {entry.viewport} · {entry.state}{entry.affectedElementDelta !== undefined && entry.affectedElementDelta !== 0 && <> · {entry.affectedElementDelta > 0 ? '+' : ''}{entry.affectedElementDelta} {workspaceCopy["berorda-element-tidigare"]}{entry.previousAffectedElements}{workspaceCopy["nu"]}{entry.affectedElements})</>}</li>)}</ul> : <p>{workspaceCopy["inga-fyndforandringar-visas-i-det-jamforbara-underlaget"]}</p>}
+    {changes.unavailable.length > 0 && <ScanDisclosure title={<>{workspaceCopy["underlag-som-inte-kan-jamforas"]}{changes.unavailable.length})</>} ><ul className="workspace-layout-8">{changes.unavailable.map((item, index) => <li key={`${item.url}-${item.viewport}-${index}`} className="workspace-wrap">{item.url} · {item.viewport} · {item.state}: {item.reason}</li>)}</ul><p>{workspaceCopy["problem-pa-dessa-sidor-eller-i-dessa-tillstand-raknas-inte-som-atgardade"]}</p></ScanDisclosure>}
   </div>
 }
 
@@ -159,7 +158,7 @@ export default function Workspace() {
   }, [])
   useEffect(() => {
     let active = true
-    loadWorkspace().then(result => { if (active) { setData(result); setJobs(result.jobs || []) } }).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Arbetsytan kunde inte hämtas.') }).finally(() => { if (active) setLoading(false) })
+    loadWorkspace().then(result => { if (active) { setData(result); setJobs(result.jobs || []) } }).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : workspaceCopy["arbetsytan-kunde-inte-hamtas"]) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
 
@@ -172,46 +171,46 @@ export default function Workspace() {
         const result = await api<Job>(`/api/jobs/${id}`, 'GET', undefined, controller.signal)
         if (!controller.signal.aborted) setJobs(current => current.map(job => job.id === id ? { ...job, ...result, id } : job))
         if (result.status === 'completed' && !controller.signal.aborted) await refresh()
-      })).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Köstatus kunde inte hämtas.') })
+      })).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : workspaceCopy["kostatus-kunde-inte-hamtas"]) })
     }, 2500)
     return () => { clearInterval(timer); controller.abort() }
   }, [activeJobIds, refresh])
 
   async function act(operation: () => Promise<void>) {
     setBusy(true); setError(''); setMessage('')
-    try { await operation() } catch (reason) { setError(reason instanceof Error ? reason.message : 'Åtgärden misslyckades.') }
+    try { await operation() } catch (reason) { setError(reason instanceof Error ? reason.message : workspaceCopy["atgarden-misslyckades"]) }
     finally { setBusy(false) }
   }
   async function submitAuth(event: FormEvent) {
     event.preventDefault()
-    await act(async () => { await api('/api/account', 'POST', { action, email, password }); setPassword(''); await refresh(); setMessage(action === 'register' ? 'Kontot är skapat. Lägg till en webbplats för att börja.' : 'Du är inloggad.') })
+    await act(async () => { await api('/api/account', 'POST', { action, email, password }); setPassword(''); await refresh(); setMessage(action === 'register' ? workspaceCopy["kontot-ar-skapat-lagg-till-en-webbplats-for-att-borja"] : workspaceCopy["du-ar-inloggad"]) })
   }
 
   return <main className="legibly-shell" lang="sv">
-    <a className="legibly-skip-link" href="#workspace">Till arbetsytan</a>
+    <a className="legibly-skip-link" href="#workspace">{workspaceCopy["till-arbetsytan"]}</a>
 
-    <div id="workspace" className="legibly-content legibly-stack" style={{ paddingBlock: 40 }}>
-      <h1 style={{ fontSize: 'clamp(30px,6vw,44px)', lineHeight: 1.15 }}>Mina webbplatser</h1>
-      <p>Förhandsversion för att prova skanning och bevakning. Betald bevakning är inte lanserad. Bakgrundsjobb, schemaläggning och e-post kräver konfigurerad drift; lokal testning bevisar inte att de fungerar på en värdmiljö.</p>
+    <div id="workspace" className="legibly-content legibly-stack workspace-layout-9" >
+      <h1 className="workspace-layout-10">{workspaceCopy["mina-webbplatser"]}</h1>
+      <p>{workspaceCopy["forhandsversion-for-att-prova-skanning-och-bevakning-betald-bevakning-ar-in"]}</p>
       {error && <p className="report-notice report-error" role="alert">{error}</p>}
-      <p role="status" aria-live="polite">{loading ? 'Hämtar arbetsytan…' : message}</p>
-      {!loading && !data?.account && <form onSubmit={submitAuth} style={panel}>
-        <h2 style={{ fontSize: 26, lineHeight: 1.4 }}>{action === 'login' ? 'Logga in' : 'Skapa ett provkonto'}</h2>
-        <p>Provkontot gäller i 14 dagar: en verifierad webbplats, högst 25 valda sidor och 350 testenheter. Inget betalkort krävs och du debiteras inte.</p>
-        <fieldset style={fieldset}><legend style={{ marginBottom: 8 }}>Konto</legend><div style={row}><Label unstyled style={checkbox}><Input unstyled type="radio" name="account-action" checked={action === 'login'} onChange={() => setAction('login')} style={{ marginTop: 5 }} />Logga in</Label><Label unstyled style={checkbox}><Input unstyled type="radio" name="account-action" checked={action === 'register'} onChange={() => setAction('register')} style={{ marginTop: 5 }} />Skapa konto</Label></div></fieldset>
-        <Label unstyled htmlFor="account-email">E-postadress</Label><Input unstyled id="account-email" className="input" type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} />
-        <Label unstyled htmlFor="account-password">Lösenord{action === 'register' ? ', minst 12 tecken' : ''}</Label><Input unstyled id="account-password" className="input" type="password" required minLength={action === 'register' ? 12 : undefined} maxLength={256} autoComplete={action === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} />
-        <p>Rapporter är privata. Domänens ägarskap behöver verifieras separat. Använd inte ett lösenord du använder någon annanstans i den här förhandsversionen.</p>
-        <div><Button variant="unstyled" className="legibly-button" type="submit" disabled={busy}>{busy ? 'Arbetar…' : action === 'login' ? 'Logga in' : 'Skapa provkonto'}</Button></div>
+      <p role="status" aria-live="polite">{loading ? workspaceCopy["hamtar-arbetsytan"] : message}</p>
+      {!loading && !data?.account && <form onSubmit={submitAuth} className="workspace-panel">
+        <h2 className="workspace-layout-11">{action === 'login' ? workspaceCopy["logga-in"] : workspaceCopy["skapa-ett-provkonto"]}</h2>
+        <p>{workspaceCopy["provkontot-galler-i-14-dagar-en-verifierad-webbplats-hogst-25-valda-sidor-o"]}</p>
+        <fieldset className="workspace-fieldset"><legend id="account-action-label" className="workspace-layout-3">{workspaceCopy["konto"]}</legend><RadioGroup className="scan-viewport-options" name="account-action" value={action} onValueChange={value => setAction(value as 'login' | 'register')} aria-labelledby="account-action-label"><Label className="scan-viewport-option" htmlFor="account-login"><RadioGroupItem id="account-login" value="login" />{workspaceCopy["logga-in"]}</Label><Label className="scan-viewport-option" htmlFor="account-register"><RadioGroupItem id="account-register" value="register" />{workspaceCopy["skapa-konto"]}</Label></RadioGroup></fieldset>
+        <Label  htmlFor="account-email">{workspaceCopy["e-postadress"]}</Label><Input  id="account-email" className="input" type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} />
+        <Label  htmlFor="account-password">{workspaceCopy["losenord"]}{action === 'register' ? workspaceCopy["minst-12-tecken"] : ''}</Label><Input  id="account-password" className="input" type="password" required minLength={action === 'register' ? 12 : undefined} maxLength={256} autoComplete={action === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} />
+        <p>{workspaceCopy["rapporter-ar-privata-domanens-agarskap-behover-verifieras-separat-anvand-in"]}</p>
+        <div><Button variant="default" className="legibly-button" type="submit" disabled={busy}>{busy ? workspaceCopy["arbetar"] : action === 'login' ? workspaceCopy["logga-in"] : workspaceCopy["skapa-provkonto"]}</Button></div>
       </form>}
       {data?.account && <>
-        <section style={panel} aria-label="Kontouppgifter"><p style={wrap}>{data.account.email} · {['preview', 'trial'].includes(data.account.plan) ? 'Provkonto' : data.account.plan}</p>{data.account.trialEndsAt && <p>Provperioden slutar {formatDate(data.account.trialEndsAt)}.</p>}{data.account.emailVerified ? <p>E-postadressen är verifierad.</p> : <div style={stack}><p>E-postadressen är inte verifierad. Verifiering krävs innan sammanfattningar kan aktiveras.</p><div style={row}><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api('/api/account/verification', 'POST', {}); setMessage('En verifieringslänk har skickats till din e-postadress. Öppna länken för att bekräfta adressen.') })}>Verifiera e-post</Button><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await refresh(); setMessage('Kontouppgifterna har uppdaterats.') })}>Uppdatera verifieringsstatus</Button></div></div>}<p>Varje vald sida × skärmstorlek × tillstånd är en testenhet. Veckoskanningar och extra skanningar har en gemensam begränsad budget. Inga obegränsade skanningar ingår.</p><div><Button variant="unstyled" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api('/api/account', 'POST', { action: 'logout' }); setData({ account: null }); setJobs([]); setReport(null); setShare(null); setMessage('Du är utloggad.') })}>Logga ut</Button></div></section>
-        <form style={panel} onSubmit={event => { event.preventDefault(); void act(async () => { await api('/api/sites', 'POST', { url: siteUrl }); setSiteUrl(''); await refresh(); setMessage('Webbplatsen är tillagd. Verifiera nu domänens ägarskap.') }) }}><h2 style={{ fontSize: 26, lineHeight: 1.4 }}>Lägg till en webbplats</h2><Label unstyled htmlFor="site-url">Webbplatsens adress</Label><Input unstyled id="site-url" className="input" type="url" placeholder="https://exempel.se" required value={siteUrl} onChange={event => setSiteUrl(event.target.value)} /><div><Button variant="unstyled" type="submit" className="legibly-button" disabled={busy}>Lägg till webbplats</Button></div></form>
-        <section aria-label="Dina webbplatser">{!data.sites?.length && <p>Du har inte lagt till någon webbplats ännu.</p>}{data.sites?.map(site => <SiteEditor key={`${site.id}-${site.verifiedAt}-${site.selectedUrls.join('|')}-${site.viewports.join('|')}-${site.nextScanAt}-${site.scheduleEnabled}-${site.notifications}-${data.account?.emailVerified}`} site={site} emailVerified={data.account?.emailVerified ?? false} pageLimit={data.account?.plan === 'agency' ? 100 : 25} onRefresh={refresh} onError={setError} onMessage={setMessage} onJob={job => setJobs(current => [job, ...current.filter(item => item.id !== job.id)])} />)}</section>
-        {jobs.length > 0 && <section style={panel} aria-labelledby="jobs-title"><h2 id="jobs-title" style={{ fontSize: 26, lineHeight: 1.4 }}>Bakgrundsjobb</h2><ul style={{ paddingLeft: 24 }}>{jobs.map(job => <li key={job.id} style={{ paddingBlock: 8, ...wrap }}><strong>{jobLabels[job.status]}</strong>{job.siteId ? ` · ${data.sites?.find(site => site.id === job.siteId)?.origin || 'Webbplats'}` : ''}{job.error && <p>{job.error}</p>}</li>)}</ul><p>Ett väntande jobb behöver en aktiv bakgrundsprocess. Misslyckade sidtester räknas aldrig som åtgärdade fynd.</p></section>}
-        <section style={panel} aria-labelledby="reports-title"><h2 id="reports-title" style={{ fontSize: 26, lineHeight: 1.4 }}>Sparade rapporter</h2><p>Underlag sparas i högst 90 dagar i förhandsversionen. Du kan ta bort webbplatsen och dess rapporter tidigare.</p>{!data.reports?.length ? <p>Ingen rapport har sparats ännu.</p> : <ul style={{ paddingLeft: 24 }}>{data.reports.map(item => <li key={item.id} style={{ paddingBlock: 12, ...wrap }}><p>{data.sites?.find(site => site.id === item.siteId)?.origin || 'Webbplats'} · {formatDate(item.createdAt)}</p>{item.summary && <p>{item.summary.completed} genomförda sidtester · {item.summary.failedRules} regler med överträdelser · {item.summary.failed} ej genomförda tester</p>}<Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { const result = await api<{ report: ScanReport; changes?: Comparison }>(`/api/reports/${item.id}`); setReport({ id: item.id, ...result }); setShare(null); setMessage('Rapporten visas nedanför listan.') })}>Visa rapport</Button></li>)}</ul>}</section>
-        {report && <section style={panel} aria-label="Vald rapport"><h2 style={{ fontSize: 26, lineHeight: 1.4 }}>Förändringar och delning</h2><ChangeList changes={report.changes} /><p>Delningslänkar ger läsbehörighet till just den här rapporten. Dela endast med personer som får se sidornas tekniska underlag.</p><div style={row}><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { const result = await api<{ url: string; expiresAt: string }>(`/api/reports/${report.id}/share`, 'POST', { action: 'create' }); setShare(result); setMessage('En tidsbegränsad delningslänk har skapats.') })}>Skapa delningslänk</Button><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api(`/api/reports/${report.id}/share`, 'POST', { action: 'revoke' }); setShare(null); setMessage('Rapportens delningslänkar har återkallats.') })}>Återkalla delningslänkar</Button><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" onClick={() => { setReport(null); setShare(null) }}>Stäng rapport</Button></div>{share && <div style={stack}><p style={wrap}><a href={share.url}>{share.url}</a></p><p>Länken löper ut {formatDate(share.expiresAt)}.</p></div>}<ReportView report={report.report} lang="sv" /></section>}
-        <section style={panel}><h2 style={{ fontSize: 26, lineHeight: 1.4 }}>Ta bort konto och underlag</h2><p>Kontoradering tar bort webbplatser, rapporter, jobb och delningslänkar. Åtgärden går inte att ångra.</p>{!deleting ? <div><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" onClick={() => setDeleting(true)}>Jag vill ta bort kontot</Button></div> : <form style={stack} onSubmit={event => { event.preventDefault(); if (window.confirm('Ta bort hela kontot och allt sparat underlag permanent?')) void act(async () => { await api('/api/account', 'POST', { action: 'delete', password: deletePassword }); setData({ account: null }); setDeletePassword(''); setDeleting(false); setJobs([]); setReport(null); setShare(null); setMessage('Kontot och dess underlag har tagits bort.') }) }}><Label unstyled htmlFor="delete-password">Bekräfta med ditt lösenord</Label><Input unstyled id="delete-password" className="input" type="password" autoComplete="current-password" required value={deletePassword} onChange={event => setDeletePassword(event.target.value)} /><div style={row}><Button variant="unstyled" className="legibly-button" type="submit" disabled={busy}>Radera kontot permanent</Button><Button variant="unstyled" type="button" className="legibly-button legibly-button-secondary" onClick={() => { setDeleting(false); setDeletePassword('') }}>Avbryt</Button></div></form>}</section>
+        <section className="workspace-panel" aria-label={workspaceCopy["kontouppgifter"]}><p className="workspace-wrap">{data.account.email} · {['preview', 'trial'].includes(data.account.plan) ? workspaceCopy["provkonto"] : data.account.plan}</p>{data.account.trialEndsAt && <p>{workspaceCopy["provperioden-slutar"]}{formatDate(data.account.trialEndsAt)}.</p>}{data.account.emailVerified ? <p>{workspaceCopy["e-postadressen-ar-verifierad"]}</p> : <div className="workspace-stack"><p>{workspaceCopy["e-postadressen-ar-inte-verifierad-verifiering-kravs-innan-sammanfattningar-"]}</p><div className="workspace-row"><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api('/api/account/verification', 'POST', {}); setMessage(workspaceCopy["en-verifieringslank-har-skickats-till-din-e-postadress-oppna-lanken-for-att"]) })}>{workspaceCopy["verifiera-e-post"]}</Button><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await refresh(); setMessage(workspaceCopy["kontouppgifterna-har-uppdaterats"]) })}>{workspaceCopy["uppdatera-verifieringsstatus"]}</Button></div></div>}<p>{workspaceCopy["varje-vald-sida-skarmstorlek-tillstand-ar-en-testenhet-veckoskanningar-och-"]}</p><div><Button variant="outline" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api('/api/account', 'POST', { action: 'logout' }); setData({ account: null }); setJobs([]); setReport(null); setShare(null); setMessage(workspaceCopy["du-ar-utloggad"]) })}>{workspaceCopy["logga-ut"]}</Button></div></section>
+        <form className="workspace-panel" onSubmit={event => { event.preventDefault(); void act(async () => { await api('/api/sites', 'POST', { url: siteUrl }); setSiteUrl(''); await refresh(); setMessage(workspaceCopy["webbplatsen-ar-tillagd-verifiera-nu-domanens-agarskap"]) }) }}><h2 className="workspace-layout-11">{workspaceCopy["lagg-till-en-webbplats"]}</h2><Label  htmlFor="site-url">{workspaceCopy["webbplatsens-adress"]}</Label><Input  id="site-url" className="input" type="url" placeholder={sharedText["workspace-https-exempel-se"]} required value={siteUrl} onChange={event => setSiteUrl(event.target.value)} /><div><Button variant="default" type="submit" className="legibly-button" disabled={busy}>{workspaceCopy["lagg-till-webbplats"]}</Button></div></form>
+        <section aria-label={workspaceCopy["dina-webbplatser"]}>{!data.sites?.length && <p>{workspaceCopy["du-har-inte-lagt-till-nagon-webbplats-annu"]}</p>}{data.sites?.map(site => <SiteEditor key={`${site.id}-${site.verifiedAt}-${site.selectedUrls.join('|')}-${site.viewports.join('|')}-${site.nextScanAt}-${site.scheduleEnabled}-${site.notifications}-${data.account?.emailVerified}`} site={site} emailVerified={data.account?.emailVerified ?? false} pageLimit={data.account?.plan === 'agency' ? 100 : 25} onRefresh={refresh} onError={setError} onMessage={setMessage} onJob={job => setJobs(current => [job, ...current.filter(item => item.id !== job.id)])} />)}</section>
+        {jobs.length > 0 && <section className="workspace-panel" aria-labelledby="jobs-title"><h2 id="jobs-title" className="workspace-layout-11">{workspaceCopy["bakgrundsjobb"]}</h2><ul className="workspace-layout-8">{jobs.map(job => <li key={job.id} className="workspace-layout-12"><strong>{jobLabels[job.status]}</strong>{job.siteId ? ` · ${data.sites?.find(site => site.id === job.siteId)?.origin || workspaceCopy["webbplats"]}` : ''}{job.error && <p>{job.error}</p>}</li>)}</ul><p>{workspaceCopy["ett-vantande-jobb-behover-en-aktiv-bakgrundsprocess-misslyckade-sidtester-r"]}</p></section>}
+        <section className="workspace-panel" aria-labelledby="reports-title"><h2 id="reports-title" className="workspace-layout-11">{workspaceCopy["sparade-rapporter"]}</h2><p>{workspaceCopy["underlag-sparas-i-hogst-90-dagar-i-forhandsversionen-du-kan-ta-bort-webbpla"]}</p>{!data.reports?.length ? <p>{workspaceCopy["ingen-rapport-har-sparats-annu"]}</p> : <ul className="workspace-layout-8">{data.reports.map(item => <li key={item.id} className="workspace-layout-13"><p>{data.sites?.find(site => site.id === item.siteId)?.origin || workspaceCopy["webbplats"]} · {formatDate(item.createdAt)}</p>{item.summary && <p>{item.summary.completed} {workspaceCopy["genomforda-sidtester"]}{item.summary.failedRules} {workspaceCopy["regler-med-overtradelser"]}{item.summary.failed} {workspaceCopy["ej-genomforda-tester"]}</p>}<Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { const result = await api<{ report: ScanReport; changes?: Comparison }>(`/api/reports/${item.id}`); setReport({ id: item.id, ...result }); setShare(null); setMessage(workspaceCopy["rapporten-visas-nedanfor-listan"]) })}>{workspaceCopy["visa-rapport"]}</Button></li>)}</ul>}</section>
+        {report && <section className="workspace-panel" aria-label={workspaceCopy["vald-rapport"]}><h2 className="workspace-layout-11">{workspaceCopy["forandringar-och-delning"]}</h2><ChangeList changes={report.changes} /><p>{workspaceCopy["delningslankar-ger-lasbehorighet-till-just-den-har-rapporten-dela-endast-me"]}</p><div className="workspace-row"><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { const result = await api<{ url: string; expiresAt: string }>(`/api/reports/${report.id}/share`, 'POST', { action: 'create' }); setShare(result); setMessage(workspaceCopy["en-tidsbegransad-delningslank-har-skapats"]) })}>{workspaceCopy["skapa-delningslank"]}</Button><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" disabled={busy} onClick={() => act(async () => { await api(`/api/reports/${report.id}/share`, 'POST', { action: 'revoke' }); setShare(null); setMessage(workspaceCopy["rapportens-delningslankar-har-aterkallats"]) })}>{workspaceCopy["aterkalla-delningslankar"]}</Button><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" onClick={() => { setReport(null); setShare(null) }}>{workspaceCopy["stang-rapport"]}</Button></div>{share && <div className="workspace-stack"><p className="workspace-wrap"><a href={share.url}>{share.url}</a></p><p>{workspaceCopy["lanken-loper-ut"]}{formatDate(share.expiresAt)}.</p></div>}<ReportView report={report.report} lang="sv" /></section>}
+        <section className="workspace-panel"><h2 className="workspace-layout-11">{workspaceCopy["ta-bort-konto-och-underlag"]}</h2><p>{workspaceCopy["kontoradering-tar-bort-webbplatser-rapporter-jobb-och-delningslankar-atgard"]}</p>{!deleting ? <div><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" onClick={() => setDeleting(true)}>{workspaceCopy["jag-vill-ta-bort-kontot"]}</Button></div> : <form className="workspace-stack" onSubmit={event => { event.preventDefault(); if (window.confirm(workspaceCopy["ta-bort-hela-kontot-och-allt-sparat-underlag-permanent"])) void act(async () => { await api('/api/account', 'POST', { action: 'delete', password: deletePassword }); setData({ account: null }); setDeletePassword(''); setDeleting(false); setJobs([]); setReport(null); setShare(null); setMessage(workspaceCopy["kontot-och-dess-underlag-har-tagits-bort"]) }) }}><Label  htmlFor="delete-password">{workspaceCopy["bekrafta-med-ditt-losenord"]}</Label><Input  id="delete-password" className="input" type="password" autoComplete="current-password" required value={deletePassword} onChange={event => setDeletePassword(event.target.value)} /><div className="workspace-row"><Button variant="default" className="legibly-button" type="submit" disabled={busy}>{workspaceCopy["radera-kontot-permanent"]}</Button><Button variant="outline" type="button" className="legibly-button legibly-button-secondary" onClick={() => { setDeleting(false); setDeletePassword('') }}>{workspaceCopy["avbryt"]}</Button></div></form>}</section>
       </>}
     </div>
   </main>

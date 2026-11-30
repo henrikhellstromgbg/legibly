@@ -1,3 +1,5 @@
+import { sharedText } from '@/lib/i18n/shared-text'
+import { uiCopy } from '@/lib/i18n/ui-copy'
 import { socialMetadata } from '@/lib/social'
 import { headers } from 'next/headers'
 import { permanentRedirect } from 'next/navigation'
@@ -7,7 +9,7 @@ import GuideDirectory from '@/components/GuideDirectory'
 import { ARTICLE_CATEGORIES, articleIndexPath, articlePath, publishedArticles } from '@/lib/articles'
 import { guideReadingMinutes, guideTopic } from '@/lib/guide-directory'
 import { localeForHeaders, publicDomainsReady, siteOrigin } from '@/lib/site'
-import './catalogue-redesign.css'
+import '@/components/ui/catalogue.css'
 
 export type ArticleSearchParams = Record<string, string | string[] | undefined>
 export function articleQuery(values: ArticleSearchParams) {
@@ -18,8 +20,8 @@ export function articleQuery(values: ArticleSearchParams) {
 export async function articleIndexMetadata(): Promise<Metadata> {
   const locale = localeForHeaders(await headers())
   const languages = Object.fromEntries(publicDomainsReady().filter(language => publishedArticles(language).length > 0).map(language => [language, `${siteOrigin(language)}${articleIndexPath(language)}`]))
-  const title = locale === 'sv' ? 'Guider för läsbarhet och tillgänglighet – Legibly' : 'Readability and accessibility guides – Legibly'
-  const description = locale === 'sv' ? 'Praktiska exempel om text, kontrast och webbplatsers tillgänglighet. Tydliga metoder, källor och begränsningar.' : 'Practical examples for writing, contrast and website accessibility. Clear methods, sources and limitations.'
+  const title = uiCopy("articleindex-readability-and-accessibility-guides-legibly", locale === 'sv')
+  const description = uiCopy("articleindex-practical-examples-for-writing-contrast-and-website-accessibility-clear-methods-so", locale === 'sv')
   return { title, description, ...socialMetadata(locale, title, description, articleIndexPath(locale)),
     alternates: { canonical: `${siteOrigin(locale)}${articleIndexPath(locale)}`, languages } }
 }
@@ -32,10 +34,10 @@ export default function ArticleIndex({ locale, initialQuery = '', initialTopic =
   const sv = locale === 'sv', articles = publishedArticles(locale)
   const guides = articles.map(article => ({ id: article.id, path: articlePath(article), title: article.title, description: article.description, category: article.category, minutes: guideReadingMinutes(article) }))
   return <main className="lg-catalogue-page" lang={locale}>
-    <a className="legibly-skip-link" href="#articles">{sv ? 'Till guiderna' : 'Skip to guides'}</a>
-    <section className="lg-catalogue-intro lg-catalogue-container"><h1>{sv ? <>Praktiska <mark className="lg-highlight">guider</mark></> : <>Practical <mark className="lg-highlight">guides</mark></>}</h1><p>{sv ? 'Konkreta förklaringar om text, kontrast och vanliga tillgänglighetsproblem. Läs guiden och prova verktyget.' : 'Practical explanations for writing, contrast and common accessibility issues. Read the guide, then use the tool.'}</p></section>
+    <a className="legibly-skip-link" href="#articles">{uiCopy("articleindex-skip-to-guides", sv)}</a>
+    <section className="lg-catalogue-intro lg-catalogue-container"><h1>{sv ? <>{sharedText["articleindex-praktiska"]}<mark className="lg-highlight">{sharedText["articleindex-guider"]}</mark></> : <>{sharedText["articleindex-practical"]}<mark className="lg-highlight">{sharedText["articleindex-guides"]}</mark></>}</h1><p>{uiCopy("articleindex-practical-explanations-for-writing-contrast-and-common-accessibility-issues-read-t", sv)}</p></section>
     <div id="articles" className="lg-catalogue-main lg-catalogue-container" tabIndex={-1}>
-      {guides.length ? <GuideDirectory categories={ARTICLE_CATEGORIES} guides={guides} locale={locale} initialQuery={initialQuery} initialTopic={initialTopic} /> : <p>{sv ? 'Det finns inga publicerade guider ännu. Utkast visas först när källor och exempel har kontrollerats.' : 'No guides have been published yet. Drafts appear only after sources and examples have been checked.'}</p>}
+      {guides.length ? <GuideDirectory categories={ARTICLE_CATEGORIES} guides={guides} locale={locale} initialQuery={initialQuery} initialTopic={initialTopic} /> : <p>{uiCopy("articleindex-no-guides-have-been-published-yet-drafts-appear-only-after-sources-and-examples-ha", sv)}</p>}
     </div>
   </main>
 }

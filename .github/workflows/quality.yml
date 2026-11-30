@@ -22,6 +22,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run lint
+      - run: npm run lint:ui
       - run: npm run build
       - name: Audit Swedish and English tool copy
         run: npm run lint:copy

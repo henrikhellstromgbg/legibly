@@ -1,4 +1,6 @@
 'use client'
+import { sharedText } from '@/lib/i18n/shared-text'
+import { uiCopy } from '@/lib/i18n/ui-copy'
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -63,16 +65,16 @@ function ScanResult({ url, viewport, lang }: { url: string; viewport: ViewportNa
     }).catch(error => {
       if (controller.signal.aborted) return
       const message = signal.aborted
-        ? (sv ? 'Skanningen tog för lång tid. Försök igen senare.' : 'The scan took too long. Please try again later.')
-        : error instanceof Error ? error.message : (sv ? 'Skanningen kunde inte slutföras.' : 'The scan could not be completed.')
+        ? (uiCopy("results-page-the-scan-took-too-long-please-try-again-later", sv))
+        : error instanceof Error ? error.message : (uiCopy("results-page-the-scan-could-not-be-completed", sv))
       setResult({ status: 'failed', error: message })
     })
     return () => controller.abort()
   }, [url, viewport, sv])
 
   if (result.status === 'completed') return <ReportView report={result.report} lang={lang} />
-  if (result.status === 'failed') return <section className="report-status report-error" role="alert"><h1>{sv ? 'Skanningen kunde inte slutföras' : 'The scan could not be completed'}</h1><p>{result.error}</p><p>{sv ? 'Detta är inget besked om sidans tillgänglighet.' : 'This provides no conclusion about the page’s accessibility.'}</p><Link className="legibly-button legibly-button-secondary" href={`/?lang=${lang}`}>{sv ? 'Försök med en sida igen' : 'Try scanning a page again'}</Link></section>
-  return <section className="report-status" aria-live="polite" aria-busy="true"><span className="scan-spinner" aria-hidden="true" /><h1>{result.message === 'queued' ? (sv ? 'Skanningen väntar på sin tur' : 'Your scan is queued') : (sv ? 'Skannar sidan' : 'Scanning the page')}</h1><p className="report-url">{url}</p><p>{sv ? 'Vi undersöker sidans ursprungliga läge. Inga knappar klickas och inga formulär skickas.' : 'We examine the initial page state. No buttons are clicked and no forms are submitted.'}</p><p className="report-muted">{sv ? 'Det kan ta en stund. Resultat eller ett tydligt fel visas här.' : 'This may take a moment. Results or an explicit error will appear here.'}</p></section>
+  if (result.status === 'failed') return <section className="report-status report-error" role="alert"><h1>{uiCopy("results-page-the-scan-could-not-be-completed-2", sv)}</h1><p>{result.error}</p><p>{uiCopy("results-page-this-provides-no-conclusion-about-the-page-s-accessibility", sv)}</p><Link className="legibly-button legibly-button-secondary" href={`/?lang=${lang}`}>{uiCopy("results-page-try-scanning-a-page-again", sv)}</Link></section>
+  return <section className="report-status" aria-live="polite" aria-busy="true"><span className="scan-spinner" aria-hidden="true" /><h1>{result.message === 'queued' ? (uiCopy("results-page-your-scan-is-queued", sv)) : (uiCopy("results-page-scanning-the-page", sv))}</h1><p className="report-url">{url}</p><p>{uiCopy("results-page-we-examine-the-initial-page-state-no-buttons-are-clicked-and-no-forms-are-submitte", sv)}</p><p className="report-muted">{uiCopy("results-page-this-may-take-a-moment-results-or-an-explicit-error-will-appear-here", sv)}</p></section>
 }
 
 function ResultsContent() {
@@ -81,12 +83,12 @@ function ResultsContent() {
   const viewport = params.get('viewport') === 'mobile' ? 'mobile' : 'desktop'
   const lang = params.get('lang') === 'en' ? 'en' : 'sv'
   return <div lang={lang}>
-    <a className="legibly-skip-link" href="#report-main">{lang === 'sv' ? 'Hoppa till resultat' : 'Skip to results'}</a>
+    <a className="legibly-skip-link" href="#report-main">{uiCopy("results-page-skip-to-results", lang === 'sv')}</a>
 
-    <main id="report-main" className="legibly-shell" tabIndex={-1}>{url ? <ScanResult key={`${url}-${viewport}-${lang}`} url={url} viewport={viewport} lang={lang} /> : <section className="report-status"><h1>{lang === 'sv' ? 'Välj en sida att skanna' : 'Choose a page to scan'}</h1><p>{lang === 'sv' ? 'Ingen webbadress angavs.' : 'No website URL was provided.'}</p><Link className="legibly-button" href={`/?lang=${lang}`}>{lang === 'sv' ? 'Till skanningen' : 'Go to the scanner'}</Link></section>}</main>
+    <main id="report-main" className="legibly-shell" tabIndex={-1}>{url ? <ScanResult key={`${url}-${viewport}-${lang}`} url={url} viewport={viewport} lang={lang} /> : <section className="report-status"><h1>{uiCopy("results-page-choose-a-page-to-scan", lang === 'sv')}</h1><p>{uiCopy("results-page-no-website-url-was-provided", lang === 'sv')}</p><Link className="legibly-button" href={`/?lang=${lang}`}>{uiCopy("results-page-go-to-the-scanner", lang === 'sv')}</Link></section>}</main>
   </div>
 }
 
 export default function ResultsPage() {
-  return <Suspense fallback={<main className="legibly-shell report-status" aria-busy="true"><p role="status">Laddar rapport / Loading report…</p></main>}><ResultsContent /></Suspense>
+  return <Suspense fallback={<main className="legibly-shell report-status" aria-busy="true"><p role="status">{sharedText["results-page-laddar-rapport-loading-report"]}</p></main>}><ResultsContent /></Suspense>
 }

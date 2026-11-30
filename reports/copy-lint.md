@@ -29,6 +29,7 @@ Mode: enforced.
 | sv/tools/frequency (settings) | 21.7 | 64.7 | 5.9 | 9 | OK |
 | sv/tools/compare (empty) | 22.1 | 71.3 | 4.9 | 7 | OK |
 | sv/tools/compare (example) | 22.3 | 75.3 | 4.3 | 9 | OK |
+| sv/tools/compare (settings) | 22.3 | 75.3 | 4.3 | 9 | OK |
 | sv/tools/case-converter (empty) | 32.6 | 49.0 | 8.0 | 12 | OK |
 | sv/tools/case-converter (example) | 32.6 | 49.0 | 8.0 | 12 | OK |
 | sv/tools/case-converter (settings) | 32.6 | 49.0 | 8.0 | 12 | OK |
@@ -67,7 +68,7 @@ Mode: enforced.
 | sv/tools/text-spacing (empty) | 37.3 | 57.1 | 6.9 | 7 | OK |
 | sv/tools/testing-checklist (empty) | 30.0 | 57.7 | 6.2 | 5 | OK |
 | sv/tools/accessibility-information (empty) | 32.0 | 43.9 | 8.8 | 13 | OK |
-| sv/tools/accessibility-information (settings) | 31.6 | 45.9 | 8.6 | 13 | OK |
+| sv/tools/accessibility-information (settings) | 31.6 | 45.9 | 8.6 | 24 | OK |
 | en/tools (empty) | 20.2 | 92.6 | 2.2 | 11 | OK |
 | en/tools/word-counter (empty) | 28.4 | 84.9 | 3.2 | 8 | OK |
 | en/tools/word-counter (example) | 28.4 | 84.9 | 3.2 | 10 | OK |
@@ -91,6 +92,7 @@ Mode: enforced.
 | en/tools/frequency (settings) | 21.7 | 98.5 | 1.2 | 9 | OK |
 | en/tools/compare (empty) | 21.3 | 99.0 | 1.2 | 9 | OK |
 | en/tools/compare (example) | 25.3 | 90.3 | 2.3 | 11 | OK |
+| en/tools/compare (settings) | 25.3 | 90.3 | 2.3 | 11 | OK |
 | en/tools/case-converter (empty) | 31.7 | 81.6 | 3.5 | 13 | OK |
 | en/tools/case-converter (example) | 31.7 | 81.6 | 3.5 | 13 | OK |
 | en/tools/case-converter (settings) | 31.7 | 81.6 | 3.5 | 13 | OK |
@@ -129,7 +131,7 @@ Mode: enforced.
 | en/tools/text-spacing (empty) | 14.2 | 96.1 | 1.5 | 7 | OK |
 | en/tools/testing-checklist (empty) | 23.7 | 82.9 | 2.8 | 6 | OK |
 | en/tools/accessibility-information (empty) | 25.3 | 77.4 | 4.0 | 14 | OK |
-| en/tools/accessibility-information (settings) | 29.2 | 74.2 | 4.6 | 14 | OK |
+| en/tools/accessibility-information (settings) | 29.2 | 74.2 | 4.6 | 27 | OK |
 
 ## Examples to revise
 

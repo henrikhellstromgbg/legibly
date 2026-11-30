@@ -1,3 +1,4 @@
+import { sharedText } from '@/lib/i18n/shared-text'
 import { notFound } from 'next/navigation'
 import ReportView from '@/components/ReportView'
 import { getStore } from '@/lib/store'
@@ -8,5 +9,5 @@ export default async function Share({params}:{params:Promise<{token:string}>}){
  const {token}=await params
  const saved=await getStore().readShare(token)
  if(!saved)notFound()
- return <main className="legibly-content legibly-stack"><h1>Delad rapport / Shared report</h1><p>Den som har länken kan läsa denna rapport fram till länkens utgång. Anyone with this link can read the report until it expires.</p><ReportView report={saved.report} lang="sv"/></main>
+ return <main className="legibly-content legibly-stack"><h1>{sharedText["share-token-page-delad-rapport-shared-report"]}</h1><p>{sharedText["share-token-page-den-som-har-l-nken-kan-l-sa-denna-rapport-fram-till-l-nkens-utg-ng-a"]}</p><ReportView report={saved.report} lang="sv"/></main>
 }

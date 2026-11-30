@@ -39,7 +39,8 @@ test('missing page inventory shows a real retry and preserves the captured URL i
           void request.continue({ headers })
         }
       })
-      await page.goto(`${origin}/tools/heading-outline?lang=${lang}`, { waitUntil: 'networkidle0' })
+      await page.goto(`${origin}/tools/heading-outline?lang=${lang}`, { waitUntil: 'domcontentloaded' })
+      await page.waitForSelector('#website-url')
       await page.type('#website-url', pageScan.url)
       await page.click('.tool-website form button:not([type])')
       await page.waitForSelector('.report-notice [role=alert]')

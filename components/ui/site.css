@@ -55,10 +55,12 @@
 :root { --lg-font: var(--font-atkinson), 'Atkinson Hyperlegible', system-ui, sans-serif; --font-sans: var(--lg-font); --font-mono: var(--lg-font-mono); --color-link: var(--lg-action); --color-border: var(--lg-line); --color-neutral-900: var(--lg-ink); --color-neutral-700: var(--lg-text-strong); --color-neutral-500: var(--lg-text-muted); }
 body { background: var(--lg-ground); color: var(--lg-ink); font: var(--lg-body); }
 button,input,select,textarea { font-family: inherit; }
-a { color: var(--lg-action); text-underline-offset: 3px; }
-a:hover { color: var(--lg-action-hover); }
+@layer base {
+  a { color: var(--lg-action); text-underline-offset: 3px; }
+  a:hover { color: var(--lg-action-hover); }
+}
 :where(a,button,input,select,textarea,summary):focus-visible { outline: 3px solid var(--lg-action); outline-offset: 2px; box-shadow: none; }
-:where(button,summary,select) { min-height: 44px; }
+:where(button:not([role="radio"]):not([role="checkbox"]),summary,select) { min-height: 44px; }
 h1,h2,h3 { color: var(--lg-ink); font-weight: 700; }
 #legibly-main { min-width: 0; outline: none; }
 .lg-container { max-width: var(--lg-container); margin-inline: auto; padding-inline: var(--lg-gutter); }
@@ -89,7 +91,7 @@ h1,h2,h3 { color: var(--lg-ink); font-weight: 700; }
 .input::placeholder { color: var(--lg-text-subtle); }
 .tool-panel,.tool-card { border-color: var(--lg-line); border-radius: var(--lg-radius-lg); background: var(--lg-surface); }
 .tool-muted,.report-muted,.tool-description { color: var(--lg-text-muted); }
-.editorial a { color: var(--lg-action); text-decoration: underline; }
+.editorial a:not([data-slot="button"]) { color: var(--lg-action); text-decoration: underline; }
 .lg-intro { padding-block: 56px 32px; }
 .lg-intro h1 { font: var(--lg-h1); letter-spacing: -.02em; margin: 0; }
 .lg-intro p { max-width: 640px; margin-top: 12px; font: var(--lg-body-lg); color: var(--lg-text-muted); }
@@ -187,7 +189,6 @@ a.lg-card:hover { border-color: var(--lg-action); }
 .lg-how-grid .lg-steps { margin-top: 32px; gap: 48px; }
 .lg-how-grid .lg-steps li { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; align-content: start; }
 .lg-how-grid .lg-step-number { display: inline-flex; align-items: center; justify-content: center; grid-row: span 2; width: 40px; height: 40px; border-radius: var(--lg-pill); color: var(--lg-ink); background: var(--lg-highlight); font-size: 19px; margin: 0; }
-.lg-home-price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
 .lg-mini-headings { font-size: 18px; }
 .lg-mini-headings > span:nth-child(even) { color: var(--lg-text-subtle); }
 .lg-mini-picture { width: 96px; height: 64px; background: var(--lg-line); border-radius: var(--lg-radius-sm); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
@@ -198,7 +199,7 @@ a.lg-card:hover { border-color: var(--lg-action); }
 .lg-mini-link { font-weight: 400; color: var(--lg-action); }
 .lg-mini-text { gap: 16px; font-size: 36px; }
 
-@media(max-width:760px) { .lg-home-price-grid { grid-template-columns: 1fr; } .lg-how-grid .lg-steps { gap: 24px; } }
+@media(max-width:760px) { .lg-how-grid .lg-steps { gap: 24px; } }
 
 /* Compact optional-analytics notice; consent behavior stays in Analytics. */
 .legibly-consent-banner { position: fixed; z-index: 50; left: 16px; bottom: 16px; width: min(440px, calc(100% - 32px)); padding: 12px 16px; border: 1px solid var(--lg-line); border-radius: 4px; background: var(--lg-surface); color: var(--lg-text-strong); box-shadow: 0 2px 12px #0000000a; font-size: 14px; line-height: 20px; }
@@ -206,11 +207,11 @@ a.lg-card:hover { border-color: var(--lg-action); }
 .legibly-consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .legibly-consent-actions button { min-height: 40px; padding: 4px 10px; border: 1px solid var(--lg-input-border); border-radius: 4px; background: var(--lg-surface); color: var(--lg-ink); font-size: 13px; line-height: 20px; font-weight: 400; cursor: pointer; }
 .legibly-consent-actions button:hover { background: var(--lg-tint); }
-.legibly-consent-preview { margin: 6px 0 0; font-size: 12px; line-height: 18px; color: var(--lg-text-muted); }
-.legibly-consent-settings { min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--lg-action); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.legibly-consent-controls { display: contents; }
+.legibly-consent-settings { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--lg-text-muted); font: inherit; font-weight: 400; text-decoration: none; cursor: pointer; }
 
-.legibly-consent-actions button:first-child { background: #000; border-color: #000; color: #fff; }
-.legibly-consent-actions button:first-child:hover { background: #222; border-color: #222; }
+.legibly-consent-actions button:first-child { background: var(--color-black); border-color: var(--color-black); color: var(--lg-surface); }
+.legibly-consent-actions button:first-child:hover { background: var(--lg-ink); border-color: var(--lg-ink); }
 
 /* shadcn's semantic tokens use the existing Legibly palette. */
 :root {
@@ -224,14 +225,16 @@ a.lg-card:hover { border-color: var(--lg-action); }
   --destructive: var(--lg-critical); --destructive-foreground: var(--lg-surface);
   --border: var(--lg-line); --input: var(--lg-input-border); --ring: var(--lg-action); --radius: var(--lg-radius);
 }
-@theme inline {
-  --color-background: var(--background); --color-foreground: var(--foreground);
-  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive); --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
-}
+
+
+/* The label provides the touch target; the actual Radix indicator stays circular. */
+[data-slot="radio-group-item"], [data-slot="checkbox"] { min-height: 0; }
+.legibly-consent-spacer { height: 210px; flex-basis: 100%; }
+
+.ui-section-action { display: flex; justify-content: center; margin-top: var(--space-8); }
+.lg-skeleton-line-short { width: 80%; }
+.lg-skeleton-image-compact { height: var(--space-16); }
+:root { --lg-shadow-clickable: 0 1px 3px rgb(23 33 43 / 4%), 0 6px 18px rgb(23 33 43 / 4%); }
+:where(a.lg-card, a.lg-tool-card, a.lg-featured-guide, a[data-slot="card"]) { box-shadow: var(--lg-shadow-clickable); }
+
+.lg-card:not(:hover):not(:focus-visible), .lg-tool-card:not(:hover):not(:focus-visible), .lg-featured-guide:not(:hover):not(:focus-visible) { border-color: var(--lg-line-soft); }

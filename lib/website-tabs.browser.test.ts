@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import puppeteer from 'puppeteer-core'
+import puppeteer, { type Page } from 'puppeteer-core'
+import { ANALYTICS_CONSENT_COOKIE } from './analytics.ts'
 import { createReport } from './report.ts'
 import { VIEWPORTS, type PageScan } from './scan-types.ts'
 import type { PageInspection } from './page-inspection.ts'
@@ -20,11 +21,22 @@ const pageScan: PageScan = {
 const report = createReport([pageScan])
 const routes = ['heading-outline', 'image-alternatives', 'link-text', 'form-labels', 'page-metadata', 'page-readability', 'broken-links']
 
+async function openReadabilityView(page: Page) {
+  const trigger = '.lg-scan-audit-tools [data-slot=collapsible-trigger]'
+  const radio = '.audit-tool-picker [role=radio][data-value="page-readability"]'
+  await page.waitForSelector(trigger, { visible: true })
+  if (await page.$eval(trigger, node => node.getAttribute('aria-expanded')) !== 'true') await page.locator(trigger).click()
+  await page.waitForSelector(radio, { visible: true })
+  await page.locator(radio).click()
+  await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute('aria-checked') === 'true', {}, radio)
+}
+
 test('seven website landings share a report and hand the URL to the scanner only in memory', { skip: !origin }, async () => {
   const browser = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true })
   try {
     for (const lang of ['sv', 'en']) for (const width of [390, 1280]) {
       const context = await browser.createBrowserContext(), page = await context.newPage()
+      await context.setCookie({ name: ANALYTICS_CONSENT_COOKIE, value: 'denied', domain: new URL(origin!).hostname, path: '/', sameSite: 'Lax' })
       let starts = 0, linkChecks = 0
       const documentUrls: string[] = []
       await page.setViewport({ width, height: 844 })
@@ -45,8 +57,12 @@ test('seven website landings share a report and hand the URL to the scanner only
         }
       })
       await page.goto(`${origin}/tools/heading-outline?lang=${lang}`, { waitUntil: 'networkidle0' })
+      await page.waitForSelector('#website-url')
       await page.type('#website-url', pageScan.url)
-      await page.click('.tool-website form button:not([type])')
+      await Promise.all([
+        page.waitForResponse(response => new URL(response.url()).pathname === '/api/scan' && response.request().method() === 'POST'),
+        page.locator('.tool-website form button:not([type])').click(),
+      ])
       await page.waitForSelector('.tool-website table')
       for (const route of routes) {
         await page.click(`.website-tool-tabs a[href="/tools/${route}"]`)
@@ -56,9 +72,10 @@ test('seven website landings share a report and hand the URL to the scanner only
         assert.equal(starts, 1, 'tab navigation must not create a new scan')
         assert.equal(linkChecks, 0, 'link checking is an explicit separate action')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
-        assert.equal(await page.$('.tool-website .tool-method[open]'), null)
+        assert.equal(await page.$('.tool-website .tool-method [data-slot=accordion-trigger][aria-expanded=true]'), null)
       }
-      await page.click('.tool-website input[type="checkbox"]')
+      await page.locator('.tool-website [role=checkbox]').click()
+      await page.waitForFunction(() => document.querySelector('.tool-website [role=checkbox]')?.getAttribute('aria-checked') === 'true')
       await page.evaluate(label => {
         const button = [...document.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === label)
         if (!button) throw new Error('Missing link-check action')
@@ -83,6 +100,7 @@ test('starting a new scan clears the old cache and pending route tabs cannot aba
   try {
     for (const lang of ['sv', 'en']) {
       const context = await browser.createBrowserContext(), page = await context.newPage()
+      await context.setCookie({ name: ANALYTICS_CONSENT_COOKIE, value: 'denied', domain: new URL(origin!).hostname, path: '/', sameSite: 'Lax' })
       let starts = 0, failSecond = false
       await page.setRequestInterception(true)
       page.on('request', request => {
@@ -102,11 +120,18 @@ test('starting a new scan clears the old cache and pending route tabs cannot aba
         }
       })
       await page.goto(`${origin}/tools/heading-outline?lang=${lang}`, { waitUntil: 'networkidle0' })
+      await page.waitForSelector('#website-url')
       await page.type('#website-url', pageScan.url)
-      await page.click('.tool-website form button:not([type])')
+      await Promise.all([
+        page.waitForResponse(response => new URL(response.url()).pathname === '/api/scan' && response.request().method() === 'POST'),
+        page.locator('.tool-website form button:not([type])').click(),
+      ])
       await page.waitForSelector('.tool-website table')
       await page.locator('#website-url').fill('https://example.com/second')
-      await page.click('.tool-website form button:not([type])')
+      await Promise.all([
+        page.waitForResponse(response => new URL(response.url()).pathname === '/api/scan' && response.request().method() === 'POST'),
+        page.locator('.tool-website form button:not([type])').click(),
+      ])
       await page.waitForSelector('.website-tool-tabs a[aria-disabled=true]')
       assert.equal(await page.$('.tool-website table'), null)
       const tab = '.website-tool-tabs a[href="/tools/image-alternatives"]'
@@ -134,6 +159,7 @@ test('a provided private report with empty extracted text never borrows text fro
   try {
     for (const lang of ['sv', 'en']) {
       const context = await browser.createBrowserContext(), page = await context.newPage()
+      await context.setCookie({ name: ANALYTICS_CONSENT_COOKIE, value: 'denied', domain: new URL(origin!).hostname, path: '/', sameSite: 'Lax' })
       const tokenA = 'fixture-access-token-aaaaaaaa', tokenB = 'fixture-access-token-bbbbbbbb'
       const emptyReport = createReport([{ ...pageScan, url: 'https://example.com/empty', finalUrl: 'https://example.com/empty', inspection: { ...inventory, mainText: '' } }])
       let starts = 0
@@ -151,13 +177,12 @@ test('a provided private report with empty extracted text never borrows text fro
         }
       })
       await page.goto(`${origin}/report/memory-fixture?lang=${lang}#${new URLSearchParams({ token: tokenA, url: pageScan.url, viewport: 'desktop' })}`, { waitUntil: 'networkidle0' })
-      await page.waitForSelector('.lg-scan-audit-tools')
-      await page.click('.lg-scan-audit-tools > summary')
-      await page.click('.audit-tool-picker input[value="page-readability"]')
+      await openReadabilityView(page)
       await page.waitForFunction(expected => document.querySelector<HTMLTextAreaElement>('.tool-website textarea')?.value === expected, {}, inventory.mainText)
       await page.evaluate(fragment => { location.hash = fragment }, new URLSearchParams({ token: tokenB, url: 'https://example.com/empty', viewport: 'desktop' }).toString())
+      await page.waitForFunction(() => document.querySelector('.lg-report-intro h1')?.textContent?.includes('example.com/empty'))
+      await openReadabilityView(page)
       await page.waitForFunction(() => document.querySelector('.tool-website .report-metadata')?.textContent?.includes('https://example.com/empty'))
-      await page.click('.audit-tool-picker input[value="page-readability"]')
       await page.waitForSelector('.tool-website textarea')
       assert.equal(await page.$eval('.tool-website textarea', node => (node as HTMLTextAreaElement).value), '')
       assert.equal(starts, 0, 'opening another existing report never starts a scan')
@@ -171,6 +196,7 @@ test('the website example fills only this host’s demo URL and never starts a s
   try {
     for (const lang of ['sv', 'en']) {
       const context = await browser.createBrowserContext(), page = await context.newPage()
+      await context.setCookie({ name: ANALYTICS_CONSENT_COOKIE, value: 'denied', domain: new URL(origin!).hostname, path: '/', sameSite: 'Lax' })
       let starts = 0
       await page.setRequestInterception(true)
       page.on('request', request => {
@@ -185,6 +211,7 @@ test('the website example fills only this host’s demo URL and never starts a s
         }
       })
       await page.goto(`${origin}/tools/heading-outline?lang=${lang}`, { waitUntil: 'networkidle0' })
+      await page.waitForSelector('#website-url')
       assert.equal(await page.$('.tool-website form [role=status]'), null, 'demo notice is not shown before choosing the example')
       await page.evaluate(label => {
         const button = [...document.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent === label)

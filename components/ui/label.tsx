@@ -1,8 +1,25 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "@/lib/utils"
-export type LabelProps = React.ComponentProps<"label"> & { unstyled?: boolean }
-const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
-  ({ className, unstyled = false, ...props }, ref) => <label ref={ref} data-slot="label" className={cn(!unstyled && "text-base font-bold leading-6", className)} {...props} />
-)
-Label.displayName = "Label"
+import { Label as LabelPrimitive } from "radix-ui"
+
+function Label({
+
+  className,
+  ...props
+}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+
+  return (
+    <LabelPrimitive.Root
+      data-slot="label"
+      className={cn(
+        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export { Label }

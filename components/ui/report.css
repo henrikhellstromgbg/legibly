@@ -32,10 +32,6 @@
 .lg-report-tiles + p { margin-top: 12px; }
 .lg-report-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 32px; }
 .lg-report-areas ul { display: grid; list-style: none; padding: 0; gap: 4px; }
-.lg-report-areas button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: var(--lg-control-h); padding: 12px 16px; border: 0; border-radius: var(--lg-radius); background: transparent; color: var(--lg-text-strong); font: inherit; text-align: left; cursor: pointer; }
-.lg-report-areas button:hover { background: var(--lg-surface-sunken); }
-.lg-report-areas button[aria-pressed='true'] { background: var(--lg-tint); color: var(--lg-action-hover); font-weight: 700; }
-.lg-report-areas button span:last-child { font-variant-numeric: tabular-nums; }
 .lg-report-issues { display: grid; gap: 16px; min-width: 0; }
 .lg-report .lg-report-section-heading { font: var(--lg-h3); }
 .lg-report-issue { min-width: 0; padding: 24px; background: var(--lg-surface); border: 1px solid var(--lg-line); border-radius: var(--lg-radius-lg); }

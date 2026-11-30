@@ -77,9 +77,15 @@ try {
       if(/^(Så |How |Teknisk|Technical)/i.test(label)||details.closest('[data-copy-exclude]'))continue
       details.open=true;count++
      }
+     for(const trigger of document.querySelectorAll('#tool-input [data-slot=collapsible-trigger], #tool-input [data-slot=accordion-trigger]')) {
+      const label=trigger.textContent.trim()
+      if(/^(Så |How |Teknisk|Technical)/i.test(label)||trigger.closest('[data-copy-exclude]')||trigger.getAttribute('aria-expanded')==='true'||!trigger.getClientRects().length)continue
+      trigger.click();count++
+     }
      return count
     })
     if(!opened)continue
+    await new Promise(resolve=>setTimeout(resolve,250))
    }
    if(state==='example') {
     const used=await page.evaluate(()=>{const button=[...document.querySelectorAll('#tool-input button')].find(el=>/^(Visa exempel|Prova ett exempel|Show example|Try an example)$/.test(el.textContent.trim()));if(!button)return false;button.click();return true})

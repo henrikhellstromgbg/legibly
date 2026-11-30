@@ -1,17 +1,93 @@
 import * as React from "react"
+import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
-type CardProps = React.ComponentProps<"div"> & { unstyled?: boolean }
-const Card = React.forwardRef<HTMLDivElement, CardProps>(({ className, unstyled = false, ...props }, ref) => <div ref={ref} data-slot="card" className={cn(!unstyled && "rounded-xl border border-[var(--lg-line)] bg-[var(--lg-surface)] text-[var(--lg-ink)]", className)} {...props} />)
-Card.displayName = "Card"
-const CardHeader = React.forwardRef<HTMLDivElement, CardProps>(({ className, unstyled = false, ...props }, ref) => <div ref={ref} data-slot="card-header" className={cn(!unstyled && "flex flex-col gap-1.5 p-6", className)} {...props} />)
-CardHeader.displayName = "CardHeader"
-const CardTitle = React.forwardRef<HTMLDivElement, CardProps>(({ className, unstyled = false, ...props }, ref) => <div ref={ref} data-slot="card-title" className={cn(!unstyled && "font-bold leading-6", className)} {...props} />)
-CardTitle.displayName = "CardTitle"
-const CardDescription = React.forwardRef<HTMLDivElement, CardProps>(({ className, unstyled = false, ...props }, ref) => <div ref={ref} data-slot="card-description" className={cn(!unstyled && "text-sm text-[var(--lg-text-muted)]", className)} {...props} />)
-CardDescription.displayName = "CardDescription"
-const CardContent = React.forwardRef<HTMLDivElement, CardProps>(({ className, unstyled = false, ...props }, ref) => <div ref={ref} data-slot="card-content" className={cn(!unstyled && "p-6 pt-0", className)} {...props} />)
-CardContent.displayName = "CardContent"
-const CardFooter = React.forwardRef<HTMLDivElement, CardProps>(({ className, unstyled = false, ...props }, ref) => <div ref={ref} data-slot="card-footer" className={cn(!unstyled && "flex items-center gap-2 p-6 pt-0", className)} {...props} />)
-CardFooter.displayName = "CardFooter"
-export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
+function Card({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "div"
+  return (
+    <Comp
+      data-slot="card"
+      className={cn(
+        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-header"
+      className={cn(
+        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-title"
+      className={cn("leading-none font-semibold", className)}
+      {...props}
+    />
+  )
+}
+
+function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-description"
+      className={cn("text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-action"
+      className={cn(
+        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function CardContent({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-content"
+      className={cn("px-6", className)}
+      {...props}
+    />
+  )
+}
+
+function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card-footer"
+      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  Card,
+  CardHeader,
+  CardFooter,
+  CardTitle,
+  CardAction,
+  CardDescription,
+  CardContent,
+}

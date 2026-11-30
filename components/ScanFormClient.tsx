@@ -1,12 +1,15 @@
 'use client'
+import { uiCopy } from '@/lib/i18n/ui-copy'
 
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import '@/components/ui/scan-controls.css'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 
 import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import type { ViewportName } from '@/lib/scan-types'
+import { VIEWPORTS, type ViewportName } from '@/lib/scan-types'
 
 export default function ScanFormClient({ lang = 'sv' }: { lang?: 'sv' | 'en' }) {
   const [url, setUrl] = useState('')
@@ -28,20 +31,20 @@ export default function ScanFormClient({ lang = 'sv' }: { lang?: 'sv' | 'en' }) 
       setLoading(true)
       router.push(`/results?${new URLSearchParams({ url: target.href, viewport, lang })}`)
     } catch {
-      setError(sv ? 'Ange en giltig HTTP- eller HTTPS-adress utan inloggningsuppgifter.' : 'Enter a valid HTTP or HTTPS URL without login credentials.')
+      setError(uiCopy("scanformclient-enter-a-valid-http-or-https-url-without-login-credentials", sv))
       setLoading(false)
     }
   }
 
   return <form className="scan-form" action="/results" method="get" onSubmit={handleSubmit}>
-    <Input unstyled type="hidden" name="lang" value={lang} />
-    <Label unstyled htmlFor={inputId}>{sv ? 'Sidans webbadress' : 'Page URL'}</Label>
+    <Input  type="hidden" name="lang" value={lang} />
+    <Label  htmlFor={inputId}>{uiCopy("scanformclient-page-url", sv)}</Label>
     <div className="scan-form-row">
-      <Input unstyled id={inputId} className="scan-url-input" type="text" inputMode="url" name="url" required maxLength={2048} placeholder="https://example.com" value={url} onChange={event => setUrl(event.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!error} aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ''}`} />
-      <Button variant="unstyled" type="submit" className="legibly-button" disabled={loading}>{loading ? (sv ? 'Öppnar skanning…' : 'Opening scan…') : (sv ? 'Skanna sidan' : 'Scan page')}</Button>
+      <Input  id={inputId} className="scan-url-input" type="text" inputMode="url" name="url" required maxLength={2048} value={url} onChange={event => setUrl(event.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={!!error} aria-describedby={`${inputId}-hint${error ? ` ${inputId}-error` : ''}`} />
+      <Button variant="default" type="submit" className="legibly-button" disabled={loading}>{loading ? (uiCopy("scanformclient-opening-scan", sv)) : (uiCopy("scanformclient-scan-page", sv))}</Button>
     </div>
-    <fieldset className="scan-viewport"><legend>{sv ? 'Skärmstorlek för testet' : 'Viewport to test'}</legend>{(['desktop', 'mobile'] as const).map(value => <Label unstyled key={value}><Input unstyled type="radio" name="viewport" value={value} checked={viewport === value} onChange={() => setViewport(value)} /><span>{value === 'desktop' ? (sv ? 'Dator · 1280 × 800' : 'Desktop · 1280 × 800') : (sv ? 'Mobil · 390 × 844' : 'Mobile · 390 × 844')}</span></Label>)}</fieldset>
-    <p id={`${inputId}-hint`} className="scan-form-hint">{sv ? 'En offentlig sida, i ursprungligt läge. Ingen e-postadress behövs. Läsbehörig skanning utan formulärinlämning.' : 'One public page in its initial state. No email address needed. Read-only scanning without form submissions.'}</p>
+    <fieldset className="scan-viewport"><legend id={`${inputId}-viewport`}>{uiCopy("scanformclient-viewport-to-test", sv)}</legend><RadioGroup className="scan-viewport-options" name="viewport" value={viewport} onValueChange={value => setViewport(value as ViewportName)} aria-labelledby={`${inputId}-viewport`}>{(['desktop', 'mobile'] as const).map(value => <Label className="scan-viewport-option" key={value} htmlFor={`${inputId}-${value}`}><RadioGroupItem id={`${inputId}-${value}`} value={value} /><span>{uiCopy(value === 'desktop' ? "scanlauncher-desktop" : "scanlauncher-mobile", sv)} · {VIEWPORTS[value].width} × {VIEWPORTS[value].height}</span></Label>)}</RadioGroup></fieldset>
+    <p id={`${inputId}-hint`} className="scan-form-hint">{uiCopy("scanformclient-one-public-page-in-its-initial-state-no-email-address-needed-read-only-scanning-", sv)}</p>
     {error && <p id={`${inputId}-error`} className="scan-form-error" role="alert">{error}</p>}
   </form>
 }

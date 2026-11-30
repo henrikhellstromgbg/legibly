@@ -1,4 +1,5 @@
 'use client'
+import { uiCopy } from '@/lib/i18n/ui-copy'
 import { Button } from '@/components/ui/button'
 
 import Link from 'next/link'
@@ -91,16 +92,15 @@ export default function Analytics({ measurementId, enabled, initialConsent, arti
     }
     requestAnimationFrame(() => settingsButton.current?.focus())
   }
-  return <div lang={lang} style={{ maxWidth: 1120, margin: '0 auto', padding: '16px', color: '#333', fontSize: 14 }}>
-    <Button variant="unstyled" ref={settingsButton} type="button" className="legibly-consent-settings" aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'legibly-analytics-consent' : undefined} onClick={() => setSettingsOpen(open => !open)}>{sv ? 'Analysinställningar' : 'Analytics settings'}</Button>
+  return <div lang={lang} className="legibly-consent-controls">
+    <Button variant="ghost" ref={settingsButton} type="button" className="legibly-consent-settings" aria-expanded={settingsOpen} aria-controls={settingsOpen ? 'legibly-analytics-consent' : undefined} onClick={() => setSettingsOpen(open => !open)}>{uiCopy("analytics-cookie-settings", sv)}</Button>
     {settingsOpen && <>
-      <div ref={spacer} aria-hidden="true" style={{ height: 210 }} />
-      <section ref={banner} id="legibly-analytics-consent" aria-label={sv ? 'Valfri besöksanalys' : 'Optional traffic analytics'} className="legibly-consent-banner">
-        <p className="legibly-consent-copy">{sv ? 'Vi använder Google Analytics om du godkänner analyscookies. ' : 'We use Google Analytics if you accept analytics cookies. '}<Link href="/privacy">{sv ? 'Läs mer' : 'Learn more'}</Link>.</p>
-        <div className="legibly-consent-actions"><Button variant="unstyled" type="button" onClick={() => choose('granted')}>{sv ? 'Tillåt analys' : 'Accept analytics'}</Button><Button variant="unstyled" type="button" onClick={() => choose('denied')}>{sv ? 'Avvisa analys' : 'Reject analytics'}</Button></div>
-        {previewOnly && <p className="legibly-consent-preview">{sv ? 'Förhandsvisning: ingen besöksdata skickas.' : 'Preview: no visitor data is sent.'}</p>}
+      <div ref={spacer} aria-hidden="true" className="legibly-consent-spacer" />
+      <section ref={banner} id="legibly-analytics-consent" aria-label={uiCopy("analytics-optional-traffic-analytics", sv)} className="legibly-consent-banner">
+        <p className="legibly-consent-copy">{uiCopy("analytics-we-use-google-analytics-if-you-accept-analytics-cookies", sv)}<Link href="/privacy">{uiCopy("analytics-learn-more", sv)}</Link>.</p>
+        <div className="legibly-consent-actions"><Button variant="dark" size="sm" type="button" onClick={() => choose('granted')}>{uiCopy("analytics-accept-analytics", sv)}</Button><Button variant="outline" size="sm" type="button" onClick={() => choose('denied')}>{uiCopy("analytics-reject-analytics", sv)}</Button></div>
       </section>
     </>}
-    <span className="sr-only" role="status">{previewOnly && consent !== 'unknown' ? (sv ? 'Ditt val är sparat. Ingen besöksdata skickas.' : 'Your choice is saved. No visitor data is sent.') : consent === 'denied' ? (sv ? 'Besöksanalys är avstängd.' : 'Traffic analytics is off.') : consent === 'granted' ? (sv ? 'Besöksanalys är tillåten.' : 'Traffic analytics is allowed.') : ''}</span>
+    <span className="sr-only" role="status">{previewOnly && consent !== 'unknown' ? (uiCopy("analytics-your-choice-is-saved-no-visitor-data-is-sent", sv)) : consent === 'denied' ? (uiCopy("analytics-traffic-analytics-is-off", sv)) : consent === 'granted' ? (uiCopy("analytics-traffic-analytics-is-allowed", sv)) : ''}</span>
   </div>
 }
