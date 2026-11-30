@@ -281,7 +281,7 @@
 .tool-transform-options label {
   max-width: var(--text-settings-width);
 }
-.tool-transform-small-field > input {
+.tool-transform-small-field > [data-slot="input"] {
   width: var(--text-number-width);
   max-width: 100%;
 }
@@ -409,18 +409,20 @@
 }
 .ui-text-checkbox {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  padding-block: var(--space-2);
   gap: var(--space-3);
   min-height: var(--text-control-height);
 }
 .ui-text-checkbox > [data-slot="checkbox"] {
+  margin-top: var(--space-1);
   min-height: var(--text-check-size);
   height: var(--text-check-size);
   width: var(--text-check-size);
 }
 .ui-text-checkbox > label {
-  min-height: var(--text-control-height);
-  align-content: center;
+  min-height: 0;
+  align-items: flex-start;
   line-height: var(--text-stat-leading);
 }
 .ui-text-suggestion-list {
@@ -463,8 +465,11 @@
 .ui-text-disclosure-trigger[data-state="open"] > svg {
   transform: rotate(180deg);
 }
+.ui-text-disclosure,
 .ui-text-disclosure > [data-text-disclosure-content] {
   min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .ui-text-select,
 .tool-text-settings input {
@@ -528,7 +533,7 @@
   --text-highlight-leading: 1.8;
   --text-marker-width: 3px;
   --text-stat-width: 8.125rem;
-  --text-small-font: 0.875rem;
+  --text-small-font: var(--font-size-body);
   --text-stat-font: 1.625rem;
   --text-stat-leading: 1.5;
   --text-control-height: 2.75rem;
@@ -572,4 +577,9 @@
 
 .tool-text-settings > [data-slot="label"] {
   max-width: var(--text-settings-width);
+}
+
+.tool-text-method {
+  max-width: var(--container-narrow);
+  min-width: 0;
 }

@@ -3,6 +3,7 @@ import { uiCopy } from "@/lib/i18n/ui-copy";
 import { CONTACT_EMAIL, SITE_ROUTES, siteOrigin, siteRoute } from "@/lib/site";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -120,17 +121,23 @@ export function SiteFooter(props: Props & { children?: ReactNode }) {
     <footer className="lg-site-footer">
       <div className="lg-container lg-footer-inner">
         <nav aria-label={uiCopy("sitechrome-footer", sv)}>
-          <Link href="/privacy">{uiCopy("sitechrome-privacy", sv)}</Link>
-          <a href={`mailto:${CONTACT_EMAIL}`}>
-            {uiCopy("sitechrome-contact", sv)}
-          </a>
-          <a
-            href={languageLink(path, props)}
-            hrefLang={sv ? "en" : "sv"}
-            lang={sv ? "en" : "sv"}
-          >
-            {uiCopy("sitechrome-svenska", sv)}
-          </a>
+          <Button asChild variant="footer" size="inline">
+            <Link href="/privacy">{uiCopy("sitechrome-privacy", sv)}</Link>
+          </Button>
+          <Button asChild variant="footer" size="inline">
+            <a href={`mailto:${CONTACT_EMAIL}`}>
+              {uiCopy("sitechrome-contact", sv)}
+            </a>
+          </Button>
+          <Button asChild variant="footer" size="inline">
+            <a
+              href={languageLink(path, props)}
+              hrefLang={sv ? "en" : "sv"}
+              lang={sv ? "en" : "sv"}
+            >
+              {uiCopy("sitechrome-svenska", sv)}
+            </a>
+          </Button>
           {props.children}
         </nav>
       </div>

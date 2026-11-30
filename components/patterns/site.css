@@ -91,7 +91,7 @@ h3 {
   font-weight: 700;
 }
 .lg-language {
-  font-size: 15px;
+  font-size: var(--font-size-body);
 }
 .lg-site-footer {
   border-top: 1px solid var(--lg-line);
@@ -116,12 +116,6 @@ h3 {
   flex-wrap: wrap;
   gap: 24px;
   align-items: start;
-}
-.lg-footer-inner a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--lg-text-muted);
 }
 .legibly-shell {
   width: 100%;
@@ -188,22 +182,23 @@ h3 {
   letter-spacing: -0.01em;
 }
 .lg-hero {
-  max-width: 760px;
+  max-width: var(--lg-container);
   margin: auto;
   padding: 72px 32px 48px;
   text-align: center;
 }
 .lg-hero h1 {
-  margin: 0;
+  max-width: 696px;
+  margin: 0 auto;
   font: var(--lg-display);
   letter-spacing: -0.03em;
   text-wrap: pretty;
 }
 .lg-hero > p {
   margin: 16px auto 0;
-  max-width: 520px;
+  max-width: 100%;
   color: var(--lg-text-muted);
-  font: var(--lg-body-lg);
+  font: var(--lg-body);
 }
 .lg-checks-band {
   background: var(--lg-surface);
@@ -353,7 +348,7 @@ a.lg-card:hover {
   letter-spacing: -0.02em;
 }
 .lg-price span {
-  font-size: 16px;
+  font-size: var(--font-size-body);
   font-weight: 400;
   color: var(--lg-text-muted);
 }
@@ -493,7 +488,7 @@ a.lg-card:hover {
 }
 .lg-mini-picture code {
   color: var(--lg-ink);
-  font: 14px var(--lg-font-mono);
+  font: var(--font-size-body) var(--lg-font-mono);
 }
 .lg-mini-form-shape {
   width: 120px;
@@ -538,7 +533,7 @@ a.lg-card:hover {
   background: var(--lg-surface);
   color: var(--lg-text-strong);
   box-shadow: 0 2px 12px color-mix(in srgb, var(--inverse) 3.922%, transparent);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 20px;
 }
 .legibly-consent-copy {

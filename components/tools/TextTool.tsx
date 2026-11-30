@@ -173,17 +173,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
   const format = formatOverride ?? detectPlainTextFormat(text);
   const [diffMode, setDiffMode] = useState<"word" | "line">("word");
   const [dismissed, setDismissed] = useState<string[]>([]),
-    [undo, setUndo] = useState<string | null>(null),
-    [appliedValue, setAppliedValue] = useState<string | null>(null),
     [status, setStatus] = useState("");
-  useEffect(() => {
-    if (undo === null) return;
-    const timer = setTimeout(() => {
-      setUndo(null);
-      setAppliedValue(null);
-    }, 10000);
-    return () => clearTimeout(timer);
-  }, [undo]);
   const debounced = useDebounced(text),
     debouncedOther = useDebounced(other);
   const analysis = useMemo(
@@ -352,7 +342,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
       : new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(
           value,
         );
-  function update(value: string, clearUndo = true) {
+  function update(value: string) {
     if (value.length > TEXT_LIMIT) {
       setStatus(
         uiCopy(
@@ -361,10 +351,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
         ),
       );
       return;
-    }
-    if (clearUndo) {
-      setUndo(null);
-      setAppliedValue(null);
     }
     setLocalText(value);
     if (workspace?.retain) workspace.setText(value);
@@ -391,8 +377,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
         : toolExample.initial,
     );
     setDismissed([]);
-    setUndo(null);
-    setAppliedValue(null);
     if (slug === "compare") setOther(toolExample.compareAfter ?? "");
     setStatus(uiCopy("tools-texttool-example-added", sv));
   }
@@ -556,9 +540,12 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
     );
   const languageEditor = hasLanguageChoice && (
     <div className="tool-text-settings" id={`${id}-language-options`}>
-      <Label className="tool-field">
-        {uiCopy("tools-texttool-text-language", sv)}
+      <Label className="tool-field" htmlFor={`${id}-language`}>
+        <span className="sr-only">
+          {uiCopy("tools-texttool-text-language", sv)}
+        </span>
         <TextSelect
+          id={`${id}-language`}
           value={
             languageTag || (locale !== "sv" && locale !== "en")
               ? "__custom"
@@ -745,20 +732,25 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
                   }}
                 />
               </Label>
-              <UIButton
-                variant="outline"
-                type="button"
-                className="tool-invisible-toggle"
-                aria-pressed={showInvisibles}
-                aria-controls={`${id}-marked-input`}
-                onClick={() => setShowInvisibles(!showInvisibles)}
-              >
-                {showInvisibles
-                  ? uiCopy("tools-texttool-hide-invisible-characters", sv)
-                  : uiCopy("tools-texttool-show-invisible-characters", sv)}{" "}
-                ({invisible.length}
-                {invisible.length === 200 ? " +" : ""})
-              </UIButton>
+              {invisible.length > 0 && (
+                <UIButton
+                  variant="outline"
+                  type="button"
+                  className="tool-invisible-toggle"
+                  aria-pressed={showInvisibles}
+                  aria-controls={`${id}-marked-input`}
+                  onClick={() => setShowInvisibles(!showInvisibles)}
+                >
+                  {showInvisibles
+                    ? uiCopy("tools-texttool-hide-invisible-characters", sv)
+                    : uiCopy(
+                        "tools-texttool-show-invisible-characters",
+                        sv,
+                      )}{" "}
+                  ({invisible.length}
+                  {invisible.length === 200 ? " +" : ""})
+                </UIButton>
+              )}
             </>
           )}
           {slug === "duplicate-lines" && (
@@ -865,7 +857,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
               )}
             </>
           )}
-          {slug === "text-cleaner" && (
+          {slug === "text-cleaner" && invisible.length > 0 && (
             <div id={`${id}-marked-input`} hidden={!showInvisibles}>
               <h3 className="tool-text-subheading">
                 {uiCopy("tools-texttool-your-text-with-marks", sv)}
@@ -945,42 +937,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
             >
               {uiCopy("tools-texttool-download", sv)}
             </UIButton>
-            <UIButton
-              variant="link"
-              type="button"
-              size="inline"
-              className="tool-text-link"
-              disabled={
-                !hasOutput || output.length > TEXT_LIMIT || output === text
-              }
-              onClick={() => {
-                setUndo(text);
-                setAppliedValue(output);
-                update(output, false);
-                setStatus("");
-              }}
-            >
-              {uiCopy("tools-texttool-continue-with-result", sv)}
-            </UIButton>
           </div>
-          {undo !== null && text === appliedValue && (
-            <div className="tool-text-notice" role="status">
-              <p>{uiCopy("tools-texttool-text-replaced", sv)}</p>
-              <UIButton
-                variant="link"
-                type="button"
-                size="inline"
-                className="tool-text-link"
-                onClick={() => {
-                  const previous = undo;
-                  update(previous);
-                  setStatus(uiCopy("tools-texttool-text-restored", sv));
-                }}
-              >
-                {uiCopy("tools-texttool-undo", sv)}
-              </UIButton>
-            </div>
-          )}
           {output.length > TEXT_LIMIT && (
             <p>
               {uiCopy(
@@ -1766,24 +1723,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
           {method.map((point) => (
             <li key={point}>{point}</li>
           ))}
-          <li>
-            {uiCopy(
-              "tools-texttool-technical-detail-the-limit-counts-utf-16-code-units-some-visible-characters-use-",
-              sv,
-            )}
-            {languageInfo.fallback &&
-              uiCopy(
-                "tools-texttool-your-browser-falls-back-to-another-language-when-full-support-is-unavailable",
-                sv,
-              )}
-          </li>
         </ul>
-        <p>
-          {uiCopy(
-            "tools-texttool-the-result-is-a-measurement-not-proof-that-the-text-is-clear-or-meets-the-law",
-            sv,
-          )}
-        </p>
         {slug === "lix" && (
           <a href="https://www.lix.se/">{textTechnicalLabels.lix}</a>
         )}

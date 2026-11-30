@@ -103,6 +103,17 @@ for (const locale of ["sv", "en"])
           decoration: getComputedStyle(el).textDecorationLine,
         })),
       ).toEqual(linkStyle);
+      const footerLinks = page.locator(".lg-site-footer nav > a");
+      for (const link of await footerLinks.all())
+        await expect(link).toHaveAttribute("data-variant", "footer");
+      await expect(settings).toHaveAttribute("data-variant", "footer");
+      const hoverColour = await page
+        .locator("body")
+        .evaluate((el) => getComputedStyle(el).color);
+      await footerLinks.last().hover();
+      await expect(footerLinks.last()).toHaveCSS("color", hoverColour);
+      await settings.hover();
+      await expect(settings).toHaveCSS("color", hoverColour);
       await settings.click();
       await expect(page.locator("#legibly-analytics-consent")).toBeVisible();
       await expect(page.locator(".legibly-consent-preview")).toHaveCount(0);

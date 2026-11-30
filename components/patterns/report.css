@@ -101,7 +101,7 @@
 }
 .lg-report-tile p {
   color: var(--lg-text-muted);
-  font-size: 15px;
+  font-size: var(--font-size-body);
 }
 .lg-report-tile strong {
   display: block;
@@ -198,7 +198,7 @@
   border-radius: var(--lg-radius-sm);
   background: var(--lg-surface-sunken);
   color: var(--lg-text-strong);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -210,7 +210,7 @@
   flex-wrap: wrap;
   gap: 4px 20px;
   margin-top: 12px;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 700;
 }
 .lg-report-issue-links a,
@@ -260,7 +260,7 @@
 }
 .lg-report-label {
   color: var(--lg-text-muted);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   font-weight: 700;
 }
 .lg-report-evidence pre {
@@ -268,7 +268,7 @@
   padding: 0;
   background: transparent;
   color: var(--lg-text-strong);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -164,7 +164,7 @@
   margin-top: 0;
 }
 .colour-vision-matrix th {
-  padding: var(--space-1);
+  padding: calc(var(--space-1) / 2) var(--space-1);
   white-space: normal;
 }
 .colour-vision-matrix tbody th {
@@ -172,7 +172,7 @@
   max-width: calc(var(--space-4) * 12);
 }
 .colour-vision-matrix td {
-  padding: var(--space-1);
+  padding: calc(var(--space-1) / 2) var(--space-1);
   text-align: center;
 }
 .colour-vision-swatch {
@@ -199,7 +199,7 @@
   background: var(--swatch-colour);
 }
 .colour-vision-swatch code {
-  font-size: 0.75rem;
+  font-size: var(--font-size-body);
   white-space: nowrap;
 }
 .colour-image-figure {

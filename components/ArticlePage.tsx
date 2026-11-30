@@ -76,7 +76,7 @@ function Sources({ ids, article }: { ids?: string[]; article: Article }) {
     return source ? [source] : [];
   });
   return (
-    <p className="report-small report-muted ui-editorial-space">
+    <p className="report-muted ui-editorial-space ui-editorial-source-note">
       {uiCopy("articlepage-sources", article.locale === "sv")}
       {sources.map((source, index) => (
         <span key={source.id}>
@@ -96,11 +96,7 @@ function Example({ id, locale }: { id: string; locale: ArticleLocale }) {
         className="tool-panel legibly-stack"
         aria-label={example.title}
       >
-        <h2 className="ui-editorial-example-title">
-          <a href={`#example-${id}`} className="ui-editorial-anchor">
-            {example.title}
-          </a>
-        </h2>
+        <h2 className="ui-editorial-example-title">{example.title}</h2>
         {example.samples.map((sample) => (
           <figure key={sample.label}>
             <figcaption className="report-small report-muted">
@@ -184,9 +180,7 @@ function Block({ block, article }: { block: ArticleBlock; article: Article }) {
     case "heading":
       return (
         <h2 id={block.id} className="ui-editorial-heading">
-          <a href={`#${block.id}`} className="ui-editorial-anchor">
-            {block.text}
-          </a>
+          {block.text}
         </h2>
       );
     case "paragraph":

@@ -1,8 +1,6 @@
 "use client";
 import { Card } from "@/components/ui/card";
 import { uiCopy } from "@/lib/i18n/ui-copy";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { SingleChoice } from "@/components/patterns/single-choice";
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
@@ -41,18 +39,11 @@ export default function ToolsDirectory({
 }) {
   const id = useId(),
     sv = lang === "sv";
-  const [query, setQuery] = useState(""),
-    [category, setCategory] = useState("all");
+  const [category, setCategory] = useState("all");
   const filtered = useMemo(
     () =>
-      tools.filter(
-        (tool) =>
-          (category === "all" || tool.category === category) &&
-          `${tool.title[lang]} ${tool.description[lang]}`
-            .toLocaleLowerCase(lang)
-            .includes(query.trim().toLocaleLowerCase(lang)),
-      ),
-    [tools, category, query, lang],
+      tools.filter((tool) => category === "all" || tool.category === category),
+    [tools, category],
   );
   return (
     <section
@@ -61,22 +52,6 @@ export default function ToolsDirectory({
       className="lg-tools-directory"
       aria-label={uiCopy("toolsdirectory-tools", sv)}
     >
-      <div className="lg-catalogue-search lg-tools-search">
-        <Label htmlFor={`${id}-query`}>
-          {uiCopy("toolsdirectory-find-a-tool", sv)}
-          <Input
-            id={`${id}-query`}
-            type="search"
-            placeholder={uiCopy(
-              "toolsdirectory-for-example-lix-or-contrast",
-              sv,
-            )}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            maxLength={100}
-          />
-        </Label>
-      </div>
       <SingleChoice
         presentation="filter"
         className="lg-filter-chips"
@@ -117,11 +92,10 @@ export default function ToolsDirectory({
               <h2 id={`${id}-${group}`}>{CATEGORIES[group][lang]}</h2>
               <div className="lg-tool-cards">
                 {entries.map((tool) => (
-                  <Card asChild key={tool.slug}>
+                  <Card asChild layout="media" key={tool.slug}>
                     <Link
                       prefetch={false}
                       href={toolPath(tool.slug)}
-                      key={tool.slug}
                       className="lg-tool-card"
                     >
                       <Preview tool={tool} lang={lang} />

@@ -2,6 +2,7 @@
 @import "./theme.css";
 
 @theme inline {
+  --text-base: var(--font-size-body);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -71,7 +72,7 @@ html {
 
 body {
   font-family: var(--font-family-body);
-  font-size: 16px;
+  font-size: var(--font-size-body);
   font-weight: 400;
   line-height: 24px;
   color: var(--color-neutral-500);
@@ -177,7 +178,7 @@ h4 {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--font-size-body);
   color: var(--foreground);
 }
 .scan-form-row {
@@ -197,19 +198,19 @@ h4 {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--font-size-body);
   cursor: pointer;
 }
 .scan-form-hint {
   margin-top: 12px;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 21px;
 }
 .scan-form-error {
   margin-top: 12px;
   color: var(--destructive);
-  font-size: 14px;
+  font-size: var(--font-size-body);
 }
 .report-status h1 {
   max-width: 760px;
@@ -219,7 +220,7 @@ h4 {
   text-wrap: balance;
 }
 .report-small {
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 21px;
 }
 .report-muted {
@@ -235,7 +236,7 @@ h4 {
   margin-top: 16px;
   display: grid;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 21px;
 }
 .report-metadata > div {
@@ -259,7 +260,7 @@ h4 {
 }
 .report-status .report-url {
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: var(--font-size-body);
 }
 .report-error {
   color: var(--destructive);
@@ -294,7 +295,7 @@ h4 {
     gap: 0;
   }
   .report-metadata dt {
-    font-size: 12px;
+    font-size: var(--font-size-body);
   }
 }
 
@@ -329,7 +330,7 @@ h4 {
   padding: 16px;
   border-radius: 8px;
   background: var(--muted);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 1.6;
 }
 
@@ -361,7 +362,7 @@ h4 {
 .tool-field {
   display: grid;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--font-size-body);
   font-weight: 550;
 }
 .tool-grid {
@@ -394,7 +395,7 @@ h4 {
 }
 .tool-muted {
   color: var(--muted-foreground);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 1.6;
 }
 [role="alert"] {
@@ -411,7 +412,7 @@ h4 {
   overflow: auto;
   padding: 16px;
   background: var(--muted);
-  font-size: 14px;
+  font-size: var(--font-size-body);
 }
 .tool-page ul,
 .tool-page ol,
@@ -487,7 +488,7 @@ h4 {
   border: 1px solid var(--border);
   border-radius: 7px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-body);
 }
 .audit-tool-choice.is-selected {
   border-color: var(--primary);

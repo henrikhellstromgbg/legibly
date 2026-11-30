@@ -45,12 +45,6 @@ export default async function Page() {
         <h1>
           <MarkedText>{pageCopy[lang].tools}</MarkedText>
         </h1>
-        <p>
-          {uiCopy(
-            "tools-page-text-tools-run-in-your-browser-nothing-is-saved",
-            sv,
-          )}
-        </p>
       </section>
       <div className="lg-catalogue-main lg-catalogue-container">
         <ToolsDirectory tools={availableTools()} lang={lang} />

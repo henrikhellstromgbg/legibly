@@ -57,3 +57,26 @@ No new dependency was installed in the project. The numeric engines, worker arch
 Removed the inherited registry Card padding/gap from the five illustration cards using a shared `layout="media"` option. Illustrations now meet the top border directly, while the copy retains its own content padding. Other Card layouts keep their default spacing. The centred All tools action now uses Button `size="control"`: 16px, weight700.
 
 Verified the regression first against the old rendered button (failed at14px), then passed all four site-control browser cases (Swedish/English,390/1280), including all five illustration top offsets≤1px and zero illustration/content gap. Production build, ESLint and UI guard passed; local screenshot inspected. No engine or production change.
+
+## Follow-up: shared typography and simplified surfaces
+
+Owner screenshot corrections are implemented at shared component/pattern boundaries:
+
+- `--font-size-body` is the source for ordinary text (16px at the default browser root), including Tailwind `text-base`, primitive labels/buttons/tables/badges and compact product text. Actual article source notes use `--font-size-note`; headings and adjustable/captured typography samples retain their intended sizes.
+- All footer links and Cookie settings use the same Button `footer` variant and `inline` size. Removed the separate footer-anchor appearance rule. Normal and hover states are checked together; links retain link semantics and Cookie settings remains a dialog button.
+- Article table cells wrap inside the column instead of inheriting primitive nowrap. Measured the reported Flesch table before:951px of content in720/342px regions; after:720/342px respectively, with no hidden content. Article heading self-links are removed; section and example IDs survive.
+- Tools cards now use the same edge-to-edge Card media layout as homepage illustrations. Removed both directory search controls and intro paragraphs. Guide topic filters remain; EAA is a normal list entry, without a duplicate featured panel. Empty-state wording no longer refers to unavailable search controls.
+- Homepage lead uses the available width and body typography; the headline retains its narrower measure. Removed the duplicated no-email sentence from the scanner note and used natural wrapping rather than nowrap.
+- Removed Continue with result and its associated undo state/notice. Copy and Download remain; regression fixtures now assert the owner-requested two-action contract and unchanged original input.
+- Invisible-character toggles/previews appear only when marks exist; injected U+200B still produces its actual marker. Removed the duplicate visible language label while retaining its select association. Maximum consecutive blank lines uses the shared6rem number-field width.
+- Checkbox patterns align to the first text line. Disclosure/method content stays within its column/readable measure. Removed generic UTF-16/measurement boilerplate and three colour-engine implementation-detail bullets; useful methods, sources, errors and scan evidence remain.
+
+Verification:
+- Final production build, TypeScript, ESLint and UI boundary guard pass (47files,0violations).
+- Playwright34/34 passed; updated gallery screenshots cover both locales and desktop/mobile. Added/updated checks for absent search, edge-to-edge tool cards, absent Continue action and shared footer variants/hover.
+- Strict copy lint126states/0findings. Complete tool browser suite passed:56text cases, directory/category keyboard checks, duplicate controls, colour/image/simulation controls, documentation flows and128public-tool axe/overflow checks. The suite used the typography build before the final footer/copy-only refinements; final layout/copy/private-report checks used the final build.
+- A14-page/locale/viewport computed-style sample found no ordinary visible text below16px (source notes explicitly excluded). Flesch tables fit at390/1280. Guide checks in both locales/two widths found14ordinary guide rows, no search/featured panel, retained EAA entries and heading IDs, and no heading links/page overflow.
+- Cleaner smoke checked zero-mark suppression, real U+200B marking, two non-underlined16px result actions, first-line checkbox alignment and number width≤96px. Private report checks pass390/1280 with no axe violations, preserved escaped evidence/capability and0scan POSTs.
+- Full350-test command passes with341passes/9opt-in skips using Node's explicit `--test-force-exit`. The ordinary `npm test` run stalled after successful browser-fixture assertions on local Node25 due to an open browser-test handle; no assertions were removed and the project runtime remains Node24. The test command/package configuration was not weakened.
+
+No calculation/scanner engine, deployment protection, quota, DNS or billing configuration changed. Production remains unpublished.

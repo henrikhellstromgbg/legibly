@@ -66,20 +66,14 @@ export async function renderArticleIndex(
   if (`/${prefix}` !== articleIndexPath(locale))
     permanentRedirect(articleIndexPath(locale) + articleQuery(query));
   return (
-    <ArticleIndex
-      locale={locale}
-      initialQuery={typeof query.q === "string" ? query.q.slice(0, 100) : ""}
-      initialTopic={guideTopic(query.topic)}
-    />
+    <ArticleIndex locale={locale} initialTopic={guideTopic(query.topic)} />
   );
 }
 export default function ArticleIndex({
   locale,
-  initialQuery = "",
   initialTopic = "all",
 }: {
   locale: ArticleLocale;
-  initialQuery?: string;
   initialTopic?: ReturnType<typeof guideTopic>;
 }) {
   const sv = locale === "sv",
@@ -101,12 +95,6 @@ export default function ArticleIndex({
         <h1>
           <MarkedText>{pageCopy[locale].guides}</MarkedText>
         </h1>
-        <p>
-          {uiCopy(
-            "articleindex-practical-explanations-for-writing-contrast-and-common-accessibility-issues-read-t",
-            sv,
-          )}
-        </p>
       </section>
       <div
         id="articles"
@@ -118,7 +106,6 @@ export default function ArticleIndex({
             categories={ARTICLE_CATEGORIES}
             guides={guides}
             locale={locale}
-            initialQuery={initialQuery}
             initialTopic={initialTopic}
           />
         ) : (

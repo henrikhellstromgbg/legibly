@@ -462,12 +462,6 @@ function ContrastView({
               sv,
             )}
           </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-technical-detail-distance-is-euclidean-in-linear-srgb-not-a-search-of-all-colo",
-              sv,
-            )}
-          </li>
         </ul>
         <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">
           {sharedText["tools-colourtool-w3c-contrast-minimum"]}
@@ -875,12 +869,6 @@ function ConverterView({ lang }: { lang: Language }) {
           <li>
             {uiCopy(
               "tools-colourtool-we-do-not-support-colour-names-css-variables-or-other-colour-spaces",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-technical-detail-hex-rounds-to-8-bits-per-channel-rgb-and-hsl-use-up-to-four-d",
               sv,
             )}
           </li>
@@ -1352,12 +1340,6 @@ function VisionView({ lang }: { lang: Language }) {
           <li>
             {uiCopy(
               "tools-colourtool-images-allow-up-to-4-096-pixels-per-side-and-4-million-pixels-we-check-format-",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-technical-detail-brettel-1997-in-linear-srgb-from-libdaltonlens-with-alpha-pre",
               sv,
             )}
           </li>

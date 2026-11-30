@@ -6,7 +6,7 @@ Mode: enforced.
 
 | Page/state | LIX | Flesch | Grade | Help words | Findings |
 |---|---:|---:|---:|---:|---|
-| sv/tools (empty) | 27.5 | 63.1 | 6.1 | 9 | OK |
+| sv/tools (empty) | 27.4 | 64.1 | 6.0 | 2 | OK |
 | sv/tools/word-counter (empty) | 29.6 | 70.1 | 5.1 | 7 | OK |
 | sv/tools/word-counter (example) | 29.6 | 70.1 | 5.1 | 9 | OK |
 | sv/tools/word-counter (settings) | 29.6 | 70.1 | 5.1 | 9 | OK |
@@ -69,7 +69,7 @@ Mode: enforced.
 | sv/tools/testing-checklist (empty) | 30.0 | 57.7 | 6.2 | 5 | OK |
 | sv/tools/accessibility-information (empty) | 32.0 | 43.9 | 8.8 | 13 | OK |
 | sv/tools/accessibility-information (settings) | 31.6 | 45.9 | 8.6 | 24 | OK |
-| en/tools (empty) | 20.2 | 92.6 | 2.2 | 11 | OK |
+| en/tools (empty) | 20.1 | 92.3 | 2.2 | 2 | OK |
 | en/tools/word-counter (empty) | 28.4 | 84.9 | 3.2 | 8 | OK |
 | en/tools/word-counter (example) | 28.4 | 84.9 | 3.2 | 10 | OK |
 | en/tools/word-counter (settings) | 28.4 | 84.9 | 3.2 | 10 | OK |

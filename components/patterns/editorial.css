@@ -6,10 +6,6 @@
   font-size: var(--ui-editorial-example-title, 1.375rem);
   line-height: 1.35;
 }
-.ui-editorial-anchor {
-  color: inherit;
-  text-decoration: none;
-}
 .ui-editorial-quote {
   padding-left: var(--space-4);
   border-left: 3px solid var(--lg-line);
@@ -32,6 +28,8 @@
 .ui-editorial-cell,
 .ui-editorial-row-heading {
   text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--lg-line);
   padding: var(--space-2);
 }
@@ -66,4 +64,9 @@
 }
 .ui-section-flush {
   padding-top: 0;
+}
+
+.ui-editorial-source-note {
+  font-size: var(--font-size-note);
+  line-height: 1.5;
 }

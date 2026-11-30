@@ -1,3 +1,7 @@
+.lg-hero .lg-scan-launch {
+  max-width: 760px;
+  margin-inline: auto;
+}
 .lg-scan-launch {
   width: 100%;
 }
@@ -13,7 +17,7 @@
 .lg-scan-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 16px;
+  font-size: var(--font-size-body);
   font-weight: 700;
 }
 .lg-scan-input-row {
@@ -47,12 +51,13 @@
   padding: 10px 0;
   margin-right: 16px;
   color: var(--lg-text-muted);
-  font-size: 16px;
+  font-size: var(--font-size-body);
 }
 .lg-scan-privacy {
+  text-wrap: pretty;
   margin: 20px 0 0;
   color: var(--lg-text-subtle);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
 }
 .lg-scan-error {
@@ -76,7 +81,7 @@
 }
 .lg-scan-report-context > p:first-child {
   color: var(--lg-text-subtle);
-  font-size: 15px;
+  font-size: var(--font-size-body);
 }
 .lg-scan-target {
   margin-top: 8px;
@@ -87,6 +92,7 @@
   letter-spacing: -0.02em;
 }
 .lg-scan-report-context .lg-scan-privacy {
+  text-wrap: pretty;
   max-width: 760px;
 }
 .lg-scan-report-actions {
@@ -162,7 +168,7 @@
 }
 .lg-scan-step-state {
   margin-left: auto;
-  font-size: 14px;
+  font-size: var(--font-size-body);
   color: var(--lg-text-muted);
 }
 .lg-scan-preview {
@@ -170,6 +176,7 @@
   overflow: hidden;
 }
 .lg-scan-preview > .lg-scan-privacy {
+  text-wrap: pretty;
   margin: 0;
   padding: 0 28px 24px;
 }

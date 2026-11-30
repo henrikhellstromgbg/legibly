@@ -86,8 +86,8 @@ const messages = {
   },
   "scanlauncher-we-open-no-menus-click-no-buttons-and-submit-no-forms-reports-are-stored-privately":
     {
-      sv: "Vi öppnar inga menyer, klickar inga knappar och skickar inga formulär. Rapporter sparas privat under en begränsad tid. Ingen e-post krävs.",
-      en: "We open no menus, click no buttons and submit no forms. Reports are stored privately for a limited time. No email required.",
+      sv: "Vi öppnar inga menyer, klickar inga knappar och skickar inga formulär. Rapporter sparas privat under en begränsad tid.",
+      en: "We open no menus, click no buttons and submit no forms. Reports are stored privately for a limited time.",
     },
   "toolsdirectory-tools": {
     sv: "Verktyg",
@@ -130,8 +130,8 @@ const messages = {
     en: "tools",
   },
   "toolsdirectory-no-tools-match-try-another-word-or-category": {
-    sv: "Inga verktyg matchar. Prova ett annat ord eller en annan kategori.",
-    en: "No tools match. Try another word or category.",
+    sv: "Inga verktyg i den här kategorin. Välj Alla för att se samtliga verktyg.",
+    en: "No tools in this category. Choose All to see every tool.",
   },
   "contrasttool-check-text-contrast": {
     sv: "Kontrollera textkontrast",
@@ -260,8 +260,8 @@ const messages = {
     en: "about",
   },
   "guidedirectory-no-guides-match-try-another-word-or-choose-all": {
-    sv: "Ingen guide matchar sökningen. Prova ett annat ord eller välj Alla.",
-    en: "No guides match. Try another word or choose All.",
+    sv: "Inga guider om det här ämnet. Välj Alla för att se samtliga guider.",
+    en: "No guides for this topic. Choose All to see every guide.",
   },
   "sitechrome-skip-to-content": {
     sv: "Till innehållet",
@@ -607,22 +607,6 @@ const messages = {
   "tools-texttool-download": {
     sv: "Ladda ned",
     en: "Download",
-  },
-  "tools-texttool-continue-with-result": {
-    sv: "Fortsätt med resultatet",
-    en: "Continue with result",
-  },
-  "tools-texttool-text-replaced": {
-    sv: "Texten ersattes.",
-    en: "Text replaced.",
-  },
-  "tools-texttool-text-restored": {
-    sv: "Texten är återställd.",
-    en: "Text restored.",
-  },
-  "tools-texttool-undo": {
-    sv: "Ångra",
-    en: "Undo",
   },
   "tools-texttool-the-result-is-too-long-for-this-field-download-it": {
     sv: "Resultatet är för långt för fältet. Ladda ned det.",
@@ -1097,8 +1081,8 @@ const messages = {
     },
   "tools-texttool-you-choose-which-spaces-line-breaks-and-invisible-characters-to-change-your-inpu":
     {
-      sv: "Du väljer vilka mellanslag, radbrytningar och osynliga tecken som ska ändras. Inmatningen ändras först när du fortsätter med resultatet.",
-      en: "You choose which spaces, line breaks and invisible characters to change. Your input changes only when you continue with the result.",
+      sv: "Du väljer vilka mellanslag, radbrytningar och osynliga tecken som ska ändras. Din ursprungliga text ändras inte.",
+      en: "You choose which spaces, line breaks and invisible characters to change. Your original text stays unchanged.",
     },
   "tools-texttool-invisible-characters-here-means-u-200b-and-u-feff-zwj-which-can-form-part-of-emo":
     {
@@ -1945,8 +1929,8 @@ const messages = {
   },
   "tools-colourtool-body-text-needs-4-5-1-large-text-needs-3-1-a-passing-pair-does-not-certify-the":
     {
-      sv: "Brödtext kräver 4,5:1. Stor text kräver 3:1. Det är kontrastkrav, inte ett intyg för hela sidan.",
-      en: "Body text needs 4.5:1. Large text needs 3:1. A passing pair does not certify the page.",
+      sv: "Brödtext kräver 4,5:1. Stor text kräver 3:1.",
+      en: "Body text needs 4.5:1. Large text needs 3:1.",
     },
   "tools-colourtool-large-text-is-at-least-24-px-or-18-67-px-at-weight-700-logos-and-some-other-te":
     {
