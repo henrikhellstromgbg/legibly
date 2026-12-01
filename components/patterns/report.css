@@ -87,46 +87,11 @@
   color: var(--lg-text-muted);
   font: var(--lg-small);
 }
-.lg-report-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
-  margin-top: 28px;
-}
-.lg-report-tile {
-  padding: 24px;
-  background: var(--lg-surface);
-  border: 1px solid var(--lg-line);
-  border-radius: var(--lg-radius-lg);
-}
-.lg-report-tile p {
-  color: var(--lg-text-muted);
-  font-size: var(--font-size-body);
-}
-.lg-report-tile strong {
-  display: block;
-  margin-top: 6px;
-  color: var(--lg-moderate);
-  font-size: 36px;
-  line-height: 1.2;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.lg-report-tile-critical strong {
-  color: var(--lg-critical);
-}
-.lg-report-tile-serious strong {
-  color: var(--lg-serious);
-}
 .lg-report-small {
   font: var(--lg-small);
 }
 .lg-report-muted {
   color: var(--lg-text-subtle);
-}
-.lg-report-tiles + p {
-  margin-top: 12px;
 }
 .lg-report-layout {
   display: grid;
@@ -355,15 +320,6 @@
   }
   .lg-report-areas ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lg-report-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lg-report-tile {
-    padding: 20px;
-  }
-  .lg-report-tile strong {
-    font-size: 30px;
   }
   .lg-report-issue {
     padding: 20px;

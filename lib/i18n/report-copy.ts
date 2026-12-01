@@ -5,8 +5,8 @@ export const reportWords = {
   sv: {
     title: 'Tillgänglighetsrapport', rescan: 'Skanna igen', scanning: 'Startar ny skanning…', download: 'Ladda ned JSON',
     scanned: 'Skannad', desktop: 'Dator', mobile: 'Mobil', all: 'Alla fynd', areas: 'Filtrera fynd efter område',
-    findings: 'Automatiskt upptäckta överträdelser', grouped: 'Antalen gäller grupperade regelfynd. Alla berörda element finns i underlaget.',
-    severity: 'Allvarlighetsgrad från testmotorn', affected: 'berörda element', visible: 'regelfynd visas', noArea: 'Inga automatiskt upptäckta överträdelser i det här området.',
+    findings: 'Automatiskt upptäckta överträdelser',
+    affected: 'berörda element', noArea: 'Inga automatiskt upptäckta överträdelser i det här området.',
     noFindings: 'Inga automatiska överträdelser hittades i de genomförda testerna.', noneCompleted: 'Inget sidtest kunde slutföras. Det finns inget underlag för att bedöma tillgängligheten.',
     limitations: 'Resultatet gäller bara testade sidor, skärmstorlekar och tillstånd. Det intygar inte full tillgänglighet eller juridisk efterlevnad.',
     guide: 'Så åtgärdar du det', tool: 'Öppna relevant verktyg', contrast: 'Öppna kontrastverktyget', guidance: 'Förslag till åtgärd',
@@ -24,8 +24,8 @@ export const reportWords = {
   en: {
     title: 'Accessibility report', rescan: 'Rescan', scanning: 'Starting new scan…', download: 'Download JSON',
     scanned: 'Scanned', desktop: 'Desktop', mobile: 'Mobile', all: 'All issues', areas: 'Filter issues by area',
-    findings: 'Automatically detected violations', grouped: 'Counts describe grouped failed rules. Every affected element remains in the evidence.',
-    severity: 'Severity reported by the test engine', affected: 'affected elements', visible: 'grouped findings shown', noArea: 'No automatically detected violations in this area.',
+    findings: 'Automatically detected violations',
+    affected: 'affected elements', noArea: 'No automatically detected violations in this area.',
     noFindings: 'No automated violations found in the completed tests.', noneCompleted: 'No page test completed. There is no evidence to assess accessibility.',
     limitations: 'Results apply only to the pages, viewports and states tested. They do not certify full accessibility or legal compliance.',
     guide: 'How to fix', tool: 'Open related tool', contrast: 'Open contrast tool', guidance: 'Fix guidance',

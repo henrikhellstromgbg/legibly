@@ -21,7 +21,6 @@ import type {
   Evidence,
   Finding,
   FindingGroup,
-  Impact,
   ScanReport,
 } from "@/lib/scan-types";
 import {
@@ -31,7 +30,6 @@ import {
   reportAreaCounts,
   reportFindingDescription,
   reportGuidePath,
-  reportSeverityCounts,
   reportScopeText,
   reportToolPath,
   type ReportFilter,
@@ -225,19 +223,11 @@ export default function ReportView({
     uid = useId(),
     [filter, setFilter] = useState<ReportFilter>("all");
   const areas = reportAreaCounts(report.groups),
-    severity = reportSeverityCounts(report.groups);
-  const filtered = report.groups.filter(
-    (group) => filter === "all" || reportArea(group.ruleId) === filter,
-  );
+    filtered = report.groups.filter(
+      (group) => filter === "all" || reportArea(group.ruleId) === filter,
+    );
   const first = report.pages[0],
     primaryUrl = first?.finalUrl || report.scope.selectedUrls[0] || "";
-  const impactTiles: (Impact | "unknown")[] = [
-    "critical",
-    "serious",
-    "moderate",
-    ...(severity.minor ? ["minor" as const] : []),
-    ...(severity.unknown ? ["unknown" as const] : []),
-  ];
   function downloadReport() {
     const blob = new Blob([JSON.stringify(report, null, 2)], {
       type: "application/json",
@@ -323,18 +313,6 @@ export default function ReportView({
       )}
       {report.summary.completed > 0 && (
         <>
-          <section className="lg-report-tiles" aria-label={t.severity}>
-            {impactTiles.map((impact) => (
-              <div
-                className={`lg-report-tile lg-report-tile-${impact}`}
-                key={impact}
-              >
-                <p>{impactLabels[impact][lang]}</p>
-                <strong>{severity[impact]}</strong>
-              </div>
-            ))}
-          </section>
-          <p className="lg-report-small lg-report-muted">{t.grouped}</p>
           <div className="lg-report-layout">
             <nav className="lg-report-areas" aria-label={t.areas}>
               <RadioGroup
