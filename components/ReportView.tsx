@@ -9,6 +9,7 @@ import {
 import { uiCopy } from "@/lib/i18n/ui-copy";
 
 import { ScanDisclosure } from "@/components/patterns/scan-disclosure";
+import { LighthouseResults } from "@/components/patterns/lighthouse-results";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import "@/components/patterns/scan-controls.css";
@@ -459,6 +460,7 @@ export default function ReportView({
           </aside>
         </section>
       </div>
+      <LighthouseResults pages={report.pages} lang={lang} />
       <ScanDisclosure
         title={<>{t.details}</>}
         heading

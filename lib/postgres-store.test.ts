@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { Store } from './store.ts'
-import { PostgresStore, POSTGRES_SCHEMA, postgresParameters, validateNeonConnectionString, type PgClient, type PgPool, type PgResult } from './postgres-store.ts'
+import { PostgresStore, POSTGRES_SCHEMA, POSTGRES_LIGHTHOUSE_MIGRATION, postgresParameters, validateNeonConnectionString, type PgClient, type PgPool, type PgResult } from './postgres-store.ts'
 import { VIEWPORTS, type PageScan } from './scan-types.ts'
 
 const NOW = Date.parse('2026-11-29T12:00:00Z')
@@ -132,6 +132,11 @@ test('Neon integration: real schema, concurrent byte budgets, tenant isolation a
     await store.updateSite(account.id, site.id, { urls: ['https://example.com/', 'https://example.com/about'], viewports: ['desktop'] }, NOW)
     assert.equal(await store.getSite('different-tenant', site.id), null)
     const queued = await store.enqueueSiteScan(account.id, site.id, { now: NOW })
+    assert.equal(queued.includeLighthouse, false)
+    // Round-trip the additive field without spending a shared public scan allowance.
+    await pool.query('UPDATE jobs SET include_lighthouse=1 WHERE id=$1', [queued.id])
+    assert.equal((await store.getJob(account.id, queued.id))?.includeLighthouse, true)
+    await pool.query('UPDATE jobs SET include_lighthouse=0 WHERE id=$1', [queued.id])
     const checkpointLease = 'integration-lease'
     await pool.query("UPDATE jobs SET status='running',lease_token=$1,lease_until=$2 WHERE id=$3", [checkpointLease, new Date(NOW + 60000).toISOString(), queued.id])
     assert.equal((await store.saveJobPage(queued.id, checkpointLease, page, NOW)).complete, false)
@@ -179,4 +184,35 @@ test('hosted public infrastructure failures persist terminal status on the first
  await h.store.failJob('job', 'worker:secret', 'Safe failure', NOW, false)
  const update = h.calls.find(call => call.sql.startsWith('UPDATE jobs SET status='))!
  assert.equal(update.values[0], 'failed')
+})
+
+
+test('Lighthouse job migration is reviewable and defaults existing rows to disabled', () => {
+  assert.equal(POSTGRES_LIGHTHOUSE_MIGRATION.trim(), readFileSync(new URL('../db/migrations/002_lighthouse_jobs.sql', import.meta.url), 'utf8').trim())
+  assert.match(POSTGRES_LIGHTHOUSE_MIGRATION, /ADD COLUMN IF NOT EXISTS include_lighthouse INTEGER NOT NULL DEFAULT 0 CHECK/)
+})
+
+test('PostgreSQL public jobs bind and return the Lighthouse choice, omitted stays disabled', async () => {
+  for (const includeLighthouse of [true, false, undefined]) {
+    let persisted = 0
+    const h = harness((sql, values) => {
+      if (sql.startsWith('INSERT INTO jobs(')) persisted = Number(values.at(-1))
+      return { rows: sql.startsWith('SELECT * FROM jobs') ? [{ ...job, include_lighthouse: persisted }] : sql.startsWith('SELECT COUNT(*)') ? [{ count: 0 }] : [], rowCount: 1 }
+    })
+    try {
+      const queued = await h.store.enqueuePublicScan('fixture-client', 'https://example.com/', 'desktop', { now: NOW, includeLighthouse })
+      assert.equal(queued.job.includeLighthouse, includeLighthouse === true)
+      assert.equal((await h.store.getPublicJob(queued.job.id, queued.token, NOW))?.includeLighthouse, includeLighthouse === true)
+      assert.equal((await h.store.claimJob('fixture-worker', NOW, 1000, queued.job.id))?.includeLighthouse, includeLighthouse === true)
+      assert.match(h.calls.find(c => c.sql.startsWith('INSERT INTO jobs('))!.sql, /include_lighthouse.*VALUES/)
+    } finally { await h.store.close() }
+  }
+})
+
+test('invalid PostgreSQL Lighthouse options cannot start a transaction or charge quota', async () => {
+  const h = harness()
+  try {
+    for (const value of [null, 'true', 1]) await assert.rejects(h.store.enqueuePublicScan('fixture-client', 'https://example.com/', 'desktop', { now: NOW, includeLighthouse: value as unknown as boolean }), /include Lighthouse/)
+    assert.equal(h.calls.length, 0)
+  } finally { await h.store.close() }
 })

@@ -21,12 +21,12 @@ export type Plan = 'preview' | 'monitor' | 'agency' | 'inactive'
 export const PLANS = PLAN_LIMITS
 export type Account = { id: string; email: string; plan: Plan; trialUntil: string; emailAlerts: boolean; emailVerified: boolean; createdAt: string }
 export type Site = { id: string; accountId: string; origin: string; name: string; verificationToken: string; verifiedAt: string | null; urls: string[]; viewports: ViewportName[]; monitoring: boolean; nextScanAt: string; createdAt: string }
-export type Job = { completedPages?: PageScan[]; id: string; accountId: string | null; siteId: string | null; urls: string[]; viewports: ViewportName[]; status: 'queued' | 'running' | 'completed' | 'failed'; attempts: number; leaseToken: string | null; leaseUntil: string | null; reportId: string | null; error: string | null; createdAt: string; availableAt: string }
+export type Job = { includeLighthouse?: boolean; completedPages?: PageScan[]; id: string; accountId: string | null; siteId: string | null; urls: string[]; viewports: ViewportName[]; status: 'queued' | 'running' | 'completed' | 'failed'; attempts: number; leaseToken: string | null; leaseUntil: string | null; reportId: string | null; error: string | null; createdAt: string; availableAt: string }
 export type SavedReport = { id: string; accountId: string | null; siteId: string | null; jobId: string; report: ScanReport; comparison: Comparison; createdAt: string; expiresAt: string }
 export type OutboxMessage = { id: string; accountId: string; recipient: string; payload: string; attempts: number; idempotencyKey: string }
 const accountFrom = (r: Row): Account => ({ id: text(r, 'id'), email: text(r, 'email'), plan: text(r, 'plan') as Plan, trialUntil: text(r, 'trial_until'), emailAlerts: integer(r, 'email_alerts') === 1, emailVerified: Boolean(r.email_verified_at), createdAt: text(r, 'created_at') })
 const siteFrom = (r: Row): Site => ({ id: text(r, 'id'), accountId: text(r, 'account_id'), origin: text(r, 'origin'), name: text(r, 'name'), verificationToken: text(r, 'verification_token'), verifiedAt: r.verified_at === null ? null : text(r, 'verified_at'), urls: JSON.parse(text(r, 'urls')), viewports: JSON.parse(text(r, 'viewports')), monitoring: integer(r, 'monitoring') === 1, nextScanAt: text(r, 'next_scan_at'), createdAt: text(r, 'created_at') })
-const jobFrom = (r: Row): Job => ({ id: text(r, 'id'), accountId: r.account_id === null ? null : text(r, 'account_id'), siteId: r.site_id === null ? null : text(r, 'site_id'), urls: JSON.parse(text(r, 'urls')), viewports: JSON.parse(text(r, 'viewports')), status: text(r, 'status') as Job['status'], attempts: integer(r, 'attempts'), leaseToken: r.lease_token === null ? null : text(r, 'lease_token'), leaseUntil: r.lease_until === null ? null : text(r, 'lease_until'), reportId: r.report_id === null ? null : text(r, 'report_id'), error: r.error === null ? null : text(r, 'error'), createdAt: text(r, 'created_at'), availableAt: text(r, 'available_at') })
+const jobFrom = (r: Row): Job => ({ includeLighthouse: integer(r, 'include_lighthouse') === 1, id: text(r, 'id'), accountId: r.account_id === null ? null : text(r, 'account_id'), siteId: r.site_id === null ? null : text(r, 'site_id'), urls: JSON.parse(text(r, 'urls')), viewports: JSON.parse(text(r, 'viewports')), status: text(r, 'status') as Job['status'], attempts: integer(r, 'attempts'), leaseToken: r.lease_token === null ? null : text(r, 'lease_token'), leaseUntil: r.lease_until === null ? null : text(r, 'lease_until'), reportId: r.report_id === null ? null : text(r, 'report_id'), error: r.error === null ? null : text(r, 'error'), createdAt: text(r, 'created_at'), availableAt: text(r, 'available_at') })
 const reportFrom = (r: Row): SavedReport => ({ id: text(r, 'id'), accountId: r.account_id === null ? null : text(r, 'account_id'), siteId: r.site_id === null ? null : text(r, 'site_id'), jobId: text(r, 'job_id'), report: JSON.parse(text(r, 'report')), comparison: JSON.parse(text(r, 'comparison')), createdAt: text(r, 'created_at'), expiresAt: text(r, 'expires_at') })
 
 // A single persistent host/volume only: never use this store on ephemeral Vercel filesystems.
@@ -59,6 +59,10 @@ export class Store {
     if (!this.db.prepare('PRAGMA table_info(sites)').all().some(column => column.name === 'baseline_started_at')) {
       this.db.exec('ALTER TABLE sites ADD COLUMN baseline_started_at TEXT')
       this.db.exec('UPDATE sites SET baseline_started_at=(SELECT MIN(created_at) FROM jobs WHERE jobs.site_id=sites.id)')
+    }
+    // Old and scheduled jobs retain the original scanner mode.
+    if (!this.db.prepare('PRAGMA table_info(jobs)').all().some(column => column.name === 'include_lighthouse')) {
+      this.db.exec('ALTER TABLE jobs ADD COLUMN include_lighthouse INTEGER NOT NULL DEFAULT 0 CHECK(include_lighthouse IN (0,1))')
     }
     if (Number(this.db.prepare('SELECT MAX(version) version FROM schema_version').get()?.version) !== 1) throw new Error('Unsupported database schema version.')
   }
@@ -223,8 +227,9 @@ export class Store {
       return this.getJob(accountId, id)!
     })
   }
-  enqueuePublicScan(clientKey: string, url: string, viewport: ViewportName = 'desktop', options: { now?: number } = {}): { job: Job; token: string } {
+  enqueuePublicScan(clientKey: string, url: string, viewport: ViewportName = 'desktop', options: { now?: number; includeLighthouse?: boolean } = {}): { job: Job; token: string } {
     const now = options.now ?? Date.now()
+    if (options.includeLighthouse !== undefined && typeof options.includeLighthouse !== 'boolean') throw new Error('Choose whether to include Lighthouse.')
     if (!['desktop', 'mobile'].includes(viewport)) throw new Error('Unsupported viewport.')
     const parsed = new URL(url)
     if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Enter a public HTTP(S) URL.')
@@ -233,8 +238,8 @@ export class Store {
       this.charge(`free:client:${hash(clientKey)}:${timestamp(now).slice(0, 13)}`, 1, 3, timestamp(now + DAY))
       this.charge(`free:deployment:${timestamp(now).slice(0, 10)}`, 1, 30, timestamp(now + 2 * DAY))
       const id = randomUUID(), raw = token()
-      this.db.prepare('INSERT INTO jobs(id,public_token_hash,urls,viewports,status,available_at,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?)')
-        .run(id, hash(raw), JSON.stringify([parsed.href]), JSON.stringify([viewport]), 'queued', timestamp(now), timestamp(now), timestamp(now + DAY))
+      this.db.prepare('INSERT INTO jobs(id,public_token_hash,urls,viewports,status,available_at,created_at,expires_at,include_lighthouse) VALUES(?,?,?,?,?,?,?,?,?)')
+        .run(id, hash(raw), JSON.stringify([parsed.href]), JSON.stringify([viewport]), 'queued', timestamp(now), timestamp(now), timestamp(now + DAY), options.includeLighthouse === true ? 1 : 0)
       return { job: jobFrom(this.db.prepare('SELECT * FROM jobs WHERE id=?').get(id)!), token: raw }
     })
   }

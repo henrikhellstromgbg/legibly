@@ -3,7 +3,7 @@ import { Sandbox, type NetworkPolicy } from '@vercel/sandbox'
 import { GATEWAY_PATH, issueGatewayCapability } from './sandbox-gateway.ts'
 import type { PageScan, ScanOptions } from './scan-types.ts'
 
-export const SANDBOX_SOURCE_FILES = ['lib/scanner.ts', 'lib/report.ts', 'lib/scan-types.ts', 'lib/page-inspection.ts', 'lib/network.ts', 'scripts/sandbox-page.mjs'] as const
+export const SANDBOX_SOURCE_FILES = ['lib/scanner.ts', 'lib/report.ts', 'lib/scan-types.ts', 'lib/page-inspection.ts', 'lib/network.ts', 'lib/lighthouse.ts', 'lib/lighthouse-types.ts', 'scripts/lighthouse-worker.mjs', 'scripts/sandbox-page.mjs'] as const
 export const SANDBOX_TIMEOUT_MS = 100000
 export const SANDBOX_OUTPUT_BYTES = 5 * 1024 * 1024
 export type SandboxConfig = { snapshotId: string; gatewayOrigin: string; secret: string; protectionBypass?: string }
@@ -38,6 +38,9 @@ function sourceFile(file: string): Promise<Buffer> {
     case 'lib/scan-types.ts': return readFile(`${process.cwd()}/lib/scan-types.ts`)
     case 'lib/page-inspection.ts': return readFile(`${process.cwd()}/lib/page-inspection.ts`)
     case 'lib/network.ts': return readFile(`${process.cwd()}/lib/network.ts`)
+    case 'lib/lighthouse.ts': return readFile(`${process.cwd()}/lib/lighthouse.ts`)
+    case 'lib/lighthouse-types.ts': return readFile(`${process.cwd()}/lib/lighthouse-types.ts`)
+    case 'scripts/lighthouse-worker.mjs': return readFile(`${process.cwd()}/scripts/lighthouse-worker.mjs`)
     case 'scripts/sandbox-page.mjs': return readFile(`${process.cwd()}/scripts/sandbox-page.mjs`)
     default: throw new Error('Unknown trusted scanner source.')
   }

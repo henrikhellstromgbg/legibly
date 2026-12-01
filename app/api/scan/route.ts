@@ -1,4 +1,5 @@
 import { getStore } from '@/lib/store'
+import { publicScanLighthouseOption } from '@/lib/public-scan'
 import { api,body,HttpError,json } from '@/lib/http'
 import { assertSameOrigin } from '@/lib/auth'
 import { validatePublicUrl } from '@/lib/network'
@@ -16,9 +17,10 @@ export async function POST(request:Request){return api(async()=>{
  const input=await body(request)
  if(typeof input.url!=='string'||input.url.length>2048)throw new HttpError(400,'Enter a website URL.')
  if(input.viewport!==undefined&&!['desktop','mobile'].includes(String(input.viewport)))throw new HttpError(400,'Choose desktop or mobile.')
+ const includeLighthouse=publicScanLighthouseOption(input.includeLighthouse)
  const target=await validatePublicUrl(input.url)
  // Forwarding headers are untrusted by default. A trusted ingress must OVERWRITE x-real-ip.
- const queued=await store.enqueuePublicScan(client,target.url.href,input.viewport==='mobile'?'mobile':'desktop')
+ const queued=await store.enqueuePublicScan(client,target.url.href,input.viewport==='mobile'?'mobile':'desktop',{includeLighthouse})
  if(hostedWorkerEnabled())after(async()=>{await processHostedJob(store,{preferredJobId:queued.job.id})})
  return json({jobId:queued.job.id,token:queued.token,status:'queued'},202)
 })}

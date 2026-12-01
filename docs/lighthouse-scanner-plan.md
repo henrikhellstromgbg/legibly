@@ -1,0 +1,40 @@
+# Lighthouse in customer scans — 2026-12-01
+
+The owner clarified that Lighthouse belongs in customer website scans, not just CI for Legibly. Keep the integrated Puppeteer/axe engine, isolated Vercel Sandbox, authenticated read-only gateway and existing resource quotas. Lighthouse adds separate lab performance/SEO/best-practice/accessibility category results; it never replaces deterministic axe findings or certifies legal compliance.
+
+1. Persist an explicit Lighthouse request on public jobs so full scanner requests include it while standalone inventory/metadata tools do not gain extra latency. Existing jobs and scheduled monitoring default to the prior mode; no paid monitoring activation.
+2. Pin Lighthouse 13.6.0 (Node>=22.19; project Node24) and use its supported existing-Page navigation API inside a dedicated hard-terminable Node Worker. AbortSignal alone does not bound Lighthouse audit computation. Use one initial navigation, followed by axe and inventory on that loaded page. Every request stays under existing interception/firewall/quota policy. Do not rely on Lighthouse-modified CDP blocked-URL lists.
+3. Capture bounded category scores, optional lab metrics, warnings, engine/config/date/final-URL metadata and a small set of evidence-based diagnostics. Null/error/unavailable is never0 or a pass. Clearly identify the isolated gateway lab environment; these measurements are not CrUX/visitor data or directly comparable to PageSpeed.
+4. Display Lighthouse separately in saved/private reports and JSON. Preserve detailed axe violations, incomplete checks and tested scope. Old reports without Lighthouse keep rendering.
+5. Test real Lighthouse navigation, malicious/private/mutation requests, redirects, failures/timeouts/cleanup, score/null normalization, durable job opt-in and both locale/viewport report layouts. Verify Chromium143 compatibility, installed dependencies/snapshot, hosted preview execution, resource/cost bounds and output tracing before claiming hosted success.
+
+Production release remains separate. No live billing, DNS, new hosting subscription or customer emails. Reuse existing preview database and Sandbox infrastructure; snapshot rebuild/testing uses the existing metered service within bounded VM lifetimes. Missing hosted credentials must not block local engine/UI tests.
+
+Official evidence: https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/docs/puppeteer.md ; https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/docs/user-flows.md ; https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/gather/navigation-runner.js ; https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/gather/driver/prepare.js .
+
+
+## Implemented safeguards and scope
+
+- Full public scanner starts/rescans request Lighthouse. Standalone page metadata/inventory tools omit it. New SQLite/Postgres include_lighthouse column defaults0, preserving legacy and scheduled-job scope. Migration002is additive/idempotent; the current Postgres constructor applies it automatically. No production migration/deployment was performed.
+- Lighthouse attaches to the exact existing guarded browser target from a trusted Worker. It creates no page. Heap limits are256/64MiB, phase lifetime<=20seconds plus bounded cleanup; local execution remains30seconds, Sandbox execution70seconds, command85seconds and VM100seconds. Actualmain-frameHTTPnavigation determines fallback: a missing worker/SDK can leave ordinary axe scanning available, while a failed/private navigation is never retried into a false pass.
+- The parent retains interception, validates currentHTTPdocument/loader/origin before axe/recovery, restores the selected viewport and closes browser/VM as before. Worker termination handles non-cooperative computation; Worker execArgv is explicit so CLI-parent flags cannot break file execution.
+- BFCache navigation and synthetic paste audits are omitted; full-page screenshot resizing is disabled. Read-only dialog overrides prevent Lighthouse from accepting confirmation/prompt actions. These exclusions are recorded as warnings. Default Lighthouse category scores therefore belong to this read-only gateway lab profile, not a standard PageSpeed run.
+- Normalized JSON keeps four independent category scores0–100, five optional lab metrics, bounded diagnostics/warnings, version/date/finalURL/viewport and environment/throttling identifiers. Null/error/unavailable never becomes0. Axe findings, scoped passed checks and monitoring comparisons remain independent. Old reports render without a Lighthouse section.
+
+## Verification
+
+- Production build, TypeScript, full ESLint/UI guard passed (50productTSXfiles,0boundaryviolations).
+- Full local suite:377passed,9opt-in/integration skips (386total). Focused engine/security suite:37passed before the additional inherited-CLI-argument regression; that regression also passed.
+-63Playwright cases passed on the built app, including five Lighthouse report cases acrosssv/en390/1280px, zero/null distinction, unavailable/legacy rendering, escapedHTML,16pxtext, score alignment and nooverflow/axeviolations.
+- Existing private-report and complete scanner-flow fixtures passed: one fullscanPOSTwithLighthouse:true, GET-only refresh, identical rescan scope, private headers/capability preserved and no Google requests.
+- The new trusted snapshot passed actual Node24.22.3/Chromium143/Lighthouse13.6 execution after native egress was denied; all four category scores were present. Only the existing feat/toolkit-launch preview snapshot setting was updated. Prior snapshot identifier is retained privately for rollback; no production environment or credentials changed.
+- Next output tracing includes the Worker/source assets but **zero Lighthouse SDK files** in the Vercel Function. The traced API function files total approximately5MiB; Lighthouse runs in the isolated snapshot, not inside the web Function.
+- Package audit comparison shows the existing high/critical advisories belong to package versions already in the previous lockfile. No new high/critical advisory was introduced by Lighthouse; this is not a clean-audit claim. No automatic broad dependency upgrade was performed.
+
+Direct opt-in Neon credentials are not exportable from the existing protected preview settings; that direct integration remains skipped. Hosted HTTP job execution/refresh will independently verify the additive migration and persisted result. A new prepared image is required before any later production release; simply promoting web code with the old snapshot is insufficient.
+
+## Cost and rollback
+
+No separate scanner service, subscription or API key is added. Existing Pro/Sandbox/Neon are reused. Lighthouse adds CPU time within current hard job lifetimes and shares existing200request/15MiBresource budgets; free/public allowances and paid entitlements are unchanged. Snapshot preparation uses a bounded300secondtrustedVM and30dayimage retention. Measure actual walltime, requests, bytes and provider usage before changing allowances.
+
+Rollback this feature by stopping includeLighthouse requests or reverting the application change, and restoring the previous preview snapshot setting. Keep the additive default0database column so existing/old code remains compatible. Do not remove persisted reports, alter DNS or roll back unrelated work. Paid monitoring, billing, email and advertising remain disabled as before.

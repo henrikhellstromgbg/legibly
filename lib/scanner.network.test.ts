@@ -230,3 +230,49 @@ test('a blank loaded document cannot be salvaged as a partial accessibility resu
   assert.equal(result.violations.length, 0)
   assert.equal(result.passes.length, 0)
 })
+
+
+test('Lighthouse opt-in preserves pinned redirects, one loaded state and mutation/private denial in the real scanner', { timeout: 45000 }, async () => {
+  const beforeCount = observed.length
+  const result = await scanAccessibility('https://public.example.net/effects', { includeLighthouse: true })
+  assert.equal(result.status, 'completed', JSON.stringify({ status: result.status, error: result.error, lighthouse: result.lighthouse }))
+  assert.equal(result.lighthouse?.status, 'completed', JSON.stringify(result.lighthouse))
+  assert.equal(result.lighthouse?.version, '13.6.0')
+  assert.ok(result.lighthouse?.categories.every(category => category.score !== null))
+  assert.ok(result.passes.length > 0)
+  assert.ok(result.inspection)
+  const requests = observed.slice(beforeCount)
+  assert.ok(requests.every(item => ['GET', 'HEAD'].includes(item.method)), JSON.stringify(requests))
+  for (const forbidden of ['/write', '/beacon', '/popup', '/socket', '/worker.js', '/service-worker.js', '/private.png']) assert.ok(!requests.some(item => item.path === forbidden), forbidden)
+  assert.ok(result.metrics.requests <= 200)
+  assert.ok(result.metrics.bytes <= 15 * 1024 * 1024)
+})
+
+test('Lighthouse opt-in cannot turn a private redirect or denied document into accessibility or performance passes', { timeout: 45000 }, async () => {
+  for (const path of ['/private-redirect', '/denied-budget']) {
+    const beforeCount = observed.length
+    const result = await scanAccessibility(`https://public.example.net${path}`, { includeLighthouse: true })
+    assert.notEqual(result.status, 'completed'); assert.equal(result.passes.length, 0)
+    assert.equal(result.lighthouse?.status, 'unavailable'); assert.ok(result.lighthouse.categories.every(category => category.score === null))
+    assert.ok(!observed.slice(beforeCount).some(item => item.path === '/secret'))
+  }
+})
+
+
+test('asynchronous Lighthouse worker startup failure preserves the primary axe scan without pretending Lighthouse passed', { timeout: 10000 }, async () => {
+  const originalDirectory = process.cwd(), missingWorkerDirectory = mkdtempSync(join(tmpdir(), 'legibly-no-lighthouse-worker-'))
+  try {
+    // Reproduce an old snapshot without the trusted worker file; no repository files are changed.
+    process.chdir(missingWorkerDirectory)
+    const result = await scanAccessibility('https://public.example.net/', { includeLighthouse: true })
+    assert.equal(result.status, 'completed', result.error)
+    assert.ok(result.passes.length > 0)
+    assert.ok(result.inspection)
+    assert.equal(result.lighthouse?.status, 'unavailable')
+    assert.equal(result.lighthouse?.version, null)
+    assert.ok(result.lighthouse.categories.every(category => category.score === null))
+  } finally {
+    process.chdir(originalDirectory)
+    rmSync(missingWorkerDirectory, { recursive: true, force: true })
+  }
+})
