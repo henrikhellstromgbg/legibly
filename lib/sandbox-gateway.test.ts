@@ -58,6 +58,25 @@ test('gateway uses distributed request and byte limits and never releases over-b
   assert.equal(response.status, 422)
 })
 
+test('gateway reports allowlisted failure categories without disclosing upstream details', async () => {
+  for (const [error, code] of [
+    [new Error('Scan allowance reached.'), 'resource-limit'],
+    [new NetworkPolicyError('Response exceeds the byte limit.'), 'resource-limit'],
+    [new NetworkPolicyError('DNS lookup timed out.'), 'timeout'],
+    [new NetworkPolicyError('Private target 10.1.2.3 blocked.'), 'network-policy'],
+    [new Error('Upstream https://user:password@internal/ failed.'), 'unavailable'],
+  ] as const) {
+    const response = await handleGatewayRequest(request(issueGatewayCapability('job', secret, now)), {
+      secret, now, releaseBudget: () => {}, consumeBudget: () => {}, fetcher: async () => { throw error },
+    })
+    assert.equal(response.status, 422)
+    const body = await response.json()
+    assert.equal(body.code, code)
+    assert.ok(!JSON.stringify(body).includes('password'))
+    assert.ok(!JSON.stringify(body).includes('10.1.2.3'))
+  }
+})
+
 test('concurrent upstream requests reserve transfer allowance before opening sockets', async () => {
   const { Store } = await import('./store.ts')
   const store = new Store(':memory:')

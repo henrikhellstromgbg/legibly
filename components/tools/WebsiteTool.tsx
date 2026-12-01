@@ -6,6 +6,7 @@ import { AuditSelectOption } from "@/components/patterns/audit-controls";
 import { Card } from "@/components/ui/card";
 import { words, auditCopy, toolNotes } from "@/lib/i18n/audit-copy";
 import { uiCopy } from "@/lib/i18n/ui-copy";
+import { scanRequestMessage } from "@/lib/i18n/scan-copy";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button as UIButton } from "@/components/ui/button";
@@ -311,7 +312,7 @@ export default function WebsiteTool({
       }
     } catch (failure) {
       if (!current.signal.aborted) {
-        setError(failure instanceof Error ? failure.message : t.error);
+        setError(scanRequestMessage(failure, lang));
         trackMetric({
           event: "tool_error",
           locale: lang,
@@ -351,7 +352,7 @@ export default function WebsiteTool({
       if (!current.signal.aborted) setChecks(result);
     } catch (failure) {
       if (!current.signal.aborted)
-        setError(failure instanceof Error ? failure.message : t.error);
+        setError(scanRequestMessage(failure, lang));
     } finally {
       if (!current.signal.aborted) setPending(false);
     }
@@ -379,7 +380,7 @@ export default function WebsiteTool({
       });
       trackMetric({ event: "tool_success", locale: lang, toolId: 28 });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : t.error);
+      setError(scanRequestMessage(failure, lang));
     }
   }
   function nameSource(value: string) {

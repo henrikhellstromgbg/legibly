@@ -32,6 +32,7 @@ import {
   reportFindingDescription,
   reportGuidePath,
   reportSeverityCounts,
+  reportScopeText,
   reportToolPath,
   type ReportFilter,
 } from "@/lib/report-presentation";
@@ -345,124 +346,110 @@ export default function ReportView({
           {shareNotice}
         </p>
       )}
-      {report.summary.completed === 0 && (
-        <p className="lg-report-notice" role="status">
-          {t.noneCompleted}
-        </p>
-      )}
-      {report.pages.some((page) => page.coverage === "partial") && (
+      {report.summary.completed > 0 && report.pages.some((page) => page.coverage === "partial") && (
         <p className="lg-report-notice">{t.partial}</p>
       )}
-      <section className="lg-report-tiles" aria-label={t.severity}>
-        {impactTiles.map((impact) => (
-          <div
-            className={`lg-report-tile lg-report-tile-${impact}`}
-            key={impact}
-          >
-            <p>{impactLabels[impact][lang]}</p>
-            <strong>
-              {report.summary.completed ? severity[impact] : t.untested}
-            </strong>
-          </div>
-        ))}
-        <div className="lg-report-tile lg-report-tile-passed">
-          <p>{t.passed}</p>
-          <strong>
-            {report.summary.completed
-              ? report.summary.passedChecks
-              : t.untested}
-          </strong>
-        </div>
-      </section>
-      <p className="lg-report-small lg-report-muted">{t.grouped}</p>
-      {(report.summary.reviewChecks > 0 || report.summary.failed > 0) && (
-        <p className="lg-report-facts lg-report-small">
-          {report.summary.reviewChecks > 0 && (
-            <Button
-              variant="link"
-              type="button"
-              size="inline"
-              className="lg-report-scope-trigger"
-              onClick={showScope}
-            >
-              {t.review}: {report.summary.reviewChecks}
-            </Button>
-          )}
-          {report.summary.failed > 0 && (
-            <Button
-              variant="link"
-              type="button"
-              size="inline"
-              className="lg-report-scope-trigger"
-              onClick={showScope}
-            >
-              {t.failed}: {report.summary.failed}
-            </Button>
-          )}
-        </p>
-      )}
-      <div className="lg-report-layout">
-        <nav className="lg-report-areas" aria-label={t.areas}>
-          <RadioGroup
-            className="scan-report-filters"
-            value={filter}
-            onValueChange={(value) => setFilter(value as ReportFilter)}
-            aria-label={t.areas}
-          >
-            {(["all", ...REPORT_AREAS] as const).map((area) => (
-              <Label
-                className="scan-report-filter"
-                key={area}
-                htmlFor={`${uid}-area-${area}`}
+      {report.summary.completed > 0 && (
+        <>
+          <section className="lg-report-tiles" aria-label={t.severity}>
+            {impactTiles.map((impact) => (
+              <div
+                className={`lg-report-tile lg-report-tile-${impact}`}
+                key={impact}
               >
-                <RadioGroupItem id={`${uid}-area-${area}`} value={area} />
-                <span>
-                  {area === "all" ? t.all : REPORT_AREA_LABELS[area][lang]}
-                </span>
-                <span>{areas[area]}</span>
-              </Label>
+                <p>{impactLabels[impact][lang]}</p>
+                <strong>{severity[impact]}</strong>
+              </div>
             ))}
-          </RadioGroup>
-        </nav>
-        <section
-          className="lg-report-issues"
-          aria-labelledby={`${uid}-findings`}
-        >
-          <h2 id={`${uid}-findings`} className="lg-report-section-heading">
-            {t.findings}
-          </h2>
-          <p className="lg-report-small lg-report-muted" role="status">
-            {filtered.length} {t.visible}
-          </p>
-          {report.summary.completed === 0 ? (
-            <p className="lg-report-notice">{t.failureNotice}</p>
-          ) : !report.groups.length ? (
-            <p className="lg-report-notice">
-              {t.noFindings} {t.limitations}
+            <div className="lg-report-tile lg-report-tile-passed">
+              <p>{t.passed}</p>
+              <strong>{report.summary.passedChecks}</strong>
+            </div>
+          </section>
+          <p className="lg-report-small lg-report-muted">{t.grouped}</p>
+          {(report.summary.reviewChecks > 0 || report.summary.failed > 0) && (
+            <p className="lg-report-facts lg-report-small">
+              {report.summary.reviewChecks > 0 && (
+                <Button
+                  variant="link"
+                  type="button"
+                  size="inline"
+                  className="lg-report-scope-trigger"
+                  onClick={showScope}
+                >
+                  {t.review}: {report.summary.reviewChecks}
+                </Button>
+              )}
+              {report.summary.failed > 0 && (
+                <Button
+                  variant="link"
+                  type="button"
+                  size="inline"
+                  className="lg-report-scope-trigger"
+                  onClick={showScope}
+                >
+                  {t.failed}: {report.summary.failed}
+                </Button>
+              )}
             </p>
-          ) : !filtered.length ? (
-            <p className="lg-report-notice">{t.noArea}</p>
-          ) : (
-            filtered.map((group) => (
-              <IssueCard
-                key={group.key}
-                group={group}
-                report={report}
-                lang={lang}
-                onToolOpen={onToolOpen}
-              />
-            ))
           )}
-          <aside className="lg-report-export">
-            <h3>{t.exportTitle}</h3>
-            <p>{t.exportNote}</p>
-            <Link href="/pricing">{t.plans}</Link>
-          </aside>
-        </section>
-      </div>
-      <LighthouseResults pages={report.pages} lang={lang} />
+          <div className="lg-report-layout">
+            <nav className="lg-report-areas" aria-label={t.areas}>
+              <RadioGroup
+                className="scan-report-filters"
+                value={filter}
+                onValueChange={(value) => setFilter(value as ReportFilter)}
+                aria-label={t.areas}
+              >
+                {(["all", ...REPORT_AREAS] as const).map((area) => (
+                  <Label
+                    className="scan-report-filter"
+                    key={area}
+                    htmlFor={`${uid}-area-${area}`}
+                  >
+                    <RadioGroupItem id={`${uid}-area-${area}`} value={area} />
+                    <span>
+                      {area === "all" ? t.all : REPORT_AREA_LABELS[area][lang]}
+                    </span>
+                    <span>{areas[area]}</span>
+                  </Label>
+                ))}
+              </RadioGroup>
+            </nav>
+            <section
+              className="lg-report-issues"
+              aria-labelledby={`${uid}-findings`}
+            >
+              <h2 id={`${uid}-findings`} className="lg-report-section-heading">
+                {t.findings}
+              </h2>
+              <p className="lg-report-small lg-report-muted" role="status">
+                {filtered.length} {t.visible}
+              </p>
+              {!report.groups.length ? (
+                <p className="lg-report-notice">
+                  {t.noFindings} {t.limitations}
+                </p>
+              ) : !filtered.length ? (
+                <p className="lg-report-notice">{t.noArea}</p>
+              ) : (
+                filtered.map((group) => (
+                  <IssueCard
+                    key={group.key}
+                    group={group}
+                    report={report}
+                    lang={lang}
+                    onToolOpen={onToolOpen}
+                  />
+                ))
+              )}
+            </section>
+          </div>
+        </>
+      )}
+      <LighthouseResults pages={report.pages.filter(page => page.status === "completed" || page.lighthouse?.status === "completed")} lang={lang} />
       <ScanDisclosure
-        title={<>{t.details}</>}
+        title={<>{report.summary.completed ? t.details : t.failed}</>}
         heading
         className="lg-report-scope"
         ref={scopeDetails}
@@ -470,83 +457,87 @@ export default function ReportView({
         id={`${uid}-scope`}
       >
         <div className="lg-report-scope-body">
-          <p className="lg-report-muted">
-            {t.countNote} {t.engineLanguage}
-          </p>
-          <dl className="lg-report-summary">
-            <div>
-              <dt>{t.completed}</dt>
-              <dd>{report.summary.completed}</dd>
-            </div>
-            <div>
-              <dt>{t.failed}</dt>
-              <dd>{report.summary.failed}</dd>
-            </div>
-            <div>
-              <dt>{t.rules}</dt>
-              <dd>{report.summary.failedRules}</dd>
-            </div>
-            <div>
-              <dt>{t.elements}</dt>
-              <dd>{report.summary.affectedElements}</dd>
-            </div>
-            <div>
-              <dt>{t.review}</dt>
-              <dd>{report.summary.reviewChecks}</dd>
-            </div>
-          </dl>
-          <ScanDisclosure
-            title={
-              <>
-                {t.selected} ({report.scope.selectedUrls.length})
-              </>
-            }
-            className="lg-report-check"
-          >
-            <div className="lg-report-check-body">
-              <p>
-                <strong>{t.viewport}:</strong>{" "}
-                {report.scope.viewports
-                  .map((viewport) => t[viewport])
-                  .join(", ")}
+          {report.summary.completed > 0 && (
+            <>
+              <p className="lg-report-muted">
+                {t.countNote} {t.engineLanguage}
               </p>
-              <p>
-                <strong>{t.state}:</strong>{" "}
-                {report.scope.states
-                  .map((state) =>
-                    state === "initial page state" ? t.initial : state,
-                  )
-                  .join(", ")}
-              </p>
-              <ul>
-                {report.scope.selectedUrls.map((url) => (
-                  <li key={url}>
-                    <code>{url}</code>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </ScanDisclosure>
-          {report.scope.notTested.length > 0 && (
-            <ScanDisclosure
-              title={<>{t.untested}</>}
-              className="lg-report-check"
-            >
-              <div className="lg-report-check-body">
-                <ul>
-                  {report.scope.notTested.map((item, index) => (
-                    <li key={`${item}-${index}`}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </ScanDisclosure>
+              <dl className="lg-report-summary">
+                <div>
+                  <dt>{t.completed}</dt>
+                  <dd>{report.summary.completed}</dd>
+                </div>
+                <div>
+                  <dt>{t.failed}</dt>
+                  <dd>{report.summary.failed}</dd>
+                </div>
+                <div>
+                  <dt>{t.rules}</dt>
+                  <dd>{report.summary.failedRules}</dd>
+                </div>
+                <div>
+                  <dt>{t.elements}</dt>
+                  <dd>{report.summary.affectedElements}</dd>
+                </div>
+                <div>
+                  <dt>{t.review}</dt>
+                  <dd>{report.summary.reviewChecks}</dd>
+                </div>
+              </dl>
+              <ScanDisclosure
+                title={
+                  <>
+                    {t.selected} ({report.scope.selectedUrls.length})
+                  </>
+                }
+                className="lg-report-check"
+              >
+                <div className="lg-report-check-body">
+                  <p>
+                    <strong>{t.viewport}:</strong>{" "}
+                    {report.scope.viewports
+                      .map((viewport) => t[viewport])
+                      .join(", ")}
+                  </p>
+                  <p>
+                    <strong>{t.state}:</strong>{" "}
+                    {report.scope.states
+                      .map((state) =>
+                        state === "initial page state" ? t.initial : state,
+                      )
+                      .join(", ")}
+                  </p>
+                  <ul>
+                    {report.scope.selectedUrls.map((url) => (
+                      <li key={url}>
+                        <code>{url}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </ScanDisclosure>
+              {report.scope.notTested.length > 0 && (
+                <ScanDisclosure
+                  title={<>{t.untested}</>}
+                  className="lg-report-check"
+                >
+                  <div className="lg-report-check-body">
+                    <ul>
+                      {report.scope.notTested.map((item, index) => (
+                        <li key={`${item}-${index}`}>{reportScopeText(item, lang)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </ScanDisclosure>
+              )}
+            </>
           )}
           {report.pages.map((page, index) => (
             <section
               className="lg-report-page"
               key={`${page.url}-${page.viewport.name}-${page.state}-${index}`}
             >
-              <h3>{displayUrl(page.url)}</h3>
+              {report.pages.length > 1 && <h3>{displayUrl(page.url)}</h3>}
               <dl className="lg-report-metadata">
                 <div>
                   <dt>{t.original}</dt>
@@ -556,49 +547,57 @@ export default function ReportView({
                   <dt>{t.final}</dt>
                   <dd>{page.finalUrl || t.unknown}</dd>
                 </div>
-                <div>
-                  <dt>{t.scanned}</dt>
-                  <dd>
-                    <time dateTime={page.scannedAt}>
-                      {dateLabel(page.scannedAt, lang)}
-                    </time>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.viewport}</dt>
-                  <dd>
-                    {t[page.viewport.name]} · {page.viewport.width} ×{" "}
-                    {page.viewport.height} {sharedText["reportview-px"]}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.state}</dt>
-                  <dd>
-                    {page.state === "initial page state"
-                      ? t.initial
-                      : page.state}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.engine}</dt>
-                  <dd>
-                    {page.engine.name} {page.engine.version}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.tags}</dt>
-                  <dd>{page.engine.tags.join(", ")}</dd>
-                </div>
-                <div>
-                  <dt>{t.coverage}</dt>
-                  <dd>
-                    {page.coverage === "complete"
-                      ? t.complete
-                      : page.coverage === "partial"
-                        ? t.partialLabel
-                        : t.unknown}
-                  </dd>
-                </div>
+                {report.pages.length > 1 && (
+                  <>
+                    <div>
+                      <dt>{t.scanned}</dt>
+                      <dd>
+                        <time dateTime={page.scannedAt}>
+                          {dateLabel(page.scannedAt, lang)}
+                        </time>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.viewport}</dt>
+                      <dd>
+                        {t[page.viewport.name]} · {page.viewport.width} ×{" "}
+                        {page.viewport.height} {sharedText["reportview-px"]}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.state}</dt>
+                      <dd>
+                        {page.state === "initial page state"
+                          ? t.initial
+                          : page.state}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.engine}</dt>
+                      <dd>
+                        {page.engine.name} {page.engine.version}
+                      </dd>
+                    </div>
+                  </>
+                )}
+                {page.status === "completed" && (
+                  <>
+                    <div>
+                      <dt>{t.tags}</dt>
+                      <dd>{page.engine.tags.join(", ")}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.coverage}</dt>
+                      <dd>
+                        {page.coverage === "complete"
+                          ? t.complete
+                          : page.coverage === "partial"
+                            ? t.partialLabel
+                            : t.unknown}
+                      </dd>
+                    </div>
+                  </>
+                )}
               </dl>
               {page.status !== "completed" ? (
                 <div className="lg-report-notice" role="status">
@@ -609,7 +608,7 @@ export default function ReportView({
                         ? t.blocked
                         : t.failedPage}
                   </strong>
-                  <p>{page.error || t.failureNotice}</p>
+                  <p>{page.error ? reportScopeText(page.error, lang) : t.failureNotice}</p>
                 </div>
               ) : (
                 <>
@@ -651,27 +650,13 @@ export default function ReportView({
                   </ScanDisclosure>
                 </>
               )}
-              {page.notTested.length > 0 && (
-                <ScanDisclosure
-                  title={<>{t.untested}</>}
-                  className="lg-report-check"
-                >
-                  <div className="lg-report-check-body">
-                    <ul>
-                      {page.notTested.map((item, itemIndex) => (
-                        <li key={`${item}-${itemIndex}`}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </ScanDisclosure>
-              )}
             </section>
           ))}
           <p className="lg-report-small lg-report-muted">{t.shared}</p>
         </div>
       </ScanDisclosure>
       <footer className="lg-report-footnotes">
-        <p className="lg-report-scope-notice">{t.limitations}</p>
+        {report.summary.completed > 0 && <p className="lg-report-scope-notice">{t.limitations}</p>}
         {onShare && (
           <p className="lg-report-small lg-report-muted">
             {uiCopy(

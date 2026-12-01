@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import puppeteer from 'puppeteer-core'
 import chromium from '@sparticuz/chromium'
 import axe from 'axe-core'
-import { runPageChecks, summarizeResults, UNTESTED_SCOPE, SUPPORTED_RULE_TAGS, RESOURCE_LIMIT_SCOPE_NOTE } from '../lib/scanner.ts'
+import { runPageChecks, summarizeResults, scanFailureReason, UNTESTED_SCOPE, SUPPORTED_RULE_TAGS, RESOURCE_LIMIT_SCOPE_NOTE } from '../lib/scanner.ts'
 import { inspectPage } from '../lib/page-inspection.ts'
 import { VIEWPORTS } from '../lib/scan-types.ts'
 import { runLighthouseNavigation, unavailableLighthouse, assertLoadedPageState } from '../lib/lighthouse.ts'
@@ -11,7 +11,7 @@ import { runLighthouseNavigation, unavailableLighthouse, assertLoadedPageState }
 const input = JSON.parse(await readFile('/vercel/sandbox/scan-input.json', 'utf8'))
 const viewport = VIEWPORTS[input.options.viewport ?? 'desktop']
 const started = Date.now(), metrics = { requests: 0, bytes: 0 }, blocked = new Set()
-let browser, page, report, fatal, network, resourceBudget, lighthouse, mainResponseStatus, mainDocument
+let browser, page, report, fatal, network, resourceBudget, lighthouse, mainResponseStatus, mainDocument, mainRequestFailure
 const executionAbort = new AbortController(), lighthouseAbort = new AbortController()
 let mainLoaded = false, budgetAfterMainLoad = false
 const stopForBudget = message => {
@@ -49,7 +49,7 @@ try {
     void (async () => {
       metrics.requests++
       const target = new URL(request.url())
-      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) { mainLoaded = false; mainResponseStatus = undefined; mainDocument = undefined }
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) { mainLoaded = false; mainResponseStatus = undefined; mainDocument = undefined; mainRequestFailure = undefined }
       if (resourceBudget || fatal) throw new Error('The remaining requests were stopped.')
       if (metrics.requests > 200 || metrics.bytes >= 15 * 1024 * 1024) { stopForBudget('The page exceeded the scan resource budget.'); throw new Error(resourceBudget) }
       if (!['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') throw new Error('Mutation or media request blocked.')
@@ -57,13 +57,18 @@ try {
       if (['data:', 'blob:'].includes(target.protocol) && ['image', 'font', 'stylesheet'].includes(request.resourceType())) { await request.continue(); return }
       if (!['http:', 'https:'].includes(target.protocol)) throw new Error('Non-HTTP target blocked.')
       const response = await fetch(input.gateway, { method: 'POST', headers: { authorization: `Bearer ${input.capability}`, 'content-type': 'application/json' }, body: JSON.stringify({ url: request.url(), method: request.method() }), redirect: 'error', signal: AbortSignal.timeout(12000) })
-      if (!response.ok) throw new Error('Resource unavailable or blocked by the fetch gateway.')
+      if (!response.ok) {
+        const failure = await response.json().catch(() => null)
+        const reasons = { timeout: 'The page exceeded the scan time limit.', 'resource-limit': 'The page exceeded the scan resource budget.', 'network-policy': 'The page was blocked by the public-network safety policy.' }
+        throw new Error(reasons[failure?.code] ?? 'Resource unavailable or blocked by the fetch gateway.')
+      }
       const envelope = await response.json(), body = Buffer.from(envelope.bodyBase64, 'base64')
       metrics.bytes += body.length
       if (metrics.bytes > 15 * 1024 * 1024) { stopForBudget('The page exceeded the scan byte budget.'); throw new Error(resourceBudget) }
       if (resourceBudget || fatal) throw new Error('The remaining requests were stopped.')
       await request.respond({ status: envelope.status, headers: envelope.headers, body })
-    })().catch(() => {
+    })().catch(error => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) mainRequestFailure = scanFailureReason(error)
       blocked.add('Some resources were unavailable, exceeded limits or were blocked by the read-only public-network policy; affected content was not fully tested.')
       if (!request.isInterceptResolutionHandled()) void request.abort().catch(() => {})
     })
@@ -76,10 +81,10 @@ try {
   }
   if (!navigatedByLighthouse) {
     const response = await page.goto(input.url, { waitUntil: 'domcontentloaded', timeout: 25000 })
-    if (!response || response.status() >= 400) throw new Error('The page failed to load successfully.')
+    if (!response || response.status() >= 400) throw new Error(response ? `The page returned HTTP ${response.status()}.` : 'The page failed to load successfully.')
     mainLoaded = true
   } else {
-    if (mainResponseStatus === undefined || mainResponseStatus >= 400 || !mainLoaded) throw new Error('The page failed to load successfully during Lighthouse navigation.')
+    if (mainResponseStatus === undefined || mainResponseStatus >= 400 || !mainLoaded) throw new Error(mainResponseStatus >= 400 ? `The page returned HTTP ${mainResponseStatus}.` : 'The page failed to load successfully during Lighthouse navigation.')
     if (lighthouse?.status === 'unavailable' && !await usableLoadedState()) throw new Error('The page did not expose a usable loaded document.')
   }
   if (resourceBudget && !budgetAfterMainLoad) throw new Error(resourceBudget)
@@ -103,7 +108,8 @@ try {
   report.coverage = blocked.size ? 'partial' : 'complete'
   report.notTested.push(...blocked)
 } catch (error) {
-  report = { ...(input.options.includeLighthouse ? { lighthouse: unavailableLighthouse(input.url, viewport.name, 'The page did not complete scanning; no Lighthouse result is available.', lighthouse?.version) } : {}), schemaVersion: 1, url: input.url, finalUrl: page && /^https?:/.test(page.url()) ? page.url() : null, scannedAt: new Date().toISOString(), status: error?.name === 'TimeoutError' ? 'timeout' : resourceBudget || fatal ? 'blocked' : 'failed', error: fatal ?? resourceBudget ?? 'The page could not be tested. It was unavailable, blocked or exceeded the bounded scan limits.', viewport, state: 'initial page state', engine: { name: 'axe-core', version: axe.version, tags: SUPPORTED_RULE_TAGS }, violations: [], incomplete: [], passes: [], failedRuleCount: 0, affectedElementCount: 0, notTested: [...UNTESTED_SCOPE, 'This page failed to load or complete testing.', ...blocked], durationMs: Date.now() - started, metrics }
+  const failure = fatal || resourceBudget ? scanFailureReason(new Error(fatal ?? resourceBudget)) : mainRequestFailure ?? scanFailureReason(error)
+  report = { ...(input.options.includeLighthouse ? { lighthouse: unavailableLighthouse(input.url, viewport.name, 'The page did not complete scanning; no Lighthouse result is available.', lighthouse?.version) } : {}), schemaVersion: 1, url: input.url, finalUrl: page && /^https?:/.test(page.url()) ? page.url() : null, scannedAt: new Date().toISOString(), ...failure, viewport, state: 'initial page state', engine: { name: 'axe-core', version: axe.version, tags: SUPPORTED_RULE_TAGS }, violations: [], incomplete: [], passes: [], failedRuleCount: 0, affectedElementCount: 0, notTested: [...UNTESTED_SCOPE, 'This page failed to load or complete testing.', ...blocked], durationMs: Date.now() - started, metrics }
 } finally {
   executionAbort.abort(new Error('The scan is closing.'))
   clearTimeout(deadline)

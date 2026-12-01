@@ -1,6 +1,7 @@
 "use client";
 import { Button as PrimitiveButton } from "@/components/ui/button";
 import { uiCopy } from "@/lib/i18n/ui-copy";
+import { scanRequestMessage } from "@/lib/i18n/scan-copy";
 
 import { Button } from "@/components/ui/button";
 import { ScanDisclosure } from "@/components/patterns/scan-disclosure";
@@ -67,7 +68,7 @@ export default function ScanJourney({
             return;
           }
           if (current.status === "failed") {
-            setPhase({ kind: "error", message: current.error, access });
+            setPhase({ kind: "error", message: scanRequestMessage(new Error(current.error), lang), access });
             return;
           }
           setPhase({ kind: "pending", status: current.status, access });
@@ -83,9 +84,7 @@ export default function ScanJourney({
                 "scanjourney-the-result-is-not-ready-yet-check-its-status-again-without-starting-a-new-scan",
                 sv,
               )
-            : issue instanceof Error
-              ? issue.message
-              : uiCopy("scanjourney-the-report-could-not-be-loaded", sv),
+            : scanRequestMessage(issue, lang),
         });
       }
     }
@@ -96,7 +95,7 @@ export default function ScanJourney({
       controller.abort();
       window.removeEventListener("hashchange", onHashChange);
     };
-  }, [jobId, reload, sv]);
+  }, [jobId, reload, sv, lang]);
 
   async function rescan(url: string, viewport: ViewportName) {
     if (rescanLock.current) return;
@@ -112,9 +111,7 @@ export default function ScanJourney({
       rescanLock.current = false;
       setRescanPending(false);
       setRescanError(
-        issue instanceof Error
-          ? issue.message
-          : uiCopy("scanjourney-a-new-scan-could-not-be-started", sv),
+        scanRequestMessage(issue, lang),
       );
     }
   }
@@ -170,6 +167,7 @@ export default function ScanJourney({
 
   const access = "access" in phase ? phase.access : undefined;
   const report = phase.kind === "complete" ? phase.report : null;
+  const hasCapturedPage = !!report?.pages.some(page => page.status === "completed" && page.inspection);
   const source = report?.scope.selectedUrls[0] || access?.url;
   const viewport = report?.scope.viewports[0] || access?.viewport;
   const busy = phase.kind === "pending" || phase.kind === "loading";
@@ -337,12 +335,6 @@ export default function ScanJourney({
                 <i />
               </div>
             </div>
-            <p className="lg-scan-privacy">
-              {uiCopy(
-                "scanjourney-schematic-illustration-not-a-screenshot-of-the-scanned-page",
-                sv,
-              )}
-            </p>
           </section>
         </div>
       )}
@@ -387,11 +379,11 @@ export default function ScanJourney({
                 : undefined
             }
             rescanPending={rescanPending}
-            onToolOpen={openAuditTool}
+            onToolOpen={hasCapturedPage ? openAuditTool : undefined}
             onShare={() => void share()}
             shareNotice={shareNotice}
           />
-          <ScanDisclosure
+          {hasCapturedPage && <ScanDisclosure
             title={
               <>{uiCopy("scanjourney-apply-tools-to-this-captured-page", sv)}</>
             }
@@ -399,12 +391,6 @@ export default function ScanJourney({
             tabIndex={-1}
             className="lg-scan-audit-tools"
           >
-            <p className="lg-scan-privacy">
-              {uiCopy(
-                "scanjourney-the-same-evidence-is-reused-switching-tools-does-not-start-a-new-scan",
-                sv,
-              )}
-            </p>
             <WebsiteTool
               key={auditSlug}
               slug="accessibility-scan"
@@ -418,7 +404,7 @@ export default function ScanJourney({
               initialAuditSlug={auditSlug}
               hideScanForm
             />
-          </ScanDisclosure>
+          </ScanDisclosure>}
         </>
       )}
     </main>

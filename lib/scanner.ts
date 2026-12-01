@@ -22,6 +22,19 @@ export const UNTESTED_SCOPE = [
 export class ScanInputError extends Error {}
 class ResourceBudgetError extends NetworkPolicyError {}
 
+/** Public reports retain useful failure reasons without copying browser internals or URLs. */
+export function scanFailureReason(error: unknown): { status: 'failed' | 'blocked' | 'timeout'; error: string } {
+  const message = error instanceof Error ? error.message : ''
+  const http = message.match(/\bHTTP ([45]\d{2})\b/)
+  if (http) return { status: ['401', '403', '429'].includes(http[1]) ? 'blocked' : 'failed', error: `The page returned HTTP ${http[1]}.` }
+  if (/timeout|timed out|time limit/i.test(message)) return { status: 'timeout', error: 'The page exceeded the scan time limit.' }
+  if (/resource budget|byte budget|request budget|response size limit/i.test(message)) return { status: 'blocked', error: 'The page exceeded the scan resource budget.' }
+  if (/public-network safety policy|outside the selected site/i.test(message)) return { status: 'blocked', error: 'The page was blocked by the public-network safety policy.' }
+  if (/fetch gateway/i.test(message)) return { status: 'blocked', error: 'The page could not be loaded through the isolated fetch gateway.' }
+  if (/current document|usable loaded document|failed to load successfully/i.test(message)) return { status: 'failed', error: 'The page did not finish loading a testable document.' }
+  return { status: 'failed', error: 'The page could not be tested. It was unavailable, blocked or exceeded the bounded scan limits.' }
+}
+
 // Browser startup has its own bounded budget; it must not borrow from page execution.
 // Local dev compilation or other browser work can exceed Puppeteer's former 8s limit.
 export const RESOURCE_LIMIT_SCOPE_NOTE = 'Further network requests were blocked at the resource limit. Findings and passed checks describe only the already loaded page state; omitted resources and later content were not tested.'

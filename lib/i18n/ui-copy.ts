@@ -2519,10 +2519,6 @@ const messages = {
     sv: "Illustration av en sida",
     en: "Page illustration",
   },
-  "scanjourney-schematic-illustration-not-a-screenshot-of-the-scanned-page": {
-    sv: "Schematisk illustration, inte en skärmbild av den skannade sidan.",
-    en: "Schematic illustration, not a screenshot of the scanned page.",
-  },
   "scanjourney-the-scan-could-not": {
     sv: "Skanningen kunde inte",
     en: "The scan could not",

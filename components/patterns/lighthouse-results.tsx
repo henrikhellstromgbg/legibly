@@ -3,6 +3,7 @@
 import { Fragment, useId } from "react";
 import type { PageScan } from "@/lib/scan-types";
 import type { LighthouseResult } from "@/lib/lighthouse-types";
+import { reportScopeText } from "@/lib/report-presentation";
 import {
   lighthouseCategoryLabels,
   lighthouseCopy,
@@ -53,7 +54,7 @@ export function LighthouseResults({ pages, lang }: { pages: PageScan[]; lang: La
             {result.status === "unavailable" ? (
               <div className="lighthouse-unavailable" role="status">
                 <p>{t.unavailable}</p>
-                {result.error && <p>{result.error}</p>}
+                {result.error && <p>{reportScopeText(result.error, lang)}</p>}
               </div>
             ) : (
               <>
@@ -95,7 +96,7 @@ export function LighthouseResults({ pages, lang }: { pages: PageScan[]; lang: La
             {result.warnings.length > 0 && (
               <section className="lighthouse-warnings" aria-labelledby={`${uid}-warnings-${index}`}>
                 <h4 id={`${uid}-warnings-${index}`}>{t.warnings}</h4>
-                <ul>{result.warnings.map((warning, warningIndex) => <li key={warningIndex}>{warning}</li>)}</ul>
+                <ul>{result.warnings.map((warning, warningIndex) => <li key={warningIndex}>{reportScopeText(warning, lang)}</li>)}</ul>
               </section>
             )}
           </section>

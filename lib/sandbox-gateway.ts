@@ -76,7 +76,13 @@ export async function handleGatewayRequest(request: Request, deps: Dependencies)
     const allowed = new Set(['content-type', 'location', 'content-language', 'content-encoding', 'content-security-policy', 'content-security-policy-report-only', 'x-content-type-options', 'access-control-allow-origin', 'access-control-allow-credentials', 'cross-origin-resource-policy', 'cross-origin-embedder-policy', 'cross-origin-opener-policy', 'referrer-policy'])
     const responseHeaders = Object.fromEntries(Object.entries(result.headers).filter(([name]) => allowed.has(name.toLowerCase())))
     return Response.json({ status: result.status, headers: responseHeaders, bodyBase64 }, { headers })
-  } catch {
-    return Response.json({ error: 'The target was blocked, unavailable or exceeded the scan budget.' }, { status: 422, headers })
+  } catch (error) {
+    // Machine-readable, allowlisted reasons help the scanner explain a failed main
+    // document. Never return upstream bodies, raw error messages or private addresses.
+    const message = error instanceof Error ? error.message : ''
+    const code = /timeout|timed out/i.test(message) ? 'timeout'
+      : /byte limit|exceed|allowance|budget|limit/i.test(message) ? 'resource-limit'
+      : error instanceof NetworkPolicyError ? 'network-policy' : 'unavailable'
+    return Response.json({ error: 'The target was blocked, unavailable or exceeded the scan budget.', code }, { status: 422, headers })
   }
 }

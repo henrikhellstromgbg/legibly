@@ -21,7 +21,6 @@ export const reportWords = {
     failureNotice: 'Misslyckade och blockerade tester ger inget besked om sidans tillgänglighet.', partial: 'Delvis täckning: vissa resurser kunde inte läsas. Ett försvunnet fynd är inte bevis på att det åtgärdats.',
     countNote: 'Samma element kan förekomma i flera regler eller skärmstorlekar. Det är inte ett antal unika problem på hela webbplatsen.',
     engineLanguage: 'Regelnamn och tekniskt underlag visas på testmotorns språk.', shared: 'Dela bara rapporten med personer som får ta del av sidans underlag.',
-    exportTitle: 'Ett underlag att arbeta vidare med', exportNote: 'Alla fångade fynd och element är tillgängliga här. Ladda ned JSON för din utvecklare. Betalda rapportformat är ännu inte tillgängliga.', plans: 'Se planerade rapporter',
     unknown: 'Ej angivet', coverage: 'Resurstäckning', complete: 'Fullständig inom den testade avgränsningen', partialLabel: 'Delvis', date: 'Rapportdatum', pages: 'sidor',
   },
   en: {
@@ -43,7 +42,6 @@ export const reportWords = {
     failureNotice: 'Failed or blocked tests provide no conclusion about the page’s accessibility.', partial: 'Partial coverage: some resources could not be read. A disappearing finding is not evidence that it was fixed.',
     countNote: 'An element can appear under several rules or viewports. This is not a count of unique issues across the whole website.',
     engineLanguage: 'Rule names and technical evidence use the test engine’s language.', shared: 'Only share this report with people authorised to see the page evidence.',
-    exportTitle: 'Evidence to work with', exportNote: 'Every captured finding and element is available here. Download JSON for your developer. Paid report formats are not available yet.', plans: 'View planned reports',
     unknown: 'Not specified', coverage: 'Resource coverage', complete: 'Complete within the tested scope', partialLabel: 'Partial', date: 'Report date', pages: 'pages',
   },
 }

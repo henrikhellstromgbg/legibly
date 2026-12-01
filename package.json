@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/*.test.ts content/*.test.ts",
+    "test": "node --test --test-concurrency=2 lib/*.test.ts content/*.test.ts",
     "test:engine": "node --test lib/scanner.test.ts lib/scanner.browser.test.ts lib/report.test.ts",
     "worker": "node --env-file-if-exists=.env.local scripts/worker.ts",
     "egress": "node scripts/egress.ts",
