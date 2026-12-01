@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import puppeteer from 'puppeteer-core'
 import { runLighthouseNavigation, assertLoadedPageState, type CapturedMainDocument } from './lighthouse.ts'
 import { runPageChecks, summarizeResults } from './scanner.ts'
@@ -8,7 +11,9 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
 const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 test('real Lighthouse uses the guarded page once and preserves read-only and private-network denial plus axe evidence', { timeout: 45000 }, async () => {
+  const originalDirectory = process.cwd(), directory = mkdtempSync(join(tmpdir(), 'legibly-lh-navigation-cwd-'))
   const browser = await puppeteer.launch({ executablePath, headless: true })
+  process.chdir(directory)
   try {
     const page = await browser.newPage(), requests: { url: string; method: string; allowed: boolean; navigation: boolean; type: string }[] = []
     await page.setViewport({ width: 1280, height: 800 })
@@ -34,7 +39,7 @@ test('real Lighthouse uses the guarded page once and preserves read-only and pri
     const axe = summarizeResults(await runPageChecks(page), { url: 'https://lighthouse-fixture.example/', viewport: 'desktop' })
     assert.ok(axe.violations.some(finding => finding.id === 'button-name'), 'Lighthouse never dismisses deterministic axe findings')
     assert.equal(axe.status, 'completed')
-  } finally { await browser.close() }
+  } finally { process.chdir(originalDirectory); await browser.close(); rmSync(directory, { recursive: true, force: true }) }
 })
 
 test('real mobile Lighthouse keeps the selected viewport and returns mobile metrics', { timeout: 35000 }, async () => {

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -52,14 +52,12 @@ test('external cancellation terminates the worker, while engine startup failure 
 })
 
 
-test('file workers do not inherit incompatible parent input-type flags', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'legibly-lh-worker-argv-'))
+test('module-relative file workers load Lighthouse from unrelated working directories and module-string CLI parents', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'legibly-lh-worker-cwd-'))
   try {
-    mkdirSync(join(directory, 'scripts'))
-    writeFileSync(join(directory, 'scripts/lighthouse-worker.mjs'), "import {parentPort} from 'node:worker_threads'; parentPort.postMessage({status:'completed',categories:[],metrics:[],warnings:[]})")
     const source = new URL('./lighthouse.ts', import.meta.url).href
-    const script = `import {runBoundedLighthouseWorker} from ${JSON.stringify(source)}; const result=await runBoundedLighthouseWorker({browserWSEndpoint:'ws://127.0.0.1:1',targetId:'fixture',url:'https://example.com/',viewport:'desktop'},{timeoutMs:2000}); if(result.result.status!=='completed')process.exitCode=1;`
-    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: directory, timeout: 5000, encoding: 'utf8' })
-    assert.equal(result.status, 0, 'trusted file worker must start under module-string CLI parents')
+    const script = `import {runBoundedLighthouseWorker} from ${JSON.stringify(source)}; const result=await runBoundedLighthouseWorker({browserWSEndpoint:'ws://127.0.0.1:1',targetId:'fixture',url:'https://example.com/',viewport:'desktop'},{timeoutMs:10000}); if(result.result.status!=='unavailable'||result.result.version!=='13.6.0')process.exitCode=1;`
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: directory, timeout: 15000, encoding: 'utf8' })
+    assert.equal(result.status, 0, 'real trusted file worker and SDK must load independently of cwd and parent input-type flags')
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })

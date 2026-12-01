@@ -1,5 +1,4 @@
 import { Worker } from 'node:worker_threads'
-import { resolve } from 'node:path'
 import { VIEWPORTS } from './scan-types.ts'
 import type { Page, CDPSession } from 'puppeteer-core'
 import type { LighthouseCategoryId, LighthouseMetricId, LighthouseResult } from './lighthouse-types.ts'
@@ -62,7 +61,7 @@ export function normalizeLighthouse(value: unknown, url: string, viewport: 'desk
 
 export type LighthouseWorkerInput = { browserWSEndpoint: string; targetId: string; url: string; viewport: 'desktop' | 'mobile' }
 export type LighthouseNavigationOutcome = { result: LighthouseResult; started: boolean }
-const workerFile = () => resolve(process.cwd(), 'scripts/lighthouse-worker.mjs')
+const workerFile = new URL('../scripts/lighthouse-worker.mjs', import.meta.url)
 
 /** A dedicated thread makes even non-cooperative setup/audit JS genuinely terminable. */
 export async function runBoundedLighthouseWorker(input: LighthouseWorkerInput, options: {
@@ -85,7 +84,7 @@ export async function runBoundedLighthouseWorker(input: LighthouseWorkerInput, o
     if (options.signal?.aborted) { aborted(); return }
     options.signal?.addEventListener('abort', aborted, { once: true })
     try {
-      worker = options.createWorker ? options.createWorker(input) : new Worker(workerFile(), {
+      worker = options.createWorker ? options.createWorker(input) : new Worker(workerFile, {
         workerData: input, stdout: true, stderr: true, execArgv: [],
         resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 64 },
       })

@@ -38,3 +38,8 @@ Direct opt-in Neon credentials are not exportable from the existing protected pr
 No separate scanner service, subscription or API key is added. Existing Pro/Sandbox/Neon are reused. Lighthouse adds CPU time within current hard job lifetimes and shares existing200request/15MiBresource budgets; free/public allowances and paid entitlements are unchanged. Snapshot preparation uses a bounded300secondtrustedVM and30dayimage retention. Measure actual walltime, requests, bytes and provider usage before changing allowances.
 
 Rollback this feature by stopping includeLighthouse requests or reverting the application change, and restoring the previous preview snapshot setting. Keep the additive default0database column so existing/old code remains compatible. Do not remove persisted reports, alter DNS or roll back unrelated work. Paid monitoring, billing, email and advertising remain disabled as before.
+
+
+## Hosted path regression
+
+The first end-to-end preview retained a successful axe report but explicitly returned Lighthouse unavailable. A trusted Sandbox diagnostic proved the runtime working directory is /vercel while the offline fixture used /vercel/sandbox. Worker lookup is now relative to its trusted module URL, independent of working directory. Regressions cover actual SDK loading/Lighthouse results from an unrelated directory and true asynchronous connection failure retaining axe/inspection. The dependency snapshot remains valid because each job receives the updated allowlisted runtime sources. Hosted end-to-end result is recorded in the PR after the new preview is tested.

@@ -259,20 +259,18 @@ test('Lighthouse opt-in cannot turn a private redirect or denied document into a
 })
 
 
-test('asynchronous Lighthouse worker startup failure preserves the primary axe scan without pretending Lighthouse passed', { timeout: 10000 }, async () => {
-  const originalDirectory = process.cwd(), missingWorkerDirectory = mkdtempSync(join(tmpdir(), 'legibly-no-lighthouse-worker-'))
+test('asynchronous Lighthouse worker connection failure preserves the primary axe scan without pretending Lighthouse passed', { timeout: 10000 }, async context => {
+  const endpoint = context.mock.method(Object.getPrototypeOf(daemon), 'wsEndpoint', () => 'ws://127.0.0.1:1')
   try {
-    // Reproduce an old snapshot without the trusted worker file; no repository files are changed.
-    process.chdir(missingWorkerDirectory)
+    // The parent browser remains attached; only the additional worker connection fails.
     const result = await scanAccessibility('https://public.example.net/', { includeLighthouse: true })
     assert.equal(result.status, 'completed', result.error)
     assert.ok(result.passes.length > 0)
     assert.ok(result.inspection)
     assert.equal(result.lighthouse?.status, 'unavailable')
-    assert.equal(result.lighthouse?.version, null)
+    assert.equal(result.lighthouse?.version, '13.6.0')
     assert.ok(result.lighthouse.categories.every(category => category.score === null))
   } finally {
-    process.chdir(originalDirectory)
-    rmSync(missingWorkerDirectory, { recursive: true, force: true })
+    endpoint.mock.restore()
   }
 })
