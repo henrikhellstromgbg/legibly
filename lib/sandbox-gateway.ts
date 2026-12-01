@@ -3,7 +3,7 @@ import { safeFetch, NetworkPolicyError, type SafeFetchOptions } from './network.
 
 const DAY = 86400000
 export const GATEWAY_PATH = '/api/scanner/fetch'
-export const GATEWAY_LIMITS = { requests: 200, bytes: 15 * 1024 * 1024, response: 1024 * 1024, input: 4096 }
+export const GATEWAY_LIMITS = { requests: 300, bytes: 15 * 1024 * 1024, response: 1024 * 1024, input: 4096 }
 export type GatewayCapability = { jobId: string; nonce: string; expiresAtMs: number }
 function signature(payload: string, secret: string) { return createHmac('sha256', secret).update(payload).digest('base64url') }
 export function issueGatewayCapability(jobId: string, secret: string, now = Date.now()) {

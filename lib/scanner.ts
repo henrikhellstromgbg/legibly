@@ -39,7 +39,7 @@ export function scanFailureReason(error: unknown): { status: 'failed' | 'blocked
 // Local dev compilation or other browser work can exceed Puppeteer's former 8s limit.
 export const RESOURCE_LIMIT_SCOPE_NOTE = 'Further network requests were blocked at the resource limit. Findings and passed checks describe only the already loaded page state; omitted resources and later content were not tested.'
 export const SCAN_BROWSER_STARTUP_TIMEOUT_MS = 20000
-export const SCAN_REQUEST_LIMIT = 200
+export const SCAN_REQUEST_LIMIT = 300
 export const SCAN_BYTE_LIMIT = 15 * 1024 * 1024
 
 function egressProxy(): string | undefined {
@@ -243,7 +243,7 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
         metrics.requests++
         if (request.isNavigationRequest() && request.frame() === page?.mainFrame()) { mainLoaded = false; mainResponseStatus = undefined; mainDocument = undefined }
         void (async () => {
-          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForBudget('The page exceeded the 200 request scan budget.')
+          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForBudget(`The page exceeded the ${SCAN_REQUEST_LIMIT} request scan budget.`)
           if (policyError || !['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') {
             blockedResources.add('Requests using mutation methods, media resources or exhausted budgets were blocked.')
             await request.abort(); return

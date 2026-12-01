@@ -358,6 +358,14 @@
   background: var(--lg-surface-sunken);
   color: var(--lg-text-strong);
 }
+.lg-report-partial {
+  padding: 0;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lg-text-muted);
+}
 .lg-report-counts {
   margin-top: 20px;
   font-weight: 700;

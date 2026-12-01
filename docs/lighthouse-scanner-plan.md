@@ -35,7 +35,7 @@ Direct opt-in Neon credentials are not exportable from the existing protected pr
 
 ## Cost and rollback
 
-No separate scanner service, subscription or API key is added. Existing Pro/Sandbox/Neon are reused. Lighthouse adds CPU time within current hard job lifetimes and shares existing200request/15MiBresource budgets; free/public allowances and paid entitlements are unchanged. Snapshot preparation uses a bounded300secondtrustedVM and30dayimage retention. Measure actual walltime, requests, bytes and provider usage before changing allowances.
+No separate scanner service, subscription or API key is added. Existing Pro/Sandbox/Neon are reused. Lighthouse shares a bounded300request/15MiBresource budget and a30second worker lifetime; free/public allowances and paid entitlements are unchanged. Snapshot preparation uses a bounded300secondtrustedVM and30dayimage retention. Measure actual walltime, requests, bytes and provider usage before changing allowances.
 
 Rollback this feature by stopping includeLighthouse requests or reverting the application change, and restoring the previous preview snapshot setting. Keep the additive default0database column so existing/old code remains compatible. Do not remove persisted reports, alter DNS or roll back unrelated work. Paid monitoring, billing, email and advertising remain disabled as before.
 

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import puppeteer from 'puppeteer-core'
 import chromium from '@sparticuz/chromium'
 import axe from 'axe-core'
-import { runPageChecks, summarizeResults, scanFailureReason, UNTESTED_SCOPE, SUPPORTED_RULE_TAGS, RESOURCE_LIMIT_SCOPE_NOTE } from '../lib/scanner.ts'
+import { runPageChecks, summarizeResults, scanFailureReason, UNTESTED_SCOPE, SUPPORTED_RULE_TAGS, RESOURCE_LIMIT_SCOPE_NOTE, SCAN_REQUEST_LIMIT } from '../lib/scanner.ts'
 import { inspectPage } from '../lib/page-inspection.ts'
 import { VIEWPORTS } from '../lib/scan-types.ts'
 import { runLighthouseNavigation, unavailableLighthouse, assertLoadedPageState } from '../lib/lighthouse.ts'
@@ -51,7 +51,7 @@ try {
       const target = new URL(request.url())
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) { mainLoaded = false; mainResponseStatus = undefined; mainDocument = undefined; mainRequestFailure = undefined }
       if (resourceBudget || fatal) throw new Error('The remaining requests were stopped.')
-      if (metrics.requests > 200 || metrics.bytes >= 15 * 1024 * 1024) { stopForBudget('The page exceeded the scan resource budget.'); throw new Error(resourceBudget) }
+      if (metrics.requests > SCAN_REQUEST_LIMIT || metrics.bytes >= 15 * 1024 * 1024) { stopForBudget('The page exceeded the scan resource budget.'); throw new Error(resourceBudget) }
       if (!['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') throw new Error('Mutation or media request blocked.')
       if (input.options.allowedOrigin && request.isNavigationRequest() && request.frame() === page.mainFrame() && target.origin !== new URL(input.options.allowedOrigin).origin) { fatal = 'Navigation outside the selected site was blocked.'; lighthouseAbort.abort(new Error(fatal)); throw new Error(fatal) }
       if (['data:', 'blob:'].includes(target.protocol) && ['image', 'font', 'stylesheet'].includes(request.resourceType())) { await request.continue(); return }

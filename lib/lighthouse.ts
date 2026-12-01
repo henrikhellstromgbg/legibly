@@ -4,7 +4,7 @@ import type { Page, CDPSession } from 'puppeteer-core'
 import type { LighthouseCategoryId, LighthouseMetricId, LighthouseResult } from './lighthouse-types.ts'
 
 export const LIGHTHOUSE_VERSION = '13.6.0'
-export const LIGHTHOUSE_TIMEOUT_MS = 20000
+export const LIGHTHOUSE_TIMEOUT_MS = 30000
 const categoryIds: LighthouseCategoryId[] = ['performance', 'accessibility', 'best-practices', 'seo']
 const metricIds: LighthouseMetricId[] = ['first-contentful-paint', 'largest-contentful-paint', 'speed-index', 'total-blocking-time', 'cumulative-layout-shift']
 const text = (value: unknown, limit = 1000): string => typeof value === 'string' ? value.slice(0, limit) : ''

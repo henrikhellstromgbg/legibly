@@ -208,10 +208,10 @@ test('loaded public DOM retains deterministic findings with explicit partial cov
   assert.equal(result.status, 'completed', result.error)
   assert.equal(result.coverage, 'partial')
   assert.ok(result.violations.some(finding => finding.id === 'label' && finding.nodes.some(node => node.html.includes('missing-label'))))
-  assert.ok(result.notTested.some(reason => /200 request scan budget/.test(reason)))
+  assert.ok(result.notTested.some(reason => /300 request scan budget/.test(reason)))
   assert.ok(result.notTested.some(reason => /already loaded page state/.test(reason)))
   assert.ok(result.inspection)
-  assert.ok(observed.slice(beforeCount).length <= 200, 'the partial scan cannot open more than the original outbound request allowance')
+  assert.ok(observed.slice(beforeCount).length <= 300, 'the partial scan cannot open more than its bounded outbound request allowance')
 })
 
 test('an HTTP-denied main page never becomes partial coverage or receives accessibility passes', async () => {
@@ -244,7 +244,7 @@ test('Lighthouse opt-in preserves pinned redirects, one loaded state and mutatio
   const requests = observed.slice(beforeCount)
   assert.ok(requests.every(item => ['GET', 'HEAD'].includes(item.method)), JSON.stringify(requests))
   for (const forbidden of ['/write', '/beacon', '/popup', '/socket', '/worker.js', '/service-worker.js', '/private.png']) assert.ok(!requests.some(item => item.path === forbidden), forbidden)
-  assert.ok(result.metrics.requests <= 200)
+  assert.ok(result.metrics.requests <= 300)
   assert.ok(result.metrics.bytes <= 15 * 1024 * 1024)
 })
 

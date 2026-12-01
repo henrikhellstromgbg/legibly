@@ -347,7 +347,7 @@ export default function ReportView({
         </p>
       )}
       {report.summary.completed > 0 && report.pages.some((page) => page.coverage === "partial") && (
-        <p className="lg-report-notice">{t.partial}</p>
+        <p className="lg-report-notice lg-report-partial">{t.partial}</p>
       )}
       {report.summary.completed > 0 && (
         <>
