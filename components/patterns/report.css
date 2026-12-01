@@ -231,19 +231,6 @@
   padding-left: 24px;
   overflow-wrap: anywhere;
 }
-.lg-report-occurrence {
-  padding-top: 20px;
-  margin-top: 20px;
-  border-top: 1px solid var(--lg-line-soft);
-}
-.lg-report-occurrence h4 {
-  overflow-wrap: anywhere;
-}
-.lg-report-occurrence > p {
-  margin-top: 8px;
-  color: var(--lg-text-muted);
-  font: var(--lg-small);
-}
 .lg-report-evidence-list {
   display: grid;
   gap: 16px;

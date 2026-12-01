@@ -83,7 +83,7 @@ function EvidenceList({ nodes, lang }: { nodes: Evidence[]; lang: Language }) {
   const t = words[lang];
   return (
     <div className="lg-report-evidence-list">
-      {nodes.map((node, index) => (
+      {nodes.slice(0, 1).map((node, index) => (
         <div
           className="lg-report-evidence"
           key={`${node.target.join("|")}-${index}`}
@@ -170,10 +170,20 @@ function IssueCard({
         </div>
         <h3>{group.title}</h3>
         {description && <p className="lg-report-description">{description}</p>}
+        <p className="lg-report-description">
+          <strong>{t.guidance}:</strong> {group.guidance[lang]}
+        </p>
         {firstNode && (
-          <pre className="lg-report-snippet" tabIndex={0}>
-            <code>{firstNode.html}</code>
-          </pre>
+          <>
+            <p className="lg-report-label">{t.selector}</p>
+            <pre className="lg-report-snippet" tabIndex={0}>
+              <code>{firstNode.target.join(" → ") || t.unknown}</code>
+            </pre>
+            <p className="lg-report-label">{t.snippet}</p>
+            <pre className="lg-report-snippet" tabIndex={0}>
+              <code>{firstNode.html}</code>
+            </pre>
+          </>
         )}
         <div className="lg-report-issue-links">
           <Link href={reportGuidePath(group.ruleId, lang)}>{t.guide}</Link>
@@ -193,39 +203,10 @@ function IssueCard({
                 {group.ruleId.includes("contrast") ? t.contrast : t.tool}
               </Link>
             ))}
+          <a href={group.helpUrl} target="_blank" rel="noopener noreferrer">
+            {t.reference}: {group.ruleId}
+          </a>
         </div>
-        <ScanDisclosure title={<>{t.show}</>} className="lg-report-captured">
-          <div className="lg-report-check-body">
-            <p>{t.showNote}</p>
-            <p>
-              <strong>{t.guidance}:</strong> {group.guidance[lang]}
-            </p>
-            <p>
-              <a href={group.helpUrl} target="_blank" rel="noopener noreferrer">
-                {t.reference}: {group.ruleId}
-              </a>
-            </p>
-            <p>
-              <strong>{t.tags}:</strong> {group.tags.join(", ")}
-            </p>
-            {group.occurrences.map((occurrence, index) => (
-              <section
-                className="lg-report-occurrence"
-                key={`${occurrence.url}-${occurrence.viewport}-${occurrence.state}-${index}`}
-              >
-                <h4>{occurrence.url}</h4>
-                <p>
-                  {t[occurrence.viewport]} ·{" "}
-                  {occurrence.state === "initial page state"
-                    ? t.initial
-                    : occurrence.state}{" "}
-                  · {occurrence.count} {t.affected}
-                </p>
-                <EvidenceList nodes={occurrence.nodes} lang={lang} />
-              </section>
-            ))}
-          </div>
-        </ScanDisclosure>
       </article>
     </Card>
   );
