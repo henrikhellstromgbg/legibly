@@ -45,11 +45,6 @@
 .tool-text-settings {
   padding-top: var(--space-3);
 }
-.tool-text-method > [data-text-disclosure-content] > ul {
-  display: grid;
-  gap: var(--space-3);
-  padding-left: var(--space-6);
-}
 .tool-text-notice {
   display: flex;
   gap: var(--space-3);
@@ -100,16 +95,6 @@
   display: grid;
   gap: var(--space-4);
   min-width: 0;
-}
-.tool-character-guides {
-  display: grid;
-  gap: var(--space-3);
-}
-.tool-character-guides progress {
-  display: block;
-  width: 100%;
-  height: var(--space-3);
-  accent-color: var(--lg-action);
 }
 .tool-frequency-table {
   width: 100%;
@@ -536,10 +521,6 @@
   max-width: var(--text-settings-width);
 }
 
-.tool-text-method {
-  max-width: var(--container-narrow);
-  min-width: 0;
-}
 
 .ui-text-numeric {
   font-family: var(--font-family-numeric);

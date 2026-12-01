@@ -31,7 +31,6 @@ export default function ToolShell({
           {words.length ? `${words.join(" ")} ` : ""}
           <mark className="lg-highlight">{last}</mark>
         </h1>
-        <p>{tool.intro?.[lang] ?? tool.description[lang]}</p>
       </section>
       <div className="lg-catalogue-main lg-catalogue-container tool-page">
         <div id="tool-input" tabIndex={-1} className="outline-none">
@@ -39,7 +38,7 @@ export default function ToolShell({
         </div>
         {articles.length > 0 && (
           <section className="lg-related-guides">
-            <h2>{uiCopy("tools-toolshell-explanations-and-examples", sv)}</h2>
+            <h2>{uiCopy("tools-toolshell-guides", sv)}</h2>
             <ul>
               {articles.map((article) => (
                 <li key={article.id}>

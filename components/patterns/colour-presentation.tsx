@@ -10,7 +10,6 @@ import {
 import { uiCopy } from "@/lib/i18n/ui-copy";
 import { parseColour, formatHex } from "@/lib/colour";
 import { Slider } from "@/components/ui/slider";
-import { ContentSection } from "./content-section";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,26 +30,6 @@ function colourProperties(
   return values as CSSProperties;
 }
 
-export function ColourDisclosure({
-  title,
-  children,
-  method = false,
-}: {
-  title: string;
-  children: ReactNode;
-  method?: boolean;
-}) {
-  return (
-    <ContentSection
-      title={title}
-      className={
-        method ? "colour-disclosure colour-method" : "colour-disclosure"
-      }
-    >
-      <div className="colour-stack">{children}</div>
-    </ContentSection>
-  );
-}
 export function ColourResult({
   title,
   children,
@@ -355,42 +334,8 @@ export function ColourAction({
     </Button>
   );
 }
-export function ColourMore({
-  children,
-  lang,
-  levels = false,
-}: {
-  children: ReactNode;
-  lang: Language;
-  levels?: boolean;
-}) {
-  return (
-    <ColourDisclosure
-      title={
-        levels
-          ? uiCopy("tools-colourtool-more-levels", lang === "sv")
-          : uiCopy("tools-colourtool-more-settings", lang === "sv")
-      }
-    >
-      {children}
-    </ColourDisclosure>
-  );
-}
-export function ColourMethod({
-  children,
-  lang,
-}: {
-  children: ReactNode;
-  lang: Language;
-}) {
-  return (
-    <ColourDisclosure
-      method
-      title={uiCopy("tools-colourtool-how-we-calculate", lang === "sv")}
-    >
-      {children}
-    </ColourDisclosure>
-  );
+export function ColourMore({ children }: { children: ReactNode }) {
+  return <div className="colour-stack">{children}</div>;
 }
 export function ColourLocalisedResult({
   children,

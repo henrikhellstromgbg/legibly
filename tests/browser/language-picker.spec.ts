@@ -22,9 +22,7 @@ for (const locale of ["sv", "en"])
         trigger = picker.getByRole("combobox");
       const detect = picker.locator(":scope > button");
       await expect(trigger).toBeVisible();
-      const triggerBox = (await trigger.boundingBox())!,
-        detectBox = (await detect.boundingBox())!;
-      expect(detectBox.width).toBeLessThan(triggerBox.width);
+      await expect(detect).toHaveCount(0);
       await expect(page.locator('input[id$="-language-tag"]')).toHaveCount(0);
       const headerX = () =>
         page
@@ -73,6 +71,8 @@ for (const locale of ["sv", "en"])
       expect(violations).toEqual([]);
       await page.keyboard.press("Enter");
       await expect(trigger).toContainText(locale === "sv" ? "tyska" : "German");
+      await expect(detect).toHaveCount(0);
+      expect((await trigger.boundingBox())!.width).toBeLessThanOrEqual(320);
       await expect(page.locator('textarea[id$="-text"]')).toHaveAttribute(
         "lang",
         "de",
@@ -84,6 +84,10 @@ for (const locale of ["sv", "en"])
       await trigger.click();
       await page.keyboard.press("Escape");
       await expect(trigger).toBeFocused();
+      await trigger.click();
+      await page.getByRole("option", { name: uiCopy("tools-texttool-detect-language", locale === "sv"), exact: true }).click();
+      await expect(detect).toHaveCount(0);
+      await expect(trigger).toContainText(locale === "sv" ? "svenska" : "English");
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,

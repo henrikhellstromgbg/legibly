@@ -1,5 +1,4 @@
 "use client";
-import { Progress } from "@/components/ui/progress";
 import { SingleChoice } from "@/components/patterns/single-choice";
 import {
   TextCheckbox,
@@ -10,7 +9,6 @@ import {
 } from "@/components/patterns/text-tool-presentation";
 import { cn } from "@/lib/utils";
 import {
-  textMethodPoints,
   textQualityLabel,
   textTechnicalLabels,
 } from "@/lib/i18n/text-copy";
@@ -133,8 +131,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
   }
   const languageInfo = useMemo(() => textLanguageInfo(locale), [locale]);
   const hasLanguageChoice =
-    transformSlugs.has(slug) ||
-    ["word-counter", "text-quality", "frequency", "compare"].includes(slug);
+    ["word-counter", "text-quality", "frequency", "compare", "line-sorter", "case-converter", "duplicate-lines"].includes(slug);
   const detectedLanguage = detectTextToolLanguage(languageSample);
   const wrongLanguage =
     languageSample.trim().split(/\s+/u).length >= 8 &&
@@ -359,15 +356,11 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
     }
     setOther(value);
   }
-  function example(uppercase = false) {
+  function example() {
     if (!toolExample) return;
     setLocale(toolExample.language);
     setFormatOverride(toolExample.format ?? null);
-    update(
-      uppercase
-        ? (toolExample.uppercaseCase ?? toolExample.initial)
-        : toolExample.initial,
-    );
+    update(toolExample.initial);
     setDismissed([]);
     if (isComparison) setOther(toolExample.compareAfter ?? "");
     setStatus(uiCopy("tools-texttool-example-added", sv));
@@ -410,7 +403,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
     />
   );
   const matched = text === debounced;
-  const method = textMethodPoints(slug, sv);
   const activeSuggestions = suggestions.filter(
     (item) => !dismissed.includes(item.id),
   );
@@ -469,11 +461,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
           {uiCopy("tools-texttool-limit-50-000-characters", sv)}
         </p>
       )}
-      {slug === "plain-text" && (
-        <p className="tool-muted">
-          {uiCopy("tools-texttool-this-code-does-not-run", sv)}
-        </p>
-      )}
     </div>
   );
   const isTransform = transformSlugs.has(slug);
@@ -487,11 +474,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
       <UIButton variant="outline" type="button" onClick={() => example()}>
         {uiCopy("tools-texttool-show-example", sv)}
       </UIButton>
-      {toolExample?.uppercaseCase && (
-        <UIButton variant="outline" type="button" onClick={() => example(true)}>
-          {uiCopy("tools-texttool-show-uppercase-example", sv)}
-        </UIButton>
-      )}
       <UIButton
         variant="outline"
         type="button"
@@ -527,15 +509,11 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
       id={`${id}-language`}
       value={locale}
       onValueChange={setLocale}
-      onDetect={() => setLocale(null)}
+      onDetect={override ? () => setLocale(null) : undefined}
       lang={lang}
     />
   );
-  const languageSettings = hasLanguageChoice && (
-    <TextDisclosure title={<>{uiCopy("tools-texttool-text-language", sv)}</>}>
-      {languageEditor}
-    </TextDisclosure>
-  );
+  const languageSettings = hasLanguageChoice && languageEditor;
   const transformSummary = !matched
     ? uiCopy("tools-texttool-updating-result", sv)
     : !text.trim()
@@ -568,11 +546,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
       {text.length >= TEXT_LIMIT * 0.9 && (
         <p id={`${id}-limit`} className="tool-muted" role="status">
           {uiCopy("tools-texttool-limit-50-000-characters", sv)}
-        </p>
-      )}
-      {slug === "plain-text" && (
-        <p className="tool-muted">
-          {uiCopy("tools-texttool-this-code-does-not-run", sv)}
         </p>
       )}
       <TextDisclosure
@@ -694,17 +667,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
           )}
           {slug === "plain-text" && (
             <>
-              <div className="tool-text-language">
-                <span>
-                  {formatOverride
-                    ? textTechnicalLabels.format
-                    : uiCopy("tools-texttool-detected", sv)}
-                  :{" "}
-                  {format === "html"
-                    ? textTechnicalLabels.html
-                    : textTechnicalLabels.markdown}
-                </span>
-              </div>
               <Label htmlFor={`${id}-format`}>
                 {uiCopy("tools-texttool-source-format", sv)}
                 <TextSelect
@@ -1035,42 +997,7 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
                         </p>
                       </TextDisclosure>
                     )}
-                  {slug === "character-counter" && (
-                    <>
-                      <div className="tool-character-guides">
-                        <h3>{uiCopy("tools-texttool-rough-guides", sv)}</h3>
-                        {[
-                          {
-                            label: uiCopy("tools-texttool-page-title", sv),
-                            max: 60,
-                          },
-                          {
-                            label: uiCopy(
-                              "tools-texttool-meta-description",
-                              sv,
-                            ),
-                            max: 155,
-                          },
-                          { label: "SMS", max: 160 },
-                        ].map((item) => (
-                          <div key={item.label}>
-                            <p id={`${id}-guide-${item.max}-label`}>
-                              {item.label}: {uiCopy("tools-texttool-about", sv)}{" "}
-                              {item.max}
-                            </p>
-                            <Progress
-                              aria-labelledby={`${id}-guide-${item.max}-label`}
-                              id={`${id}-guide-${item.max}`}
-                              value={Math.min(analysis.characters, item.max)}
-                              max={item.max}
-                            >
-                              {number(analysis.characters, 0)} / {item.max}
-                            </Progress>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
+
                 </section>
               )}
               {(slug === "reading-time" || slug === "speaking-time") && (
@@ -1113,6 +1040,9 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
                     {uiCopy("tools-texttool-suggestions", sv)} (
                     {activeSuggestions.length})
                   </h2>
+                  {languageInfo.styleSupported && (
+                    <p className="tool-muted">{uiCopy("text-result-style-note", sv)}</p>
+                  )}
                   {!languageInfo.styleSupported ? (
                     <p>
                       {uiCopy(
@@ -1299,6 +1229,11 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
                       {number(afterEnglish?.grade ?? null)}
                     </p>
                   )}
+                  {languageInfo.readability && (
+                    <p className="tool-muted">
+                      {uiCopy(languageInfo.readability === "lix" ? "text-result-lix-note" : "text-result-english-note", sv)}
+                    </p>
+                  )}
                   {comparison.error ? (
                     <p role="alert">{comparison.error}</p>
                   ) : (
@@ -1433,6 +1368,8 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
               { value: "1", label: uiCopy("tools-texttool-single-words", sv) },
               { value: "2", label: uiCopy("tools-texttool-2-words", sv) },
               { value: "3", label: uiCopy("tools-texttool-3-words", sv) },
+              { value: "4", label: uiCopy("tools-texttool-4-words", sv) },
+              { value: "5", label: uiCopy("tools-texttool-5-words", sv) },
             ]}
           />
           {checkbox(
@@ -1441,24 +1378,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
             setUseStops,
             getDefaultStopwords(locale).length === 0,
           )}
-          <TextDisclosure
-            title={<>{uiCopy("tools-texttool-more-settings", sv)}</>}
-          >
-            <div className="tool-text-settings">
-              <Label>
-                {uiCopy("tools-texttool-longer-phrases", sv)}
-                <TextSelect
-                  value={phraseSize > 3 ? String(phraseSize) : ""}
-                  onValueChange={(value) => {
-                    if (value) setPhraseSize(Number(value));
-                  }}
-                  options={[
-                    { value: "4", label: uiCopy("tools-texttool-4-words", sv) },
-                    { value: "5", label: uiCopy("tools-texttool-5-words", sv) },
-                  ]}
-                  placeholder={uiCopy("tools-texttool-choose-length", sv)}
-                />
-              </Label>
               <Label>
                 {uiCopy(
                   "tools-texttool-more-words-to-exclude-one-per-line",
@@ -1480,8 +1399,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
                   }}
                 />
               </Label>
-            </div>
-          </TextDisclosure>
         </div>
       )}
       {isComparison && (
@@ -1495,37 +1412,6 @@ function TextToolEditor({ slug, lang }: { slug: string; lang: "sv" | "en" }) {
           ]}
         />
       )}
-      <TextDisclosure
-        className="tool-text-method"
-        title={<>{uiCopy("tools-texttool-how-we-count", sv)}</>}
-      >
-        <ul>
-          {method.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-        {slug === "lix" && (
-          <a href="https://www.lix.se/">{textTechnicalLabels.lix}</a>
-        )}
-        {slug === "readability" && (
-          <>
-            <a href="https://support.microsoft.com/en-us/office/get-your-document-s-readability-and-level-statistics-85b4969e-e80a-4777-8dd3-f7fc3c8b3fd2">
-              {textTechnicalLabels.formulas}
-            </a>
-            <a href="https://ogg.osu.edu/media/documents/health_lit/HO_Flesch_Reading_Ease_Scale.html">
-              {uiCopy("tools-texttool-reading-ease-scale", sv)}
-            </a>
-            <a href="https://www.orangeusd.org/enrollment/age-chart">
-              {uiCopy("tools-texttool-u-s-school-years-and-ages", sv)}
-            </a>
-          </>
-        )}
-        {slug === "character-counter" && (
-          <a href="https://www.twilio.com/docs/glossary/what-sms-character-limit">
-            {uiCopy("tools-texttool-sms-length-and-characters", sv)}
-          </a>
-        )}
-      </TextDisclosure>
 
       {!isTransform && statusMessage}
     </div>

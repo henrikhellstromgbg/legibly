@@ -163,7 +163,7 @@ try {
       (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
     assert.equal(columns, lang === "sv" ? 1 : 2);
-    assert.ok(await page.$eval('.tool-text-method [data-text-disclosure-content]', el => el.getClientRects().length > 0));
+    assert.equal(await page.$('.tool-text-method'),null);
     await page.goto(`${base}/tools/lix?lang=${lang}`, {
       waitUntil: "networkidle0",
     });

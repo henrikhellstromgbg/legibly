@@ -1,5 +1,8 @@
 // Shared Swedish/English interface copy. Keep literal control labels out of page implementations.
 const messages = {
+  "text-result-lix-note": { sv: "Ungefärligt mått för svensk text. Lägre är inte alltid bättre.", en: "A rough measure for Swedish text. Lower is not always better." },
+  "text-result-english-note": { sv: "Uppskattning för engelsk text. Årskurs följer det amerikanska skolsystemet.", en: "An estimate for English text. Grade level uses the U.S. school system." },
+  "text-result-style-note": { sv: "Förslag att granska, inte säkra språkfel.", en: "Suggestions to review, not confirmed writing errors." },
   "language-picker-choose": { sv: "Välj språk", en: "Choose a language" },
   "language-picker-search": { sv: "Sök språk", en: "Search languages" },
   "language-picker-loading": {
@@ -1540,9 +1543,9 @@ const messages = {
     sv: "Till verktyget",
     en: "Skip to tool",
   },
-  "tools-toolshell-explanations-and-examples": {
-    sv: "Förklaringar och exempel",
-    en: "Explanations and examples",
+  "tools-toolshell-guides": {
+    sv: "Guider",
+    en: "Guides",
   },
   "tools-audittoolpicker-section-labels": {
     sv: {
@@ -2137,10 +2140,10 @@ const messages = {
     sv: "Bilden är klar.",
     en: "The image is ready.",
   },
-  "tools-colourtool-could-not-read-the-image-see-the-limits-under-how-we-calculate":
+  "tools-colourtool-image-read-error":
     {
-      sv: "Bilden kunde inte läsas. Se gränserna under Så räknar vi.",
-      en: "Could not read the image. See the limits under How we calculate.",
+      sv: "Bilden kunde inte läsas. Prova en mindre PNG- eller JPEG-bild.",
+      en: "Could not read the image. Try a smaller PNG or JPEG image.",
     },
   "tools-colourtool-strength": {
     sv: "Styrka",
