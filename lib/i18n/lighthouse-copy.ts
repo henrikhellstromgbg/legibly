@@ -5,7 +5,7 @@ type Language = 'sv' | 'en'
 export const lighthouseCopy = {
   sv: {
     title: 'Lighthouse',
-    labNote: 'Isolerat labbtest via Legiblys gateway; inte besöksdata eller direkt jämförbart med PageSpeed.',
+    labNote: 'Legiblys gateway påverkar laddningstiderna. Resultaten gäller denna labbkörning, inte besöksdata eller PageSpeed.',
     accessibilityNote: 'Tillgänglighetspoängen gäller automatiska tester, inte full tillgänglighet. Detaljerade axe-fynd visas separat.',
     unavailable: 'Lighthouse kunde inte slutföras. Axe-resultaten påverkas inte.',
     unknown: 'Ej tillgängligt',
@@ -23,7 +23,7 @@ export const lighthouseCopy = {
   },
   en: {
     title: 'Lighthouse',
-    labNote: 'Isolated lab test through Legibly’s gateway; not visitor data or directly comparable with PageSpeed.',
+    labNote: 'Legibly’s gateway affects loading times. These are isolated lab results, not visitor data or PageSpeed scores.',
     accessibilityNote: 'The accessibility score covers automated tests, not full accessibility. Detailed axe findings appear separately.',
     unavailable: 'Lighthouse could not complete. Axe results are unaffected.',
     unknown: 'Unavailable',

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import type { PageScan } from "@/lib/scan-types";
 import type { LighthouseResult } from "@/lib/lighthouse-types";
 import {
@@ -14,6 +14,21 @@ import {
 import "./lighthouse-results.css";
 
 type Language = "sv" | "en";
+
+/** Only the inline link/code forms emitted by Lighthouse; all other source text stays escaped. */
+function LighthouseText({ text }: { text: string }) {
+  return text.split(/(`[^`\n]+`|(?<!!)\[[^\]\n]+\]\(https:\/\/[^\s()]+\))/g).map((part, index) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) return <code key={index}>{part.slice(1, -1)}</code>;
+    const link = /^\[([^\]\n]+)\]\((https:\/\/[^\s()]+)\)$/.exec(part);
+    if (link) {
+      try {
+        const url = new URL(link[2]);
+        if (url.protocol === "https:" && !url.username && !url.password) return <a key={index} href={url.href} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
+      } catch { /* Unsupported destinations remain visible source text. */ }
+    }
+    return <Fragment key={index}>{part}</Fragment>;
+  });
+}
 
 export function LighthouseResults({ pages, lang }: { pages: PageScan[]; lang: Language }) {
   const uid = useId();
@@ -68,9 +83,9 @@ export function LighthouseResults({ pages, lang }: { pages: PageScan[]; lang: La
                     <h4 id={`${uid}-diagnostics-${index}`}>{t.diagnostics}</h4>
                     <ul>{result.diagnostics.map((diagnostic) => (
                       <li key={diagnostic.id}>
-                        <strong>{diagnostic.title}</strong>
+                        <strong><LighthouseText text={diagnostic.title} /></strong>
                         {diagnostic.displayValue && <p>{diagnostic.displayValue}</p>}
-                        {diagnostic.description && <p>{diagnostic.description}</p>}
+                        {diagnostic.description && <p><LighthouseText text={diagnostic.description} /></p>}
                       </li>
                     ))}</ul>
                   </section>

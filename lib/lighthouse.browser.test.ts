@@ -29,6 +29,12 @@ test('real Lighthouse uses the guarded page once and preserves read-only and pri
     assert.equal(outcome.result.status, 'completed', JSON.stringify(outcome.result))
     assert.equal(outcome.result.version, '13.6.0')
     assert.ok(outcome.result.categories.every(category => category.score !== null))
+    assert.equal(outcome.result.categories.find(category => category.id === 'seo')?.score, 100, 'unreachable native robots fetch must not reduce the otherwise valid fixture SEO score')
+    const omitted = ['robots-txt', 'is-crawlable', 'cache-insight', 'modern-http-insight', 'document-latency-insight']
+    assert.ok(outcome.result.diagnostics.every(diagnostic => !omitted.includes(diagnostic.id)))
+    assert.ok(outcome.result.warnings.some(warning => warning.includes('Robots.txt and crawler permission were not tested')))
+    assert.ok(outcome.result.warnings.some(warning => warning.includes('Origin cache headers')))
+
     assert.ok(outcome.result.metrics.find(metric => metric.id === 'first-contentful-paint')!.value! > 0)
     assert.equal((await browser.pages()).length, pagesBefore, 'Lighthouse must not create an unguarded page')
     assert.equal(requests.filter(request => request.url === 'https://lighthouse-fixture.example/' && request.navigation).length, 1, JSON.stringify(requests))

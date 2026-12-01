@@ -61,3 +61,12 @@ test('module-relative file workers load Lighthouse from unrelated working direct
     assert.equal(result.status, 0, 'real trusted file worker and SDK must load independently of cwd and parent input-type flags')
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
+
+test('measured timings stay in metrics rather than appearing again as improvement tasks', () => {
+  const result = normalizeLighthouse({ ...input, audits: { ...input.audits,
+    'first-contentful-paint': { title: 'First contentful paint', description: 'Timing definition', score: 0.4, numericValue: 123.4 },
+  } }, 'https://example.com/', 'desktop')
+  assert.equal(result.metrics.find(metric => metric.id === 'first-contentful-paint')?.value, 123.4)
+  assert.equal(result.diagnostics.some(item => item.id === 'first-contentful-paint'), false)
+  assert.ok(result.diagnostics.some(item => item.id === 'issue'))
+})

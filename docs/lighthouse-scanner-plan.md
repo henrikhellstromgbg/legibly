@@ -24,7 +24,7 @@ Official evidence: https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/docs/
 ## Verification
 
 - Production build, TypeScript, full ESLint/UI guard passed (50productTSXfiles,0boundaryviolations).
-- Full local suite:377passed,9opt-in/integration skips (386total). Focused engine/security suite:37passed before the additional inherited-CLI-argument regression; that regression also passed.
+- Full local suite:379passed,9opt-in/integration skips (388total), including effective SDK profile configuration and non-duplicated metric tests. Focused engine/security suite:37passed before the additional inherited-CLI-argument regression; that regression also passed.
 -63Playwright cases passed on the built app, including five Lighthouse report cases acrosssv/en390/1280px, zero/null distinction, unavailable/legacy rendering, escapedHTML,16pxtext, score alignment and nooverflow/axeviolations.
 - Existing private-report and complete scanner-flow fixtures passed: one fullscanPOSTwithLighthouse:true, GET-only refresh, identical rescan scope, private headers/capability preserved and no Google requests.
 - The new trusted snapshot passed actual Node24.22.3/Chromium143/Lighthouse13.6 execution after native egress was denied; all four category scores were present. Only the existing feat/toolkit-launch preview snapshot setting was updated. Prior snapshot identifier is retained privately for rollback; no production environment or credentials changed.
@@ -43,3 +43,10 @@ Rollback this feature by stopping includeLighthouse requests or reverting the ap
 ## Hosted path regression
 
 The first end-to-end preview retained a successful axe report but explicitly returned Lighthouse unavailable. A trusted Sandbox diagnostic proved the runtime working directory is /vercel while the offline fixture used /vercel/sandbox. Worker lookup is now relative to its trusted module URL, independent of working directory. Regressions cover actual SDK loading/Lighthouse results from an unrelated directory and true asynchronous connection failure retaining axe/inspection. The dependency snapshot remains valid because each job receives the updated allowlisted runtime sources. Hosted end-to-end result is recorded in the PR after the new preview is tested.
+
+
+## Real-report accuracy and layout follow-up
+
+Actual hosted results exposed environment-specific false transport advice: Network.loadNetworkResource does not use the guarded gateway path, and the gateway mediates protocol/timing and intentionally omits origin cache headers. The read-only profile therefore excludes robots-txt and its dependent is-crawlable, plus cache-insight, modern-http-insight and document-latency-insight before category scoring. Their absence is explicit in scope warnings. Supported DOM/SEO checks remain; the system neither opens unrestricted egress nor labels unsupported robots checks as passes. Five lab metrics remain visible, but their descriptive metric audits are not duplicated as improvement tasks. The gateway's effect on loading times is stated directly.
+
+The actual English mobile report also revealed a1pxoverflow in the shared ContentSection auto grid track, outside the Lighthouse section. A minmax(0,1fr) track fixes it while preserving horizontally scrollable code/evidence tables. Browser fixtures include long real-shaped headings/metadata and retained code. Diagnostic descriptions render limited safeHTTPSlinks and inline code; rawHTML, credentialURLs and unsafe protocols stay escaped text. No Markdown dependency or HTML execution was added.

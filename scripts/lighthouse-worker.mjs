@@ -23,8 +23,8 @@ try {
     config: input.viewport === 'desktop' ? desktopConfig : { extends: 'lighthouse:default' },
     flags: {
       onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
-      // BFCache actively navigates away; screenshot gathering resizes the customer page.
-      skipAudits: ['bf-cache', 'paste-preventing-inputs'], disableFullPageScreenshot: true,
+      // Omit active interactions and transport audits the authenticated gateway cannot measure faithfully.
+      skipAudits: ['bf-cache', 'paste-preventing-inputs', 'robots-txt', 'is-crawlable', 'cache-insight', 'modern-http-insight', 'document-latency-insight'], disableFullPageScreenshot: true,
       formFactor: input.viewport,
       screenEmulation: { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: input.viewport === 'mobile', disabled: false },
       throttlingMethod: 'provided', disableStorageReset: true, emulatedUserAgent: false,
@@ -34,7 +34,7 @@ try {
     },
   })
   result = normalizeLighthouse(output?.lhr, input.url, input.viewport)
-  result.warnings = ['Back/forward-cache navigation was not tested in this read-only scan.', 'Full-page screenshot gathering was disabled to preserve the selected viewport and state.', 'Synthetic paste/input interaction checks were not tested in this read-only scan.', ...result.warnings].slice(0, 20)
+  result.warnings = ['Back/forward-cache navigation was not tested in this read-only scan.', 'Full-page screenshot gathering was disabled to preserve the selected viewport and state.', 'Synthetic paste/input interaction checks were not tested in this read-only scan.', 'Robots.txt and crawler permission were not tested because their native Lighthouse fetch cannot use the isolated gateway.', 'Origin cache headers, HTTP protocol and server-response latency recommendations were not tested through the gateway.', ...result.warnings].slice(0, 20)
 } catch {
   result = unavailableLighthouse(input.url, input.viewport, 'Lighthouse could not complete its bounded page test.', LIGHTHOUSE_VERSION)
 } finally { await browser?.disconnect().catch(() => {}) }

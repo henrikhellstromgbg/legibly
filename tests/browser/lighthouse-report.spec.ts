@@ -18,7 +18,7 @@ const result: LighthouseResult = {
     { id: 'total-blocking-time', value: 0, unit: 'millisecond' },
     { id: 'cumulative-layout-shift', value: 0.125, unit: 'unitless' },
   ],
-  diagnostics: [{ id: 'fixture', score: 0, title: 'Captured fixture guidance', description: '<img src=x onerror="window.__unsafeLH=true"> is escaped evidence.', displayValue: 'Synthetic detail' }],
+  diagnostics: [{ id: 'fixture', score: 0, title: 'Captured fixture guidance', description: 'Read [the audit guide](https://developer.chrome.com/docs/lighthouse/seo/meta-description) for `<meta>` guidance. [Unsafe](javascript:alert(1)) and [credentials](https://user:password@example.com/) stay text. <img src=x onerror="window.__unsafeLH=true"> is escaped evidence.', displayValue: 'Synthetic detail' }],
   warnings: ['Synthetic gateway-lab warning'],
 }
 const pageScan: PageScan = {
@@ -29,6 +29,14 @@ const pageScan: PageScan = {
   violations: [], incomplete: [], passes: [{ id: 'html-has-lang', title: 'Page has a language' }],
   failedRuleCount: 0, affectedElementCount: 0, notTested: ['Other states'], durationMs: 100,
   metrics: { requests: 1, bytes: 100 }, lighthouse: result,
+  inspection: {
+    version: 1,
+    headings: [1, 2, 2].map((level, index) => ({ level, text: 'Captured English heading with metadata, redirects and third-party resource details', selector: `main > section[data-fixture="captured-evidence-with-a-long-selector-${index}"] > h${level}`, html: `<h${level} data-fixture="captured-evidence-with-long-attribute-${index}">Captured English heading with metadata, redirects and third-party resource details</h${level}>` })),
+    images: [], links: [], forms: [],
+    metadata: { title: 'Captured English metadata with redirect and loading details', description: ['Original synthetic report fixture'], language: 'en', canonical: [result.finalUrl!], viewport: ['width=device-width, initial-scale=1'], robots: [] },
+    mainText: 'Original synthetic captured text.', textSource: 'main',
+    totals: { headings: 3, images: 0, links: 0, forms: 0 }, truncated: [], limitations: [],
+  },
 }
 const report = createReport([
   pageScan,
@@ -60,9 +68,19 @@ for (const lang of ['sv', 'en']) for (const width of [390, 1280]) {
     await expect(section).toContainText(lang === 'sv' ? 'inte besöksdata' : 'not visitor data')
     await expect(section).toContainText(lang === 'sv' ? 'inte full tillgänglighet' : 'not full accessibility')
     await expect(section.getByRole('img')).toHaveCount(0)
+    await expect(section.getByRole('link', { name: 'the audit guide', exact: true })).toHaveAttribute('href', 'https://developer.chrome.com/docs/lighthouse/seo/meta-description')
+    await expect(section.getByRole('link', { name: 'the audit guide', exact: true })).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(section.locator('a[href^="javascript:"], a[href*="user:password"]')).toHaveCount(0)
+    await expect(section.locator('code')).toHaveText('<meta>')
     expect(await page.evaluate(() => (window as unknown as { __unsafeLH?: boolean }).__unsafeLH)).toBeUndefined()
     expect(await section.locator('p,li,dt,dd').evaluateAll(elements => elements.every(element => parseFloat(getComputedStyle(element).fontSize) >= 16))).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
+    if (width === 390) {
+      const captured = page.locator('.lg-scan-audit-tools');
+      await expect(captured.locator('.audit-code')).toHaveCount(3);
+      expect(await captured.evaluate(element => element.getBoundingClientRect().right <= innerWidth)).toBe(true);
+      expect(await captured.locator('.audit-table-wrap').evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+    }
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     const violations = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: { run: (element: Element, options: unknown) => Promise<{ violations: { id: string }[] }> } }).axe

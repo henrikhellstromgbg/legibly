@@ -41,7 +41,7 @@ export function normalizeLighthouse(value: unknown, url: string, viewport: 'desk
   }
   const diagnostics = Object.entries(audits).flatMap(([id, value]) => {
     const audit = object(value), auditScore = score(audit.score)
-    if (auditScore === null || auditScore >= 1 || typeof audit.title !== 'string') return []
+    if (metricIds.some(metric => metric === id) || auditScore === null || auditScore >= 1 || typeof audit.title !== 'string') return []
     return [{ id: text(id, 120), title: text(audit.title, 250), description: text(audit.description), score: auditScore,
       ...(typeof audit.displayValue === 'string' ? { displayValue: text(audit.displayValue, 250) } : {}) }]
   }).sort((a, b) => a.score - b.score || a.id.localeCompare(b.id)).slice(0, 12)
