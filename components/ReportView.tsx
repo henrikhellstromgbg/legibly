@@ -406,7 +406,7 @@ export default function ReportView({
         </>
       )}
       <LighthouseResults pages={report.pages.filter(page => page.status === "completed" || page.lighthouse?.status === "completed")} lang={lang} />
-      {report.scope.notTested.length > 0 && (
+      {report.summary.completed > 0 && report.scope.notTested.length > 0 && (
         <ScanDisclosure title={<>{t.untested}</>} heading className="lg-report-scope">
           <div className="lg-report-scope-body">
             <ul>
