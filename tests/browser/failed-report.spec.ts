@@ -44,11 +44,13 @@ for (const lang of ['sv', 'en']) {
 }
 
 test('successful report keeps scope evidence once and localises owned scope labels', async ({ page }) => {
-  const completed = { ...failed, status: 'completed' as const, error: undefined }
+  const completed = { ...failed, status: 'completed' as const, error: undefined, passes: [{ id: 'html-has-lang', title: 'Page has a language' }] }
   await page.route('**/api/scan**', route => route.fulfill({ json: { status: 'completed', report: createReport([completed]) } }))
   await page.goto('/report/scope-fixture?lang=sv#token=fixture-private-token-0123456789')
   const report = page.locator('.lg-report')
-  await expect(report.locator('.lg-report-tiles')).toBeVisible()
+  await expect(report.locator('.lg-report-tiles, .lg-report-tile')).toHaveCount(0)
+  await expect(report).not.toContainText('Page has a language')
+  await expect(report).not.toContainText('Godkända kontroller i testat läge')
   await expect(report.getByText('Andra adresser, inloggat och personanpassat innehåll', { exact: true })).toHaveCount(1)
   await expect(report.locator('.lg-report-export')).toHaveCount(0)
   await expect(report).not.toContainText('Other URLs, authenticated content and personalised content')
