@@ -41,24 +41,24 @@ function fixture(path: string): { status: number; content: string; headers: Reco
   } else if (path === '/request-budget') {
     // Keep DOMContentLoaded pending until the resource-budget abort stops the
     // deferred script. Image request ordering must not decide the scan outcome.
-    content = html('<script defer src="/hold-dcl.js"></script>' + Array.from({ length: 205 }, (_, i) => `<img alt="" src="/image-${i}.gif">`).join(''))
+    content = html('<script defer src="/hold-dcl.js"></script>' + Array.from({ length: 305 }, (_, i) => `<img alt="" src="/image-${i}.gif">`).join(''))
   } else if (path === '/hold-dcl.js') {
     return { status: 200, content: '', headers: { 'content-type': 'application/javascript' }, holdOpen: true }
   } else if (path === '/loaded-request-budget') {
     content = html(`<label for="known">Known field</label><input id="known"><input id="missing-label"><script>
       window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
-        for (let i = 0; i < 205; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/late-image-' + i + '.gif'; document.body.append(image) }
+        for (let i = 0; i < 305; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/late-image-' + i + '.gif'; document.body.append(image) }
       }, 100));
     </script>`)
   } else if (path === '/blank-loaded-request-budget') {
     content = `<!doctype html><html lang="en"><head><title>Blank resource fixture</title></head><body><script>
       window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
-        for (let i = 0; i < 205; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/blank-image-' + i + '.gif'; document.body.append(image) }
+        for (let i = 0; i < 305; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/blank-image-' + i + '.gif'; document.body.append(image) }
       }, 100));
     </script></body></html>`
   } else if (path === '/denied-budget') {
     status = 403
-    content = html('<input id="must-not-test">' + Array.from({ length: 205 }, (_, i) => `<img alt="" src="/denied-image-${i}.gif">`).join(''))
+    content = html('<input id="must-not-test">' + Array.from({ length: 305 }, (_, i) => `<img alt="" src="/denied-image-${i}.gif">`).join(''))
   } else if (path === '/byte-budget') {
     content = html(`<p>${'X'.repeat(16 * 1024 * 1024)}</p>`)
   } else if (path.endsWith('.gif')) {

@@ -16,7 +16,7 @@ import "@/components/patterns/scan-controls.css";
 import { Button } from "@/components/ui/button";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import type {
   Evidence,
   Finding,
@@ -243,7 +243,6 @@ export default function ReportView({
   const t = words[lang],
     uid = useId(),
     [filter, setFilter] = useState<ReportFilter>("all");
-  const scopeDetails = useRef<HTMLDivElement>(null);
   const areas = reportAreaCounts(report.groups),
     severity = reportSeverityCounts(report.groups);
   const filtered = report.groups.filter(
@@ -258,14 +257,6 @@ export default function ReportView({
     ...(severity.minor ? ["minor" as const] : []),
     ...(severity.unknown ? ["unknown" as const] : []),
   ];
-  function showScope() {
-    const details = scopeDetails.current;
-    if (!details) return;
-    requestAnimationFrame(() => {
-      details.focus({ preventScroll: true });
-      details.scrollIntoView({ block: "start", behavior: "auto" });
-    });
-  }
   function downloadReport() {
     const blob = new Blob([JSON.stringify(report, null, 2)], {
       type: "application/json",
@@ -361,38 +352,8 @@ export default function ReportView({
                 <strong>{severity[impact]}</strong>
               </div>
             ))}
-            <div className="lg-report-tile lg-report-tile-passed">
-              <p>{t.passed}</p>
-              <strong>{report.summary.passedChecks}</strong>
-            </div>
           </section>
           <p className="lg-report-small lg-report-muted">{t.grouped}</p>
-          {(report.summary.reviewChecks > 0 || report.summary.failed > 0) && (
-            <p className="lg-report-facts lg-report-small">
-              {report.summary.reviewChecks > 0 && (
-                <Button
-                  variant="link"
-                  type="button"
-                  size="inline"
-                  className="lg-report-scope-trigger"
-                  onClick={showScope}
-                >
-                  {t.review}: {report.summary.reviewChecks}
-                </Button>
-              )}
-              {report.summary.failed > 0 && (
-                <Button
-                  variant="link"
-                  type="button"
-                  size="inline"
-                  className="lg-report-scope-trigger"
-                  onClick={showScope}
-                >
-                  {t.failed}: {report.summary.failed}
-                </Button>
-              )}
-            </p>
-          )}
           <div className="lg-report-layout">
             <nav className="lg-report-areas" aria-label={t.areas}>
               <RadioGroup
@@ -423,9 +384,6 @@ export default function ReportView({
               <h2 id={`${uid}-findings`} className="lg-report-section-heading">
                 {t.findings}
               </h2>
-              <p className="lg-report-small lg-report-muted" role="status">
-                {filtered.length} {t.visible}
-              </p>
               {!report.groups.length ? (
                 <p className="lg-report-notice">
                   {t.noFindings} {t.limitations}
@@ -448,90 +406,19 @@ export default function ReportView({
         </>
       )}
       <LighthouseResults pages={report.pages.filter(page => page.status === "completed" || page.lighthouse?.status === "completed")} lang={lang} />
-      <ScanDisclosure
-        title={<>{report.summary.completed ? t.details : t.failed}</>}
-        heading
-        className="lg-report-scope"
-        ref={scopeDetails}
-        tabIndex={-1}
-        id={`${uid}-scope`}
-      >
-        <div className="lg-report-scope-body">
-          {report.summary.completed > 0 && (
-            <>
-              <p className="lg-report-muted">
-                {t.countNote} {t.engineLanguage}
-              </p>
-              <dl className="lg-report-summary">
-                <div>
-                  <dt>{t.completed}</dt>
-                  <dd>{report.summary.completed}</dd>
-                </div>
-                <div>
-                  <dt>{t.failed}</dt>
-                  <dd>{report.summary.failed}</dd>
-                </div>
-                <div>
-                  <dt>{t.rules}</dt>
-                  <dd>{report.summary.failedRules}</dd>
-                </div>
-                <div>
-                  <dt>{t.elements}</dt>
-                  <dd>{report.summary.affectedElements}</dd>
-                </div>
-                <div>
-                  <dt>{t.review}</dt>
-                  <dd>{report.summary.reviewChecks}</dd>
-                </div>
-              </dl>
-              <ScanDisclosure
-                title={
-                  <>
-                    {t.selected} ({report.scope.selectedUrls.length})
-                  </>
-                }
-                className="lg-report-check"
-              >
-                <div className="lg-report-check-body">
-                  <p>
-                    <strong>{t.viewport}:</strong>{" "}
-                    {report.scope.viewports
-                      .map((viewport) => t[viewport])
-                      .join(", ")}
-                  </p>
-                  <p>
-                    <strong>{t.state}:</strong>{" "}
-                    {report.scope.states
-                      .map((state) =>
-                        state === "initial page state" ? t.initial : state,
-                      )
-                      .join(", ")}
-                  </p>
-                  <ul>
-                    {report.scope.selectedUrls.map((url) => (
-                      <li key={url}>
-                        <code>{url}</code>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </ScanDisclosure>
-              {report.scope.notTested.length > 0 && (
-                <ScanDisclosure
-                  title={<>{t.untested}</>}
-                  className="lg-report-check"
-                >
-                  <div className="lg-report-check-body">
-                    <ul>
-                      {report.scope.notTested.map((item, index) => (
-                        <li key={`${item}-${index}`}>{reportScopeText(item, lang)}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </ScanDisclosure>
-              )}
-            </>
-          )}
+      {report.scope.notTested.length > 0 && (
+        <ScanDisclosure title={<>{t.untested}</>} heading className="lg-report-scope">
+          <div className="lg-report-scope-body">
+            <ul>
+              {report.scope.notTested.map((item, index) => (
+                <li key={`${item}-${index}`}>{reportScopeText(item, lang)}</li>
+              ))}
+            </ul>
+          </div>
+        </ScanDisclosure>
+      )}
+      {report.pages.length > 0 && (
+        <div className="lg-report-pages">
           {report.pages.map((page, index) => (
             <section
               className="lg-report-page"
@@ -580,24 +467,6 @@ export default function ReportView({
                     </div>
                   </>
                 )}
-                {page.status === "completed" && (
-                  <>
-                    <div>
-                      <dt>{t.tags}</dt>
-                      <dd>{page.engine.tags.join(", ")}</dd>
-                    </div>
-                    <div>
-                      <dt>{t.coverage}</dt>
-                      <dd>
-                        {page.coverage === "complete"
-                          ? t.complete
-                          : page.coverage === "partial"
-                            ? t.partialLabel
-                            : t.unknown}
-                      </dd>
-                    </div>
-                  </>
-                )}
               </dl>
               {page.status !== "completed" ? (
                 <div className="lg-report-notice" role="status">
@@ -612,10 +481,6 @@ export default function ReportView({
                 </div>
               ) : (
                 <>
-                  <p className="lg-report-counts">
-                    {page.failedRuleCount} {t.rules.toLowerCase()} ·{" "}
-                    {page.affectedElementCount} {t.affected}
-                  </p>
                   <section className="lg-report-review">
                     <h4>
                       {t.review} ({page.incomplete.length})
@@ -629,32 +494,12 @@ export default function ReportView({
                       />
                     ))}
                   </section>
-                  <ScanDisclosure
-                    title={
-                      <>
-                        {t.passed} ({page.passes.length})
-                      </>
-                    }
-                    className="lg-report-check"
-                  >
-                    <div className="lg-report-check-body">
-                      <p>{t.passedIntro}</p>
-                      <ul>
-                        {page.passes.map((check) => (
-                          <li key={check.id}>
-                            <strong>{check.id}</strong>: {check.title}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </ScanDisclosure>
                 </>
               )}
             </section>
           ))}
-          <p className="lg-report-small lg-report-muted">{t.shared}</p>
         </div>
-      </ScanDisclosure>
+      )}
       <footer className="lg-report-footnotes">
         {report.summary.completed > 0 && <p className="lg-report-scope-notice">{t.limitations}</p>}
         {onShare && (
