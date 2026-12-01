@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { publishedArticles, articlePath } from './articles.ts'
-import { REPORT_AREAS, reportArea, reportAreaCounts, reportGuidePath, reportSeverityCounts, reportToolPath } from './report-presentation.ts'
+import { REPORT_AREAS, reportArea, reportAreaCounts, reportGuidePath, reportToolPath } from './report-presentation.ts'
 import type { FindingGroup } from './scan-types.ts'
 
 const group = (ruleId: string, impact: FindingGroup['impact'], elements = 4): FindingGroup => ({ key: `rule:${ruleId}`, ruleId, title: ruleId, impact, guidance: { sv: 'Rätta underlaget', en: 'Fix captured evidence' }, helpUrl: 'https://example.test/rule', tags: [], affectedElements: elements, occurrences: [] })
@@ -15,11 +15,6 @@ test('area filters account for every grouped rule exactly once, including unknow
   assert.equal(reportArea('button-name'), 'forms')
   assert.equal(reportArea('svg-img-alt'), 'images')
   assert.equal(reportArea('html-has-lang'), 'text')
-})
-
-test('severity tiles count rule groups independently of affected-element counts', () => {
-  const counts = reportSeverityCounts([group('label', 'critical', 20), group('image-alt', 'serious', 50), group('aria-valid-attr-value', 'minor'), group('unknown', null)])
-  assert.deepEqual(counts, { critical: 1, serious: 1, moderate: 0, minor: 1, unknown: 1 })
 })
 
 test('fix links resolve to actual published localised guides, and relevant tools retain their existing URLs', () => {

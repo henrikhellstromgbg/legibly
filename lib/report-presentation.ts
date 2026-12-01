@@ -1,4 +1,4 @@
-import type { FindingGroup, Impact, ScanReport } from './scan-types.ts'
+import type { FindingGroup, ScanReport } from './scan-types.ts'
 
 export const REPORT_AREAS = ['forms', 'images', 'text', 'links', 'headings', 'other'] as const
 export type ReportArea = typeof REPORT_AREAS[number]
@@ -24,13 +24,6 @@ export function reportArea(ruleId: string): ReportArea {
 export function reportAreaCounts(groups: readonly FindingGroup[]): Record<ReportFilter, number> {
   const counts: Record<ReportFilter, number> = { all: groups.length, forms: 0, images: 0, text: 0, links: 0, headings: 0, other: 0 }
   for (const group of groups) counts[reportArea(group.ruleId)]++
-  return counts
-}
-
-/** Severity counts describe grouped failed rules, never unique elements or a compliance score. */
-export function reportSeverityCounts(groups: readonly FindingGroup[]): Record<Impact | 'unknown', number> {
-  const counts = { critical: 0, serious: 0, moderate: 0, minor: 0, unknown: 0 }
-  for (const group of groups) counts[group.impact || 'unknown']++
   return counts
 }
 
