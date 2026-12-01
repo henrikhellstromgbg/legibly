@@ -101,6 +101,10 @@ export function reportScopeText(value: string, locale: ReportLocale): string {
     'Robots.txt and crawler permission were not tested because their native Lighthouse fetch cannot use the isolated gateway.': 'Robots.txt och tillåtelse för sökrobotar testades inte. Dessa Lighthouse-kontroller stöder inte den isolerade gatewayen.',
     'Origin cache headers, HTTP protocol and server-response latency recommendations were not tested through the gateway.': 'Webbserverns cachehuvuden, HTTP-protokoll och svarstid kunde inte bedömas genom gatewayen.',
     'Lighthouse could not complete its bounded page test.': 'Lighthouse kunde inte slutföra testet inom skanningens gränser.',
+    'Lighthouse reached its bounded execution limit.': 'Lighthouse nådde skanningens tids- eller resursgräns.',
+    'Lighthouse could not start on the guarded page.': 'Lighthouse kunde inte starta på den skyddade sidan.',
+    'Lighthouse exited without a result.': 'Lighthouse avslutades utan resultat.',
+    'Lighthouse is not available in this scanner environment.': 'Lighthouse är inte tillgängligt i denna skanningsmiljö.',
     'The page did not complete scanning; no Lighthouse result is available.': 'Skanningen slutfördes inte. Inget Lighthouse-resultat finns för sidan.',
     'This page and viewport did not complete. Its findings cannot be treated as resolved.': 'Testet av sidan och skärmstorleken slutfördes inte. Tidigare fynd kan inte räknas som åtgärdade.',
   }

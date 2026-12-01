@@ -48,6 +48,7 @@ test('safe scanner failure reasons retain their distinction in Swedish', async (
     ['The page returned HTTP 403.', 'Sidan svarade med HTTP 403.'],
     ['The page returned HTTP 503.', 'Sidan svarade med HTTP 503.'],
     ['The page exceeded the scan time limit.', 'Sidan överskred skanningens tidsgräns.'],
+    ['Lighthouse reached its bounded execution limit.', 'Lighthouse nådde skanningens tids- eller resursgräns.'],
     ['The page exceeded the scan resource budget.', 'Sidan överskred skanningens resursgräns.'],
     ['The page was blocked by the public-network safety policy.', 'Sidan blockerades av säkerhetspolicyn för offentliga nätverksadresser.'],
     ['The page could not be loaded through the isolated fetch gateway.', 'Sidan kunde inte läsas in genom den isolerade nätverksgatewayen.'],
