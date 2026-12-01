@@ -34,6 +34,17 @@ for (const locale of ["sv", "en"])
         uiCopy("language-picker-search", locale === "sv"),
       );
       await expect(search).toBeFocused();
+      await expect(search).toHaveCSS("outline-style", "none");
+      await expect(search).toHaveCSS("box-shadow", "none");
+      await expect(search).toHaveCSS("border-radius", "0px");
+      const searchRow = page.locator('[data-slot="command-input-wrapper"]');
+      const focusColour = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--ring').trim());
+      const dividerColour = await searchRow.evaluate((el, colour) => {
+        const probe = document.createElement('span'); probe.style.color = colour; el.append(probe);
+        const expected = getComputedStyle(probe).color; probe.remove();
+        return { actual: getComputedStyle(el).borderBottomColor, expected };
+      }, focusColour);
+      expect(dividerColour.actual).toBe(dividerColour.expected);
       expect(Math.abs((await headerX()) - closedX)).toBeLessThanOrEqual(1);
       await search.fill("Deutsch");
       const german = page.getByRole("option", {
