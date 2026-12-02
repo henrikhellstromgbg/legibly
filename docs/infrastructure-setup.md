@@ -283,3 +283,9 @@ No production deployment, domain change, billing activation, or customer email w
 Rollback: remove only `env_LYAt47sgwfRBYaYjwysZFArTS0Bb` from the linked variables' `customEnvironmentIds`, preserving their values, targets, original `feat/toolkit-launch` branch, and any other environment associations. Then remove the `scanner-preview` custom environment if no longer needed. Do not delete the variables or reset the Preview database. The former branch-specific Preview and Production bindings remain in place.
 
 References: https://openapi.vercel.sh/ (PATCH `/v9/projects/{idOrName}/env/{id}`); https://vercel.com/docs/deployments/environments (custom environments, CLI targeting, Pro included allowance).
+
+### Stable Preview alias host correction — 2 December 2026
+
+The stable environment alias initially returned HTTP 421 (`Unrecognised host`): the first verification used the unique deployment URL, which Vercel supplies automatically, but the custom-environment alias was not in the application's exact host allowlist. Added `LEGIBLY_PREVIEW_HOSTS` containing only `legibly-env-scanner-preview-henrikhellstromgbgs-projects.vercel.app`, scoped exclusively to `scanner-preview`. No wildcard or forwarded-host trust was introduced.
+
+Redeployed the same source to https://legibly-hezzw2d1k-henrikhellstromgbgs-projects.vercel.app (`dpl_4bWBcouVsmwkXmozWSQmkY1hFY2A`). Verified the actual stable alias: `/` and `/?lang=en` both return HTTP 200 with correct Swedish/English HTML language and titles and `noindex, nofollow`; the existing completed scan report is retrievable through the alias. Chrome also renders the scanner form and navigation successfully at this exact URL. For environment rollback, remove this custom-environment-only allowlist variable along with the environment; leave unrelated host configuration intact.
