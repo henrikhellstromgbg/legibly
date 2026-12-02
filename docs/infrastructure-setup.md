@@ -126,7 +126,7 @@ Disable indexing and new job intake if necessary. Stop any newly enabled schedul
 - API source tracing includes all six trusted scanner files. Local scan-function trace is approximately 4.08 MiB/141 files with no Sparticuz binary; Chromium lives in the isolated snapshot, not the coordinating Function bundle.
 - Prepared snapshot `snap_jRrYoOl0FIoBnOf5fZ9Bs8dpwN5a`, region fra1, size 1,103,190,963 bytes; expires 29 December 2026. Rotate/rebuild before expiry and re-run launch/isolation tests. Runtime Node 24.22.3, Puppeteer 24.40.0, Chromium package 143.0.4 and axe 4.11.2. The nonsecret VM flag `VERCEL=1` enables its packaged AL2023 shared libraries.
 - A deny-all VM fixture independently detected a missing label (one failed rule) and its corrected label (zero failed rules). Native network tests found no control-plane/secret/database variables in the VM; exact gateway POST reached its origin, wrong methods/paths returned native 403, metadata/private and direct public traffic failed.
-- Concurrent gateway reservation regression test: sixteen simultaneous 1 MiB responses open only fifteen upstream requests under the 15 MiB cap. Successful small responses release unused reservations; failed requests retain conservative reservations. The request limit is 200 and each response is at most 1 MiB, with short deadlines.
+- Concurrent gateway reservation check: sixteen simultaneous 1 MiB responses open only fifteen upstream requests under the 15 MiB cap. Successful small responses release unused reservations; failed requests retain conservative reservations. The request limit is now 300 and each response is at most 1 MiB, with short deadlines.
 - Partial resource coverage suppresses disappearing-finding and reduced-count claims; observed regressions remain visible. Recovery uses a compatible complete baseline.
 - Security patches removed all critical npm findings. Six high advisory rollups remain in unused Puppeteer browser-download/archive/FTP and BiDi paths. The active scanner uses supplied Chromium/CDP; no forced major upgrade was used.
 
@@ -258,3 +258,34 @@ Machine-readable non-sensitive evidence: [verification/release-2026-11-30.json](
 Infrastructure, environment names and recurring cost model remain as recorded above. Existing Vercel Pro/Neon/Sandbox and recovery cron are reused. Automatic main deployment remains disabled; no plan upgrade, new subscription, live billing, monitoring intake, email campaign or advertising activation occurred. The local language catalogue adds no external runtime API service.
 
 Rollback: promote the immediately preceding production deployment `dpl_Ffx5k49sGdaXLvtKnnBm9EYYALGT` with `vercel promote https://legibly-7gpo48whg-henrikhellstromgbgs-projects.vercel.app --scope henrikhellstromgbgs-projects --yes`. Do not roll back DNS or persistent data for this application-only release. The prior deployment retains its own environment snapshot; reverify both domains and scanner intake after any rollback.
+
+### Lighthouse preview correction — 1 December 2026
+
+The existing `feat/toolkit-launch` preview environment was missing `LEGIBLY_TRUST_PROXY`, so its conservative fallback grouped every visitor into one three-scans/hour allowance. Enabled this non-secret flag for that preview branch on the existing direct Vercel ingress, consistent with the production ingress configuration described above. Existing deployments need rebuilding to pick it up. No quota counters, daily cost limits, production settings, DNS, plans or subscriptions were changed. Rollback: remove only this preview branch's `LEGIBLY_TRUST_PROXY` override and rebuild its preview, restoring the conservative shared limit. Never enable it behind an ingress that fails to overwrite the client-IP header.
+
+## Scanner Preview environment recovery — 2 December 2026
+
+The missing environment bindings on `feat/lighthouse-scanner` are resolved without reading, exporting, replacing, or rotating saved secrets. Created Vercel custom environment `scanner-preview` (`env_LYAt47sgwfRBYaYjwysZFArTS0Bb`) on the existing Legibly project/team. Its branch matcher is exactly `feat/lighthouse-scanner`. The account API confirmed zero existing custom environments and one included slot; this uses the Pro allowance, with no plan change or purchased environment pack. Existing deployment protection and fork protection remain enabled. Normal build, Sandbox, and Neon usage remains metered.
+
+Vercel's official OpenAPI schema supports adding `customEnvironmentIds` to a project environment variable with a metadata-only PATCH, omitting `value`. Linked all 13 existing `feat/toolkit-launch` Preview bindings: `DATABASE_URL`, `WORKER_SECRET`, `LEGIBLY_SANDBOX_GATEWAY_SECRET`, `LEGIBLY_SANDBOX_GATEWAY_ORIGIN`, `LEGIBLY_SANDBOX_SNAPSHOT_ID`, `LEGIBLY_SANDBOX_ENABLED`, `VERCEL_AUTOMATION_BYPASS_SECRET`, `LEGIBLY_TRUST_PROXY`, `LEGIBLY_URL_TOOLS_ENABLED`, `LEGIBLY_INDEXABLE`, `LEGIBLY_EMAIL_DELIVERY_ENABLED`, `BILLING_ENABLED`, and `BILLING_LAUNCH_VERIFIED`. Every original target, branch, key, and type was checked unchanged after the operation. Other environment metadata was unchanged. This reuses the established Preview database and gateway, not the Production connection. No Neon role/password/database mutation was performed. Both Preview environments share their existing test data, quotas, and credentials; this is not database isolation between feature branches.
+
+Redeployed the existing, verified source commit `9e00205231dddbc1af49b516dab3b9b07edaac81` to `scanner-preview`:
+
+- Tested deployment: https://legibly-1wdltcmwy-henrikhellstromgbgs-projects.vercel.app
+- Stable test-environment alias: https://legibly-env-scanner-preview-henrikhellstromgbgs-projects.vercel.app
+- Deployment ID: `dpl_BRMRRmjKcQxpU4stkktB3Ji7TQZD`; Vercel status READY; target environment and source branch/SHA verified.
+- Authenticated homepage request: HTTP 200, `X-Robots-Tag: noindex, nofollow`, private/no-store caching.
+- One bounded real mobile scan of `https://example.com/`: accepted and completed, page duration 19,479 ms, captured page inspection and axe report, zero automated rule violations in the tested scope. This is not a compliance determination.
+- Lighthouse 13.6.0 completed with Accessibility 96, Best Practices 100, SEO 67. Performance score and Speed Index were null because Chrome returned `NO_SCREENSHOTS`. FCP, LCP, TBT and CLS were retained. This verifies hosted execution and useful partial results, not complete performance measurement on every run.
+
+No production deployment, domain change, billing activation, or customer email was performed. No owner action is needed to copy environment values. Further source deployments for the exact matched branch can use this environment; manual CLI deployments should explicitly use `--target scanner-preview`.
+
+Rollback: remove only `env_LYAt47sgwfRBYaYjwysZFArTS0Bb` from the linked variables' `customEnvironmentIds`, preserving their values, targets, original `feat/toolkit-launch` branch, and any other environment associations. Then remove the `scanner-preview` custom environment if no longer needed. Do not delete the variables or reset the Preview database. The former branch-specific Preview and Production bindings remain in place.
+
+References: https://openapi.vercel.sh/ (PATCH `/v9/projects/{idOrName}/env/{id}`); https://vercel.com/docs/deployments/environments (custom environments, CLI targeting, Pro included allowance).
+
+### Stable Preview alias host correction — 2 December 2026
+
+The stable environment alias initially returned HTTP 421 (`Unrecognised host`): the first verification used the unique deployment URL, which Vercel supplies automatically, but the custom-environment alias was not in the application's exact host allowlist. Added `LEGIBLY_PREVIEW_HOSTS` containing only `legibly-env-scanner-preview-henrikhellstromgbgs-projects.vercel.app`, scoped exclusively to `scanner-preview`. No wildcard or forwarded-host trust was introduced.
+
+Redeployed the same source to https://legibly-hezzw2d1k-henrikhellstromgbgs-projects.vercel.app (`dpl_4bWBcouVsmwkXmozWSQmkY1hFY2A`). Verified the actual stable alias: `/` and `/?lang=en` both return HTTP 200 with correct Swedish/English HTML language and titles and `noindex, nofollow`; the existing completed scan report is retrievable through the alias. Chrome also renders the scanner form and navigation successfully at this exact URL. For environment rollback, remove this custom-environment-only allowlist variable along with the environment; leave unrelated host configuration intact.

@@ -2,7 +2,7 @@
 import { AuditSelectOption } from "@/components/patterns/audit-controls";
 import { Progress } from "@/components/ui/progress";
 import { Card } from "@/components/ui/card";
-import { statusText, checklistSummary, auditCopy } from "@/lib/i18n/audit-copy";
+import { statusText, auditCopy, toolNotes } from "@/lib/i18n/audit-copy";
 import { uiCopy } from "@/lib/i18n/ui-copy";
 import {
   AuditDisclosure as Disclosure,
@@ -24,7 +24,6 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type ReactNode,
 } from "react";
 import { trackMetric } from "@/lib/analytics";
 import {
@@ -66,6 +65,7 @@ function download(value: string, filename: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 function Sources({ sources }: { sources: { title: string; url: string }[] }) {
+  if (!sources.length) return null;
   return (
     <ul className="audit-list">
       {sources.map((source) => (
@@ -78,25 +78,6 @@ function Sources({ sources }: { sources: { title: string; url: string }[] }) {
     </ul>
   );
 }
-function Method({
-  lang,
-  children,
-  spacing = false,
-}: {
-  lang: DocumentationLocale;
-  children: ReactNode;
-  spacing?: boolean;
-}) {
-  return (
-    <Disclosure>
-      <DisclosureSummary>
-        {auditCopy.method[lang][spacing ? "spacing" : "calculation"]}
-      </DisclosureSummary>
-      <div className="audit-explanation">{children}</div>
-    </Disclosure>
-  );
-}
-
 function SpacingTool({ lang }: { lang: DocumentationLocale }) {
   const sv = lang === "sv",
     id = useId();
@@ -250,41 +231,10 @@ function SpacingTool({ lang }: { lang: DocumentationLocale }) {
           </UIButton>
         </div>
         <p role="status">{message}</p>
-        <Method lang={lang} spacing>
-          <ul className="audit-list">
-            <li>
-              {uiCopy(
-                "tools-documentationtool-look-for-text-that-is-cut-off-or-overlaps-check-that-you-can-reach-all-",
-                sv,
-              )}
-            </li>
-            <li>
-              {uiCopy(
-                "tools-documentationtool-test-the-real-page-too-this-box-contains-only-your-text-not-the-page-s-",
-                sv,
-              )}
-            </li>
-            <li>
-              {uiCopy(
-                "tools-documentationtool-the-narrow-screen-setting-uses-320-css-pixels-this-is-like-1280-pixels-",
-                sv,
-              )}
-            </li>
-            <li>
-              {uiCopy(
-                "tools-documentationtool-wcag-1-4-12-requires-content-to-tolerate-changed-spacing-not-use-these-",
-                sv,
-              )}
-            </li>
-            <li>{auditCopy.spacingDetail(lang, measurement.width)}</li>
-          </ul>
-          <Sources
-            sources={[
-              DOCUMENTATION_SOURCES.spacing,
-              DOCUMENTATION_SOURCES.reflow,
-            ]}
-          />
-        </Method>
+        <div className="audit-explanation">
+          <p>{toolNotes.spacing[lang]}</p>
+          <Sources sources={[DOCUMENTATION_SOURCES.spacing, DOCUMENTATION_SOURCES.reflow]} />
+        </div>
       </section>
     </Card>
   );
@@ -403,7 +353,7 @@ function ChecklistTool({ lang }: { lang: DocumentationLocale }) {
               {index + 1}. {item.title[lang]}
             </legend>
             <div className="audit-stack">
-              <p>{checklistSummary[item.id][lang]}</p>
+              <p>{item.procedure[lang]}</p>
               <div className="audit-row">
                 <Label
                   className="audit-field"
@@ -439,15 +389,7 @@ function ChecklistTool({ lang }: { lang: DocumentationLocale }) {
                   }
                 />
               </Label>
-              <Disclosure>
-                <DisclosureSummary>
-                  {uiCopy("tools-documentationtool-how-to-do-it", sv)}
-                </DisclosureSummary>
-                <div className="audit-explanation">
-                  <p>{item.procedure[lang]}</p>
-                  <p>{item.evidence[lang]}</p>
-                </div>
-              </Disclosure>
+
             </div>
           </fieldset>
         ))}
@@ -495,41 +437,15 @@ function ChecklistTool({ lang }: { lang: DocumentationLocale }) {
           </p>
         )}
         <p role="status">{message}</p>
-        <Method lang={lang}>
-          <p>
-            {uiCopy(
-              "tools-documentationtool-choose-not-tested-when-you-have-not-tried-an-item-ok-means-you-saw-no-i",
-              sv,
-            )}
-          </p>
-          <p>
-            {uiCopy(
-              "tools-documentationtool-record-what-you-tried-your-tools-and-what-you-saw-an-empty-list-is-not-",
-              sv,
-            )}
-          </p>
-          <p>
-            {report
-              ? report.limitation
-              : uiCopy(
-                  "tools-documentationtool-these-are-your-own-tests-this-list-does-not-decide-whether-the-whole-si",
-                  sv,
-                )}
-          </p>
-          <Sources
-            sources={[
-              DOCUMENTATION_SOURCES.checks,
-              DOCUMENTATION_SOURCES.spacing,
-              DOCUMENTATION_SOURCES.reflow,
-            ]}
-          />
-        </Method>
+        <div className="audit-explanation">
+          <p>{report?.limitation || toolNotes.checklist[lang]}</p>
+          <Sources sources={[DOCUMENTATION_SOURCES.checks]} />
+        </div>
       </section>
     </Card>
   );
 }
 
-type Choice = "" | "yes" | "no" | "unsure";
 function InformationTool({ lang }: { lang: DocumentationLocale }) {
   const sv = lang === "sv",
     id = useId();
@@ -540,8 +456,6 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
     [dirty, setDirty] = useState(false);
-  const [publicAnswer, setPublicAnswer] = useState<Choice>(""),
-    [serviceAnswer, setServiceAnswer] = useState<Choice>("");
   function change<K extends keyof InformationInput>(
     key: K,
     value: InformationInput[K],
@@ -549,15 +463,6 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
     setInput((current) => ({ ...current, [key]: value }));
     setDirty(true);
     setMessage("");
-  }
-  function answer(publicValue: Choice, serviceValue: Choice) {
-    setPublicAnswer(publicValue);
-    setServiceAnswer(serviceValue);
-    if (publicValue === "yes") change("kind", "public-sector");
-    else if (publicValue === "no" && serviceValue === "yes")
-      change("kind", "eaa-service");
-    else if (publicValue === "no" && serviceValue === "no")
-      change("kind", "voluntary");
   }
   function generate(event: FormEvent) {
     event.preventDefault();
@@ -636,30 +541,7 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
       ),
     },
   ];
-  function question(
-    label: string,
-    value: Choice,
-    onChange: (value: Choice) => void,
-    name: string,
-  ) {
-    return (
-      <AuditRadioOptions
-        label={label}
-        name={`${id}-${name}`}
-        value={value}
-        onValueChange={(next) => onChange(next as Choice)}
-        options={(["yes", "no", "unsure"] as const).map((choice) => ({
-          value: choice,
-          label:
-            choice === "yes"
-              ? uiCopy("tools-documentationtool-yes", sv)
-              : choice === "no"
-                ? uiCopy("tools-documentationtool-no", sv)
-                : uiCopy("tools-documentationtool-unsure", sv),
-        }))}
-      />
-    );
-  }
+
   return (
     <Card asChild>
       <section className="tool-panel audit-stack">
@@ -676,45 +558,7 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
             }))}
             className="audit-fields-grid"
           />
-          <Disclosure>
-            <DisclosureSummary>
-              {uiCopy(
-                "tools-documentationtool-unsure-answer-two-questions",
-                sv,
-              )}
-            </DisclosureSummary>
-            <div className="audit-explanation">
-              {question(
-                uiCopy(
-                  "tools-documentationtool-are-you-a-public-authority-or-a-publicly-owned-company",
-                  sv,
-                ),
-                publicAnswer,
-                (value) => answer(value, serviceAnswer),
-                "public",
-              )}
-              {question(
-                uiCopy(
-                  "tools-documentationtool-do-you-sell-a-service-covered-by-the-european-accessibility-act-eaa",
-                  sv,
-                ),
-                serviceAnswer,
-                (value) => answer(publicAnswer, value),
-                "service",
-              )}
-              <p role="status">
-                {publicAnswer === "unsure" || serviceAnswer === "unsure"
-                  ? uiCopy(
-                      "tools-documentationtool-check-which-rules-apply-before-you-choose-a-document",
-                      sv,
-                    )
-                  : uiCopy(
-                      "tools-documentationtool-your-answers-help-choose-a-template-check-that-the-law-applies-to-you",
-                      sv,
-                    )}
-              </p>
-            </div>
-          </Disclosure>
+
           {textField(
             "organisation",
             uiCopy("tools-documentationtool-organisation-name", sv),
@@ -972,49 +816,13 @@ function InformationTool({ lang }: { lang: DocumentationLocale }) {
             </Disclosure>
           </section>
         )}
-        <Method lang={lang}>
-          <p>
-            {input.kind === "public-sector"
-              ? uiCopy(
-                  "tools-documentationtool-this-template-is-for-swedish-bodies-covered-by-the-dos-act-digg-require",
-                  sv,
-                )
-              : input.kind === "eaa-service"
-                ? uiCopy(
-                    "tools-documentationtool-this-template-follows-swedish-pts-guidance-the-eaa-covers-certain-servi",
-                    sv,
-                  )
-                : uiCopy(
-                    "tools-documentationtool-voluntary-information-describes-your-work-and-known-issues-it-does-not-",
-                    sv,
-                  )}
-          </p>
-          <p>
-            {uiCopy(
-              "tools-documentationtool-check-each-claim-against-your-evidence-legibly-has-not-checked-your-ass",
-              sv,
-            )}
-          </p>
-          <p>
-            {uiCopy(
-              "tools-documentationtool-empty-fields-become-not-supplied-never-no-issues-up-to-4-000-characters",
-              sv,
-            )}
-          </p>
-          <p>
-            {uiCopy(
-              "tools-documentationtool-arrange-accessible-publication-and-real-contact-routes-eaa-information-",
-              sv,
-            )}
-          </p>
-          <Sources
-            sources={[
-              DOCUMENTATION_SOURCES.publicStatement,
-              DOCUMENTATION_SOURCES.eaaInformation,
-              DOCUMENTATION_SOURCES.eaaScope,
-            ]}
-          />
-        </Method>
+        <div className="audit-explanation">
+          <p>{toolNotes.statement[lang]}</p>
+          <Sources sources={[
+            ...(input.kind === "public-sector" ? [DOCUMENTATION_SOURCES.publicStatement] : []),
+            ...(input.kind === "eaa-service" ? [DOCUMENTATION_SOURCES.eaaInformation, DOCUMENTATION_SOURCES.eaaScope] : []),
+          ]} />
+        </div>
       </section>
     </Card>
   );

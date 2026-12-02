@@ -9,13 +9,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   ColourAction as Button,
   ColourMore as More,
-  ColourMethod as Method,
   ColourLocalisedResult as Result,
   ColourErrorMessage as ErrorMessage,
   ColourField,
   ColourNumberField as NumberField,
   ColourRangeField as RangeField,
-  ColourDisclosure,
   ColourSwatch as Swatch,
   ColourSelect,
   ColourSample,
@@ -53,6 +51,7 @@ import {
   roleLabels,
   visionLabels,
   typographyFontOptions,
+  colourNotes,
 } from "@/lib/i18n/colour-copy";
 import type {
   VisionPaletteAnalysis,
@@ -334,7 +333,7 @@ function ContrastView({
                   )}
                 </p>
               ))}
-            <More lang={lang} levels>
+            <More>
               <ul className="colour-list">
                 <li>
                   {sharedText["tools-colourtool-aaa"]}
@@ -370,7 +369,7 @@ function ContrastView({
         )}
         <p role="status">{notice}</p>
       </Result>
-      <More lang={lang}>
+      <More>
         <ColourField
           label={uiCopy("tools-colourtool-base-under-a-see-through-colour", sv)}
           value={canvas}
@@ -393,15 +392,6 @@ function ContrastView({
             max={1000}
           />
         </div>
-        <Label className="colour-row">
-          <Checkbox
-            checked={Number(weight) >= 700}
-            onCheckedChange={(checked) =>
-              setWeight(checked === true ? "700" : "400")
-            }
-          />
-          {uiCopy("tools-colourtool-bold-text", sv)}
-        </Label>
         {pair && (
           <p>
             {uiCopy("tools-colourtool-chosen-text-size", sv)}:{" "}
@@ -436,40 +426,15 @@ function ContrastView({
           }))}
         />
       </More>
-      <Method lang={lang}>
-        <ul className="colour-list">
-          <li>
-            {uiCopy(
-              "tools-colourtool-body-text-needs-4-5-1-large-text-needs-3-1-a-passing-pair-does-not-certify-the",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-large-text-is-at-least-24-px-or-18-67-px-at-weight-700-logos-and-some-other-te",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-we-place-the-background-over-the-solid-base-then-the-text-over-that-background",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-suggestions-keep-hue-saturation-and-alpha-we-test-2-049-lightness-steps-and-ch",
-              sv,
-            )}
-          </li>
-        </ul>
+      <div className="colour-stack">
+        <p>{colourNotes.contrast[lang]}</p>
         <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">
           {sharedText["tools-colourtool-w3c-contrast-minimum"]}
         </a>
         <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">
           {sharedText["tools-colourtool-w3c-non-text-contrast"]}
         </a>
-      </Method>
+      </div>
     </div>
   );
 }
@@ -610,7 +575,7 @@ function PaletteCheckerView({ lang }: { lang: Language }) {
         )}
       </Result>
       {result && (
-        <More lang={lang}>
+        <More>
           <div className="colour-grid">
             {result.colours.map((colour, index) => (
               <ColourField
@@ -624,37 +589,9 @@ function PaletteCheckerView({ lang }: { lang: Language }) {
           </div>
         </More>
       )}
-      <Method lang={lang}>
-        <ul className="colour-list">
-          <li>
-            {uiCopy(
-              "tools-colourtool-we-compare-each-pair-in-both-directions-we-skip-a-colour-paired-with-itself",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-a-check-mark-means-the-unrounded-ratio-reaches-4-5-1-the-filter-hides-other-pa",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-the-matrix-needs-solid-colours-use-the-contrast-tool-for-see-through-pairs-and",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-a-palette-does-not-make-a-whole-page-accessible-also-test-focus-links-and-cont",
-              sv,
-            )}
-          </li>
-        </ul>
-        <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">
-          {sharedText["tools-colourtool-w3c-contrast-minimum"]}
-        </a>
-      </Method>
+      <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">
+        {sharedText["tools-colourtool-w3c-contrast-minimum"]}
+      </a>
     </div>
   );
 }
@@ -745,40 +682,11 @@ function PaletteBuilderView({ lang, initialSettings }: Omit<Props, "slug">) {
                 {uiCopy("tools-colourtool-download-json", sv)}
               </Button>
             </div>
-            <ColourDisclosure title={uiCopy("tools-colourtool-show-css", sv)}>
-              <pre
-                data-copy-exclude
-                tabIndex={0}
-                className="colour-panel colour-scroll"
-              >
-                {result.css}
-              </pre>
-            </ColourDisclosure>
+
           </>
         )}
       </Result>
-      <Method lang={lang}>
-        <ul className="colour-list">
-          <li>
-            {uiCopy(
-              "tools-colourtool-we-keep-your-brand-colour-we-choose-black-or-white-button-text-by-contrast",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-link-and-hover-colours-use-the-contrast-tool-s-search-we-check-every-shown-pai",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-these-targets-apply-to-this-view-test-other-surfaces-focus-and-controls-where-",
-              sv,
-            )}
-          </li>
-        </ul>
-      </Method>
+      <p>{colourNotes.palette[lang]}</p>
     </div>
   );
 }
@@ -858,22 +766,7 @@ function ConverterView({ lang }: { lang: Language }) {
         )}
         <p role="status">{notice}</p>
       </Result>
-      <Method lang={lang}>
-        <ul className="colour-list">
-          <li>
-            {uiCopy(
-              "tools-colourtool-enter-hex-rgb-or-hsl-with-or-without-alpha",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-we-do-not-support-colour-names-css-variables-or-other-colour-spaces",
-              sv,
-            )}
-          </li>
-        </ul>
-      </Method>
+
     </div>
   );
 }
@@ -1053,7 +946,7 @@ function VisionView({ lang }: { lang: Language }) {
       });
       setError(
         uiCopy(
-          "tools-colourtool-could-not-read-the-image-see-the-limits-under-how-we-calculate",
+          "tools-colourtool-image-read-error",
           sv,
         ),
       );
@@ -1104,12 +997,6 @@ function VisionView({ lang }: { lang: Language }) {
           <ErrorMessage message={paletteError} />
           {palette && (
             <>
-              <p>
-                {uiCopy(
-                  "tools-colourtool-click-a-colour-to-copy-its-rgb-value",
-                  sv,
-                )}
-              </p>
               <div
                 className="colour-scroll"
                 role="region"
@@ -1219,12 +1106,7 @@ function VisionView({ lang }: { lang: Language }) {
                       sv,
                     )}
                   </p>
-                  <p>
-                    {uiCopy(
-                      "tools-colourtool-this-is-a-prompt-to-review-not-a-confirmed-wcag-failure",
-                      sv,
-                    )}
-                  </p>
+
                 </section>
               ) : (
                 <p data-vision-warnings>
@@ -1242,7 +1124,7 @@ function VisionView({ lang }: { lang: Language }) {
         <h2 className="colour-result-title">
           {uiCopy("tools-colourtool-try-an-image", sv)}
         </h2>
-        <More lang={lang}>
+        <More>
           <ColourSelect
             label={uiCopy("tools-colourtool-colour-vision-for-the-image", sv)}
             value={type}
@@ -1317,39 +1199,10 @@ function VisionView({ lang }: { lang: Language }) {
           </div>
         )}
       </section>
-      <Method lang={lang}>
-        <ul className="colour-list">
-          <li>
-            {uiCopy(
-              "tools-colourtool-swatches-use-a-white-background",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-we-compare-all-pairs-in-oklab-a-warning-needs-at-least-0-20-in-the-normal-view",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-see-through-colours-are-placed-on-white-when-we-measure-their-difference-too-s",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-images-allow-up-to-4-096-pixels-per-side-and-4-million-pixels-we-check-format-",
-              sv,
-            )}
-          </li>
-        </ul>
+      <div className="colour-stack">
+        <p>{colourNotes.vision[lang]}</p>
         <a href="https://daltonlens.org/understanding-cvd-simulation/">
-          {
-            sharedText[
-              "tools-colourtool-daltonlens-understanding-colour-vision-simulation"
-            ]
-          }
+          {sharedText["tools-colourtool-daltonlens-understanding-colour-vision-simulation"]}
         </a>
         <a href="https://github.com/DaltonLens/libDaltonLens">
           {sharedText["tools-colourtool-libdaltonlens"]}
@@ -1357,7 +1210,7 @@ function VisionView({ lang }: { lang: Language }) {
         <a href="https://bottosson.github.io/posts/oklab/">
           {sharedText["tools-colourtool-bj-rn-ottosson-oklab"]}
         </a>
-      </Method>
+      </div>
     </div>
   );
 }
@@ -1479,7 +1332,7 @@ function TypographyView({ lang }: { lang: Language }) {
           lang={lang}
         />
       </div>
-      <More lang={lang}>
+      <More>
         <ColourSelect
           label={uiCopy("tools-colourtool-font", sv)}
           value={font}
@@ -1498,40 +1351,15 @@ function TypographyView({ lang }: { lang: Language }) {
           {uiCopy("tools-colourtool-download-css", sv)}
         </Button>
       </div>
-      <Method lang={lang}>
-        <ul className="colour-list">
-          <li>
-            {uiCopy(
-              "tools-colourtool-the-sliders-let-you-try-text-styles-they-do-not-give-an-automatic-access-verdi",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-line-length-uses-rough-character-widths-the-number-of-letters-per-line-depends",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-heading-size-changes-a-scale-the-heading-uses-two-steps-from-the-base-text-siz",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-colourtool-also-test-a-narrow-screen-200-percent-zoom-and-custom-text-settings-the-previe",
-              sv,
-            )}
-          </li>
-        </ul>
+      <div className="colour-stack">
+        <p>{colourNotes.typography[lang]}</p>
         <a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html">
           {sharedText["tools-colourtool-w3c-text-spacing"]}
         </a>
         <a href="https://www.w3.org/WAI/WCAG22/Understanding/reflow.html">
           {sharedText["tools-colourtool-w3c-reflow"]}
         </a>
-      </Method>
+      </div>
     </div>
   );
 }

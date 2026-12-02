@@ -22,9 +22,7 @@ for (const locale of ["sv", "en"])
         trigger = picker.getByRole("combobox");
       const detect = picker.locator(":scope > button");
       await expect(trigger).toBeVisible();
-      const triggerBox = (await trigger.boundingBox())!,
-        detectBox = (await detect.boundingBox())!;
-      expect(detectBox.width).toBeLessThan(triggerBox.width);
+      await expect(detect).toHaveCount(0);
       await expect(page.locator('input[id$="-language-tag"]')).toHaveCount(0);
       const headerX = () =>
         page
@@ -36,6 +34,17 @@ for (const locale of ["sv", "en"])
         uiCopy("language-picker-search", locale === "sv"),
       );
       await expect(search).toBeFocused();
+      await expect(search).toHaveCSS("outline-style", "none");
+      await expect(search).toHaveCSS("box-shadow", "none");
+      await expect(search).toHaveCSS("border-radius", "0px");
+      const searchRow = page.locator('[data-slot="command-input-wrapper"]');
+      const focusColour = await page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--ring').trim());
+      const dividerColour = await searchRow.evaluate((el, colour) => {
+        const probe = document.createElement('span'); probe.style.color = colour; el.append(probe);
+        const expected = getComputedStyle(probe).color; probe.remove();
+        return { actual: getComputedStyle(el).borderBottomColor, expected };
+      }, focusColour);
+      expect(dividerColour.actual).toBe(dividerColour.expected);
       expect(Math.abs((await headerX()) - closedX)).toBeLessThanOrEqual(1);
       await search.fill("Deutsch");
       const german = page.getByRole("option", {
@@ -73,6 +82,8 @@ for (const locale of ["sv", "en"])
       expect(violations).toEqual([]);
       await page.keyboard.press("Enter");
       await expect(trigger).toContainText(locale === "sv" ? "tyska" : "German");
+      await expect(detect).toHaveCount(0);
+      expect((await trigger.boundingBox())!.width).toBeLessThanOrEqual(320);
       await expect(page.locator('textarea[id$="-text"]')).toHaveAttribute(
         "lang",
         "de",
@@ -84,6 +95,10 @@ for (const locale of ["sv", "en"])
       await trigger.click();
       await page.keyboard.press("Escape");
       await expect(trigger).toBeFocused();
+      await trigger.click();
+      await page.getByRole("option", { name: uiCopy("tools-texttool-detect-language", locale === "sv"), exact: true }).click();
+      await expect(detect).toHaveCount(0);
+      await expect(trigger).toContainText(locale === "sv" ? "svenska" : "English");
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,

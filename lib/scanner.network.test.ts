@@ -41,24 +41,24 @@ function fixture(path: string): { status: number; content: string; headers: Reco
   } else if (path === '/request-budget') {
     // Keep DOMContentLoaded pending until the resource-budget abort stops the
     // deferred script. Image request ordering must not decide the scan outcome.
-    content = html('<script defer src="/hold-dcl.js"></script>' + Array.from({ length: 205 }, (_, i) => `<img alt="" src="/image-${i}.gif">`).join(''))
+    content = html('<script defer src="/hold-dcl.js"></script>' + Array.from({ length: 305 }, (_, i) => `<img alt="" src="/image-${i}.gif">`).join(''))
   } else if (path === '/hold-dcl.js') {
     return { status: 200, content: '', headers: { 'content-type': 'application/javascript' }, holdOpen: true }
   } else if (path === '/loaded-request-budget') {
     content = html(`<label for="known">Known field</label><input id="known"><input id="missing-label"><script>
       window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
-        for (let i = 0; i < 205; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/late-image-' + i + '.gif'; document.body.append(image) }
+        for (let i = 0; i < 305; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/late-image-' + i + '.gif'; document.body.append(image) }
       }, 100));
     </script>`)
   } else if (path === '/blank-loaded-request-budget') {
     content = `<!doctype html><html lang="en"><head><title>Blank resource fixture</title></head><body><script>
       window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
-        for (let i = 0; i < 205; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/blank-image-' + i + '.gif'; document.body.append(image) }
+        for (let i = 0; i < 305; i++) { const image = document.createElement('img'); image.alt = ''; image.src = '/blank-image-' + i + '.gif'; document.body.append(image) }
       }, 100));
     </script></body></html>`
   } else if (path === '/denied-budget') {
     status = 403
-    content = html('<input id="must-not-test">' + Array.from({ length: 205 }, (_, i) => `<img alt="" src="/denied-image-${i}.gif">`).join(''))
+    content = html('<input id="must-not-test">' + Array.from({ length: 305 }, (_, i) => `<img alt="" src="/denied-image-${i}.gif">`).join(''))
   } else if (path === '/byte-budget') {
     content = html(`<p>${'X'.repeat(16 * 1024 * 1024)}</p>`)
   } else if (path.endsWith('.gif')) {
@@ -208,10 +208,10 @@ test('loaded public DOM retains deterministic findings with explicit partial cov
   assert.equal(result.status, 'completed', result.error)
   assert.equal(result.coverage, 'partial')
   assert.ok(result.violations.some(finding => finding.id === 'label' && finding.nodes.some(node => node.html.includes('missing-label'))))
-  assert.ok(result.notTested.some(reason => /200 request scan budget/.test(reason)))
+  assert.ok(result.notTested.some(reason => /300 request scan budget/.test(reason)))
   assert.ok(result.notTested.some(reason => /already loaded page state/.test(reason)))
   assert.ok(result.inspection)
-  assert.ok(observed.slice(beforeCount).length <= 200, 'the partial scan cannot open more than the original outbound request allowance')
+  assert.ok(observed.slice(beforeCount).length <= 300, 'the partial scan cannot open more than its bounded outbound request allowance')
 })
 
 test('an HTTP-denied main page never becomes partial coverage or receives accessibility passes', async () => {
@@ -229,4 +229,48 @@ test('a blank loaded document cannot be salvaged as a partial accessibility resu
   assert.notEqual(result.coverage, 'partial')
   assert.equal(result.violations.length, 0)
   assert.equal(result.passes.length, 0)
+})
+
+
+test('Lighthouse opt-in preserves pinned redirects, one loaded state and mutation/private denial in the real scanner', { timeout: 45000 }, async () => {
+  const beforeCount = observed.length
+  const result = await scanAccessibility('https://public.example.net/effects', { includeLighthouse: true })
+  assert.equal(result.status, 'completed', JSON.stringify({ status: result.status, error: result.error, lighthouse: result.lighthouse }))
+  assert.equal(result.lighthouse?.status, 'completed', JSON.stringify(result.lighthouse))
+  assert.equal(result.lighthouse?.version, '13.6.0')
+  assert.ok(result.lighthouse?.categories.every(category => category.score !== null))
+  assert.ok(result.passes.length > 0)
+  assert.ok(result.inspection)
+  const requests = observed.slice(beforeCount)
+  assert.ok(requests.every(item => ['GET', 'HEAD'].includes(item.method)), JSON.stringify(requests))
+  for (const forbidden of ['/write', '/beacon', '/popup', '/socket', '/worker.js', '/service-worker.js', '/private.png']) assert.ok(!requests.some(item => item.path === forbidden), forbidden)
+  assert.ok(result.metrics.requests <= 300)
+  assert.ok(result.metrics.bytes <= 15 * 1024 * 1024)
+})
+
+test('Lighthouse opt-in cannot turn a private redirect or denied document into accessibility or performance passes', { timeout: 45000 }, async () => {
+  for (const path of ['/private-redirect', '/denied-budget']) {
+    const beforeCount = observed.length
+    const result = await scanAccessibility(`https://public.example.net${path}`, { includeLighthouse: true })
+    assert.notEqual(result.status, 'completed'); assert.equal(result.passes.length, 0)
+    assert.equal(result.lighthouse?.status, 'unavailable'); assert.ok(result.lighthouse.categories.every(category => category.score === null))
+    assert.ok(!observed.slice(beforeCount).some(item => item.path === '/secret'))
+  }
+})
+
+
+test('asynchronous Lighthouse worker connection failure preserves the primary axe scan without pretending Lighthouse passed', { timeout: 10000 }, async context => {
+  const endpoint = context.mock.method(Object.getPrototypeOf(daemon), 'wsEndpoint', () => 'ws://127.0.0.1:1')
+  try {
+    // The parent browser remains attached; only the additional worker connection fails.
+    const result = await scanAccessibility('https://public.example.net/', { includeLighthouse: true })
+    assert.equal(result.status, 'completed', result.error)
+    assert.ok(result.passes.length > 0)
+    assert.ok(result.inspection)
+    assert.equal(result.lighthouse?.status, 'unavailable')
+    assert.equal(result.lighthouse?.version, '13.6.0')
+    assert.ok(result.lighthouse.categories.every(category => category.score === null))
+  } finally {
+    endpoint.mock.restore()
+  }
 })

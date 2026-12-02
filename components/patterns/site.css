@@ -30,7 +30,7 @@ body {
   textarea,
   summary,
   [tabindex="0"]
-):focus-visible {
+):focus-visible:not(:where([data-slot="command-input"])) {
   outline: var(--focus-width) solid var(--ring);
   outline-offset: var(--focus-offset);
   box-shadow: none;

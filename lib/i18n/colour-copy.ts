@@ -11,3 +11,11 @@ export const visionLabels: Record<VisionType, Record<Language, string>> = {
 }
 
 export const typographyFontOptions = [{ value: 'system-ui, sans-serif', label: 'System sans-serif' }, { value: 'Georgia, serif', label: 'Georgia / serif' }, { value: 'ui-monospace, monospace', label: 'System monospace' }]
+
+
+export const colourNotes = {
+  contrast: { sv: 'Stor text är minst 24 px, eller 18,67 px med fet stil.', en: 'Large text is at least 24 px, or 18.67 px when bold.' },
+  palette: { sv: 'Resultaten gäller de visade färgparen och bakgrunderna.', en: 'Results apply to the shown colour pairs and backgrounds.' },
+  vision: { sv: 'Simuleringen är ungefärlig. Varningarna är stöd för granskning, inte fastställda WCAG-fel.', en: 'The simulation is approximate. Warnings are review prompts, not confirmed WCAG failures.' },
+  typography: { sv: 'Provet gäller bara texten i rutan.', en: 'This preview covers only the text in the box.' },
+} as const

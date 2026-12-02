@@ -22,7 +22,7 @@ const text = (row: Row, key: string) => String(row[key] ?? '')
 const integer = (row: Row, key: string) => Number(row[key] ?? 0)
 const accountFrom = (r: Row): Account => ({ id: text(r, 'id'), email: text(r, 'email'), plan: text(r, 'plan') as Plan, trialUntil: text(r, 'trial_until'), emailAlerts: integer(r, 'email_alerts') === 1, emailVerified: Boolean(r.email_verified_at), createdAt: text(r, 'created_at') })
 const siteFrom = (r: Row): Site => ({ id: text(r, 'id'), accountId: text(r, 'account_id'), origin: text(r, 'origin'), name: text(r, 'name'), verificationToken: text(r, 'verification_token'), verifiedAt: r.verified_at === null ? null : text(r, 'verified_at'), urls: JSON.parse(text(r, 'urls')), viewports: JSON.parse(text(r, 'viewports')), monitoring: integer(r, 'monitoring') === 1, nextScanAt: text(r, 'next_scan_at'), createdAt: text(r, 'created_at') })
-const jobFrom = (r: Row): Job => ({ id: text(r, 'id'), accountId: r.account_id === null ? null : text(r, 'account_id'), siteId: r.site_id === null ? null : text(r, 'site_id'), urls: JSON.parse(text(r, 'urls')), viewports: JSON.parse(text(r, 'viewports')), status: text(r, 'status') as Job['status'], attempts: integer(r, 'attempts'), leaseToken: r.lease_token === null ? null : text(r, 'lease_token'), leaseUntil: r.lease_until === null ? null : text(r, 'lease_until'), reportId: r.report_id === null ? null : text(r, 'report_id'), error: r.error === null ? null : text(r, 'error'), createdAt: text(r, 'created_at'), availableAt: text(r, 'available_at') })
+const jobFrom = (r: Row): Job => ({ includeLighthouse: integer(r, 'include_lighthouse') === 1, id: text(r, 'id'), accountId: r.account_id === null ? null : text(r, 'account_id'), siteId: r.site_id === null ? null : text(r, 'site_id'), urls: JSON.parse(text(r, 'urls')), viewports: JSON.parse(text(r, 'viewports')), status: text(r, 'status') as Job['status'], attempts: integer(r, 'attempts'), leaseToken: r.lease_token === null ? null : text(r, 'lease_token'), leaseUntil: r.lease_until === null ? null : text(r, 'lease_until'), reportId: r.report_id === null ? null : text(r, 'report_id'), error: r.error === null ? null : text(r, 'error'), createdAt: text(r, 'created_at'), availableAt: text(r, 'available_at') })
 const reportFrom = (r: Row): SavedReport => ({ id: text(r, 'id'), accountId: r.account_id === null ? null : text(r, 'account_id'), siteId: r.site_id === null ? null : text(r, 'site_id'), jobId: text(r, 'job_id'), report: JSON.parse(text(r, 'report')), comparison: JSON.parse(text(r, 'comparison')), createdAt: text(r, 'created_at'), expiresAt: text(r, 'expires_at') })
 
 /** Validate configuration without ever including a connection string in an error. */
@@ -87,6 +87,7 @@ class PgDatabase {
       await client.query('BEGIN')
       await client.query("SELECT pg_advisory_xact_lock(hashtext('legibly-schema-v1'))")
       await client.query(POSTGRES_SCHEMA)
+      await client.query(POSTGRES_LIGHTHOUSE_MIGRATION)
       const result = await client.query('SELECT MAX(version) version FROM schema_version')
       if (Number(result.rows[0]?.version) !== 1) throw new Error('Unsupported database schema version.')
       await client.query('COMMIT')
@@ -142,6 +143,10 @@ CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS shares (token_hash TEXT PRIMARY KEY,report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,expires_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS usage (key TEXT PRIMARY KEY,amount INTEGER NOT NULL,expires_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,site_id TEXT REFERENCES sites(id) ON DELETE CASCADE,recipient TEXT NOT NULL,payload TEXT NOT NULL,idempotency_key TEXT NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,available_at TEXT NOT NULL,lease_until TEXT);
+`
+
+export const POSTGRES_LIGHTHOUSE_MIGRATION = `-- Existing and scheduled jobs retain their previous execution scope.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS include_lighthouse INTEGER NOT NULL DEFAULT 0 CHECK(include_lighthouse IN (0,1));
 `
 
 /** Hosted PostgreSQL persistence; local SQLite fixtures retain their synchronous API. */
@@ -356,11 +361,13 @@ async enqueueSiteScan(accountId: string, siteId: string, options: {
 }
 async enqueuePublicScan(clientKey: string, url: string, viewport: ViewportName = 'desktop', options: {
     now?: number;
+    includeLighthouse?: boolean;
 } = {}): Promise<{
     job: Job;
     token: string;
 }> {
     const now = options.now ?? Date.now();
+    if (options.includeLighthouse !== undefined && typeof options.includeLighthouse !== 'boolean') throw new Error('Choose whether to include Lighthouse.');
     if (!['desktop', 'mobile'].includes(viewport))
         throw new Error('Unsupported viewport.');
     const parsed = new URL(url);
@@ -371,8 +378,8 @@ async enqueuePublicScan(clientKey: string, url: string, viewport: ViewportName =
         await this.charge(`free:client:${hash(clientKey)}:${timestamp(now).slice(0, 13)}`, 1, 3, timestamp(now + DAY));
         await this.charge(`free:deployment:${timestamp(now).slice(0, 10)}`, 1, 30, timestamp(now + 2 * DAY));
         const id = randomUUID(), raw = token();
-        await this.db.prepare('INSERT INTO jobs(id,public_token_hash,urls,viewports,status,available_at,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?)')
-            .run(id, hash(raw), JSON.stringify([parsed.href]), JSON.stringify([viewport]), 'queued', timestamp(now), timestamp(now), timestamp(now + DAY));
+        await this.db.prepare('INSERT INTO jobs(id,public_token_hash,urls,viewports,status,available_at,created_at,expires_at,include_lighthouse) VALUES(?,?,?,?,?,?,?,?,?)')
+            .run(id, hash(raw), JSON.stringify([parsed.href]), JSON.stringify([viewport]), 'queued', timestamp(now), timestamp(now), timestamp(now + DAY), options.includeLighthouse === true ? 1 : 0);
         return { job: jobFrom((await this.db.prepare('SELECT * FROM jobs WHERE id=?').get(id))!), token: raw };
     });
 }

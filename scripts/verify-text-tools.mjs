@@ -21,7 +21,7 @@ try{
   for(const slug of slugs){
    const r=await page.goto(`${base}/tools/${slug}?lang=${lang}`,{waitUntil:'networkidle0'});assert.equal(r.status(),200)
    assert.equal(await page.$$eval('#tool-input [data-text-disclosure-trigger], #tool-input [data-slot=collapsible-trigger], #tool-input [data-slot=accordion-trigger]',els=>els.length),0)
-   assert.ok(await page.$eval('.tool-text-method [data-text-disclosure-content] > ul',el=>el.children.length>0&&el.children.length<=5&&el.getClientRects().length>0))
+   assert.equal(await page.$('.tool-text-method'),null)
    const transform=['case-converter','text-cleaner','duplicate-lines','line-sorter','plain-text'].includes(slug)
    if(!transform)assert.equal(await page.$('[data-tool-result]'),null,'no calculated result before text input')
    if(transform&&width>=900)assert.ok(await page.$eval('[data-tool-result] > h2',el=>el.getBoundingClientRect().top<800),'output field is visible on initial desktop frame')
@@ -49,8 +49,7 @@ try{
    if(slug==='frequency')assert.equal(await page.$eval('tbody th',el=>el.textContent),lang==='sv'?'hållbar':'reusable')
    if(slug==='case-converter'){
     await output(convertCase(sample.initial,'sentence',sample.language,true))
-    await click(lang==='sv'?'Visa exempel i versaler':'Show uppercase example')
-    await page.waitForFunction(text=>document.querySelector('textarea[id$="-text"]')?.value===text,{},sample.uppercaseCase)
+    await fill(sample.uppercaseCase)
     await output(convertCase(sample.uppercaseCase,'sentence',sample.language,true))
    }
    if(slug==='text-cleaner')await output(cleanText(sample.initial,{collapseSpaces:true,trimLineEdges:true,replaceNbsp:true,removeZeroWidth:true,maxBlankLines:1}))
@@ -58,7 +57,7 @@ try{
    if(slug==='line-sorter')await output(sortLines(sample.initial,{locale:sample.language,empty:'remove',caseSensitive:false}))
    if(slug==='plain-text')await output(extractPlainText(sample.initial,'html'))
    if(slug==='word-counter'){await fill('The text is short. We read it.');await waitText('7');assert.ok((await result()).includes(lang==='sv'?'Lästid':'Reading time'))}
-   if(slug==='character-counter'){await fill('å🙂');await waitText('2');assert.equal(await page.$$eval('[role=progressbar]',els=>els.length),3)}
+   if(slug==='character-counter'){await fill('å🙂');await waitText('2');assert.equal(await page.$$eval('[role=progressbar]',els=>els.length),0)}
    if(slug==='reading-time'||slug==='speaking-time'){await fill('word '.repeat(220));await waitText(slug==='reading-time'?'1 min 6 s':'1 min 42 s');assert.ok(await page.$('fieldset [role=radiogroup]'))
     const expectedPace=slug==='reading-time'?250:160
     await page.evaluate(value=>document.querySelector(`[role=radio][value="${value}"]`).click(),String(expectedPace))

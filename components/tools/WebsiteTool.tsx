@@ -4,8 +4,9 @@ import { Button as PrimitiveButton } from "@/components/ui/button";
 import { sharedText } from "@/lib/i18n/shared-text";
 import { AuditSelectOption } from "@/components/patterns/audit-controls";
 import { Card } from "@/components/ui/card";
-import { words, auditCopy } from "@/lib/i18n/audit-copy";
+import { words, auditCopy, toolNotes } from "@/lib/i18n/audit-copy";
 import { uiCopy } from "@/lib/i18n/ui-copy";
+import { scanRequestMessage } from "@/lib/i18n/scan-copy";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button as UIButton } from "@/components/ui/button";
@@ -311,7 +312,7 @@ export default function WebsiteTool({
       }
     } catch (failure) {
       if (!current.signal.aborted) {
-        setError(failure instanceof Error ? failure.message : t.error);
+        setError(scanRequestMessage(failure, lang));
         trackMetric({
           event: "tool_error",
           locale: lang,
@@ -351,7 +352,7 @@ export default function WebsiteTool({
       if (!current.signal.aborted) setChecks(result);
     } catch (failure) {
       if (!current.signal.aborted)
-        setError(failure instanceof Error ? failure.message : t.error);
+        setError(scanRequestMessage(failure, lang));
     } finally {
       if (!current.signal.aborted) setPending(false);
     }
@@ -379,7 +380,7 @@ export default function WebsiteTool({
       });
       trackMetric({ event: "tool_success", locale: lang, toolId: 28 });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : t.error);
+      setError(scanRequestMessage(failure, lang));
     }
   }
   function nameSource(value: string) {
@@ -544,7 +545,6 @@ export default function WebsiteTool({
                 {uiCopy("tools-websitetool-try-an-example-page", sv)}
               </UIButton>
             </div>
-            <p className="tool-muted audit-spaced">{t.load}</p>
             {exampleNotice && (
               <p className="tool-muted" role="status">
                 {uiCopy(
@@ -627,17 +627,11 @@ export default function WebsiteTool({
                 </dd>
               </div>
             </dl>
-            <p className="tool-muted">{t.stale}</p>
           </Disclosure>
           {page.status !== "completed" ? (
             <div className="report-notice">
               <p role="alert">{t.error}</p>
-              <Disclosure>
-                <DisclosureSummary>
-                  {uiCopy("tools-websitetool-show-cause", sv)}
-                </DisclosureSummary>
-                <p data-copy-exclude>{page.error}</p>
-              </Disclosure>
+              <p data-copy-exclude>{page.error}</p>
               <UIButton
                 variant="default"
                 type="button"
@@ -1177,67 +1171,18 @@ export default function WebsiteTool({
           </div>
         </section>
       )}
-      <Disclosure className="tool-method audit-panel">
-        <DisclosureSummary>{t.method}</DisclosureSummary>
-        <ul>
-          <li>
-            {uiCopy(
-              "tools-websitetool-we-read-the-first-page-view-we-open-no-menus-and-submit-no-forms",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-websitetool-embedded-pages-and-some-custom-page-parts-are-not-included",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-websitetool-engine-findings-are-separate-from-review-prompts-judge-headings-image-purpose",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-websitetool-links-are-checked-only-when-you-select-them-blocked-pages-and-timeouts-do-not",
-              sv,
-            )}
-          </li>
-          <li>
-            {uiCopy(
-              "tools-websitetool-you-can-edit-the-page-text-before-analysis-choose-its-language-swedish-and-en",
-              sv,
-            )}
-          </li>
-        </ul>
-        <p>
-          {uiCopy(
-            "tools-websitetool-results-cover-only-the-tested-page-and-view-they-do-not-certify-full-accessib",
-            sv,
-          )}
-        </p>
-        {inspection && (
-          <Disclosure>
-            <DisclosureSummary>
-              {uiCopy("tools-websitetool-technical-details-and-limits", sv)}
-            </DisclosureSummary>
+      {report && slug !== "accessibility-scan" && (
+        <div className="audit-panel audit-explanation">
+          <p>{toolNotes.capture[lang]} {toolNotes.noCertification[lang]}</p>
+          {inspection && (inspection.truncated.length > 0 || inspection.limitations.length > 0) && (
             <ul>
-              {[...inspection.truncated, ...inspection.limitations].map(
-                (limitation, index) => (
-                  <li key={index}>{limitation}</li>
-                ),
-              )}
+              {[...inspection.truncated, ...inspection.limitations].map((limitation, index) => (
+                <li key={index}>{limitation}</li>
+              ))}
             </ul>
-            <p>
-              {uiCopy(
-                "tools-websitetool-text-analysis-includes-up-to-50-000-characters-the-json-file-contains-all-cap",
-                sv,
-              )}
-            </p>
-          </Disclosure>
-        )}
-      </Disclosure>
+          )}
+        </div>
+      )}
     </div>
   );
 }

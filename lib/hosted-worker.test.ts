@@ -141,3 +141,27 @@ test('an unavailable requested job launches no sandbox and does not claim an unr
   assert.equal(await processHostedJob(store, { preferredJobId: 'already-claimed', scan: async () => { throw new Error('must not launch') } }), false)
   assert.deepEqual(f.events, [])
 })
+
+test('Lighthouse request survives the public queue and durable page checkpoint without changing axe counts', async () => {
+  const f = fixture({ includeLighthouse: true })
+  const lighthouse = { status: 'unavailable', version: null, error: 'Timed out' } as unknown as NonNullable<PageScan['lighthouse']>
+  await processHostedJob(f.store, { scan: async (_url, options) => {
+    assert.equal(options.includeLighthouse, true)
+    return { ...page, lighthouse }
+  } })
+  assert.deepEqual(f.job.completedPages?.[0].lighthouse, lighthouse)
+  assert.deepEqual(f.report()?.pages[0].lighthouse, lighthouse)
+  assert.equal(f.report()?.summary.completed, 1)
+  assert.equal(f.report()?.summary.failedRules, 0)
+})
+
+test('old jobs and standalone inventory scans do not implicitly gain a Lighthouse run', async () => {
+  for (const includeLighthouse of [undefined, false]) {
+    const f = fixture({ includeLighthouse })
+    await processHostedJob(f.store, { scan: async (_url, options) => {
+      assert.equal(options.includeLighthouse, undefined)
+      return page
+    } })
+    assert.equal(f.report()?.summary.completed, 1)
+  }
+})

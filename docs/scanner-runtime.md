@@ -23,7 +23,7 @@ The engine now preserves useful captured findings only when all of these conditi
 
 At the resource limit, further outgoing requests are blocked and loading stops. Axe and inventory capture run against the already loaded state within the same deadline; existing in-progress checks are reused. The result explicitly says `coverage: partial` and records the exhausted budget, blocked/omitted content and scope of passed checks. Private-DNS redirects, denied/failed main documents, blank documents, pre-navigation exhaustion and origin restrictions remain failures with no accessibility passes.
 
-The200request/15MiB limits and all DNS/socket, method, origin, gateway and VM protections are unchanged. The attempted-request metric includes requests rejected after the limit; it is not a count of outbound sockets. A deterministic fixture verifies at most200outbound requests despite additional attempts.
+The300request/15MiB limits and all DNS/socket, method, origin, gateway and VM protections remain bounded. The attempted-request metric includes requests rejected after the limit; it is not a count of outbound sockets. Lighthouse now has a30second hard limit; sandbox and job deadlines remain unchanged.
 
 The Sandbox runner uses the same post-load/usable-DOM conditions and shared scope note, retaining its existing VM/gateway/runtime limits. Its new branch has source, syntax and integration-fixture verification, followed by the actual protected-preview Sandbox execution recorded below.
 

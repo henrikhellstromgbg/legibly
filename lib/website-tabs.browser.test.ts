@@ -72,7 +72,7 @@ test('seven website landings share a report and hand the URL to the scanner only
         assert.equal(linkChecks, 0, 'link checking is an explicit separate action')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
         assert.equal(await page.$('.tool-website [data-slot=accordion-trigger], .tool-website [data-slot=collapsible-trigger]'), null)
-        assert.ok(await page.$eval('.tool-website .tool-method', node => node.getClientRects().length > 0))
+        assert.equal(await page.$('.tool-website .tool-method'), null)
       }
       await page.locator('.tool-website [role=checkbox]').click()
       await page.waitForFunction(() => document.querySelector('.tool-website [role=checkbox]')?.getAttribute('aria-checked') === 'true')

@@ -48,7 +48,7 @@ export function TextLanguagePicker({
   id: string;
   value: string;
   onValueChange: (tag: string) => void;
-  onDetect: () => void;
+  onDetect?: () => void;
   lang: "sv" | "en";
 }) {
   const sv = lang === "sv";
@@ -120,7 +120,7 @@ export function TextLanguagePicker({
       className="flex min-w-0 flex-wrap items-start gap-3"
       data-text-language-picker
     >
-      <div className="w-[var(--text-settings-width)] max-w-full min-w-0">
+      <div className="max-w-full min-w-0">
         <Label htmlFor={id} className="sr-only">
           {uiCopy("tools-texttool-text-language", sv)}
         </Label>
@@ -136,10 +136,10 @@ export function TextLanguagePicker({
               aria-controls={open ? listId : undefined}
               aria-haspopup="listbox"
               aria-label={`${uiCopy("tools-texttool-text-language", sv)}: ${label}`}
-              className="w-full justify-between gap-3 px-3 text-left font-normal whitespace-normal"
+              className="max-w-full justify-between gap-3 px-3 text-left font-normal whitespace-normal"
             >
               <span className="min-w-0 break-words" dir="auto">
-                {label}
+                {uiCopy("tools-texttool-text-language", sv)}: {label}
               </span>
               <ChevronsUpDown
                 aria-hidden="true"
@@ -149,7 +149,7 @@ export function TextLanguagePicker({
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw_-_var(--space-8))] p-0"
+            className="w-[var(--text-settings-width)] max-w-[calc(100vw_-_var(--space-8))] p-0"
           >
             <Command
               shouldFilter={false}
@@ -177,6 +177,11 @@ export function TextLanguagePicker({
                   </CommandEmpty>
                 )}
                 <CommandGroup>
+                  {onDetect && !query && (
+                    <CommandItem value="automatic-language" onSelect={() => { onDetect(); changeOpen(false); }}>
+                      {uiCopy("tools-texttool-detect-language", sv)}
+                    </CommandItem>
+                  )}
                   {matches.options.map((option) => (
                     <CommandItem
                       key={option.tag}
@@ -227,15 +232,7 @@ export function TextLanguagePicker({
           </PopoverContent>
         </Popover>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="control"
-        className="w-auto max-w-full shrink-0 whitespace-normal"
-        onClick={onDetect}
-      >
-        {uiCopy("tools-texttool-detect-language", sv)}
-      </Button>
+
     </div>
   );
 }

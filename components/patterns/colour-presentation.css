@@ -33,10 +33,6 @@
   font-size: 1.5rem;
 }
 
-.colour-method {
-  border-top: 1px solid var(--lg-line);
-  padding-top: var(--space-3);
-}
 .colour-field-grid {
   display: grid;
   grid-template-columns: var(--lg-control-h) minmax(0, 1fr);

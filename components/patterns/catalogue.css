@@ -19,12 +19,6 @@
   font: var(--lg-h1);
   letter-spacing: -0.02em;
 }
-.lg-catalogue-intro > p {
-  max-width: 600px;
-  margin: 12px 0 0;
-  color: var(--lg-text-muted);
-  font: var(--lg-body-lg);
-}
 .lg-catalogue-main {
   display: flex;
   flex-direction: column;

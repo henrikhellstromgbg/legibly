@@ -45,7 +45,7 @@ for (const locale of ["sv", "en"])
         .boundingBox())!;
       expect(title.y - header.y - header.height).toBeLessThanOrEqual(33);
       const intro = (await page
-        .locator(".lg-catalogue-intro > p")
+        .locator(".lg-catalogue-intro h1")
         .boundingBox())!;
       const label = (await page
         .locator(".tool-text-input > label")
