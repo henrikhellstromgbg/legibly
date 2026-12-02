@@ -62,6 +62,7 @@ export async function processHostedJob(store: Repository, options: {
       const scan = options.scan || (await import('./sandbox-runner.ts')).scanHostedSandbox
       const page = await scan(missing.url, {
         viewport: missing.viewport, allowedOrigin: origin, includeInspection: !job.accountId,
+        ...(job.includeLighthouse ? { includeLighthouse: true } : {}),
       }, { jobId: job.id })
       clearInterval(heartbeat)
       await fence()

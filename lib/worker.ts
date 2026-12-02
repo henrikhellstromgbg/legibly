@@ -32,13 +32,13 @@ export async function processNextJob(store: Repository, options: {
       }
     }
     const run = options.run || (job.accountId ? runSelectedPages : async (urls, viewports) =>
-      createReport([await scanAccessibility(urls[0], { viewport: viewports[0] })], urls, viewports))
+      createReport([await scanAccessibility(urls[0], { viewport: viewports[0], ...(job.includeLighthouse ? { includeLighthouse: true } : {}) })], urls, viewports))
     const report: ScanReport = await run(job.urls, job.viewports, {
       maxPages: 100,
       scan: async (url, scanOptions) => {
         await renewal
         if (!leaseValid) throw new Error('Worker lease was lost.')
-        return scanAccessibility(url, scanOptions)
+        return scanAccessibility(url, { ...scanOptions, ...(job.includeLighthouse ? { includeLighthouse: true } : {}) })
       },
     })
     clearInterval(heartbeat)

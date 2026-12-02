@@ -368,3 +368,50 @@ test('a public hosted failure can terminate immediately instead of waiting for a
   assert.equal(store.claimJob('retry', NOW + 20000), null)
  } finally { store.close() }
 })
+
+
+test('public Lighthouse opt-in survives restart and lease recovery without changing default jobs', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'legibly-lighthouse-job-')), filename = join(dir, 'test.sqlite')
+  let store = new Store(filename)
+  try {
+    const full = store.enqueuePublicScan('full', 'https://example.com/full', 'desktop', { now: NOW, includeLighthouse: true })
+    const metadata = store.enqueuePublicScan('metadata', 'https://example.com/meta', 'mobile', { now: NOW })
+    assert.equal(full.job.includeLighthouse, true)
+    assert.equal(metadata.job.includeLighthouse, false)
+    const first = store.claimJob('first', NOW, 1000, full.job.id)!
+    assert.equal(first.includeLighthouse, true)
+    store.close(); store = new Store(filename)
+    const recovered = store.claimJob('second', NOW + 1001, 1000, full.job.id)!
+    assert.equal(recovered.includeLighthouse, true)
+    assert.equal(recovered.attempts, 2)
+    assert.notEqual(recovered.leaseToken, first.leaseToken)
+    assert.equal(store.getPublicJob(full.job.id, full.token, NOW + 1002)?.includeLighthouse, true)
+    assert.equal(store.claimJob('metadata', NOW + 1002, 1000, metadata.job.id)?.includeLighthouse, false)
+    const { account, site } = setupSite(store)
+    assert.equal(store.enqueueSiteScan(account.id, site.id, { now: NOW, scheduledKey: 'existing-schedule' }).includeLighthouse, false)
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('invalid Lighthouse flags do not spend a public scan allowance', () => {
+  const store = new Store(':memory:')
+  try {
+    for (const value of [null, 'true', 1]) assert.throws(() => store.enqueuePublicScan('same-client', 'https://example.com/', 'desktop', { now: NOW, includeLighthouse: value as unknown as boolean }), /include Lighthouse/)
+    for (let n = 0; n < 3; n++) assert.doesNotThrow(() => store.enqueuePublicScan('same-client', 'https://example.com/', 'desktop', { now: NOW, includeLighthouse: n === 0 }))
+    assert.throws(() => store.enqueuePublicScan('same-client', 'https://example.com/', 'desktop', { now: NOW }), /allowance/)
+  } finally { store.close() }
+})
+
+test('existing SQLite queue rows migrate to Lighthouse disabled', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'legibly-lighthouse-migration-')), filename = join(dir, 'test.sqlite')
+  const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: new (filename: string) => { exec(sql: string): void; close(): void } }
+  const old = new DatabaseSync(filename)
+  old.exec(readFileSync(new URL('../db/migrations/001_legibly.sql', import.meta.url), 'utf8'))
+  old.exec(`INSERT INTO jobs(id,urls,viewports,status,available_at,created_at,expires_at) VALUES('legacy','["https://example.com/"]','["desktop"]','queued','2026-11-29T12:00:00.000Z','2026-11-29T12:00:00.000Z','2026-11-30T12:00:00.000Z')`)
+  old.close()
+  try {
+    const store = new Store(filename)
+    try { assert.equal(store.claimJob('worker', NOW, 1000, 'legacy')?.includeLighthouse, false) } finally { store.close() }
+    const reopened = new Store(filename)
+    try { assert.equal(reopened.claimJob('worker', NOW + 1001, 1000, 'legacy')?.includeLighthouse, false) } finally { reopened.close() }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})

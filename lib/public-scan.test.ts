@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { normaliseScanUrl, publicReportPath, readPublicScanAccess, readPublicScan, startPublicScan, waitForPublicScan } from './public-scan.ts'
+import { normaliseScanUrl, publicScanLighthouseOption, publicReportPath, readPublicScanAccess, readPublicScan, startPublicScan, waitForPublicScan } from './public-scan.ts'
 import { publicAnalyticsPage } from './analytics.ts'
 import type { ScanReport } from './scan-types.ts'
 
@@ -39,7 +39,7 @@ test('an explicit start makes one same-origin POST and returns a resumable acces
   assert.equal(calls[0].init?.method, 'POST')
   assert.equal(calls[0].init?.referrerPolicy, 'no-referrer')
   assert.equal(calls[0].init?.cache, 'no-store')
-  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { url: access.url, viewport: 'mobile' })
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { url: access.url, viewport: 'mobile', includeLighthouse: true })
   assert.doesNotMatch(String(calls[0].init?.body), /private-capability/)
 })
 
@@ -78,4 +78,21 @@ test('poll waiting is abortable so navigation cannot leave a poll timer behind',
   controller.abort(new Error('Navigated away'))
   await assert.rejects(pending, /Navigated away/)
   await assert.rejects(waitForPublicScan(10000, controller.signal), /Navigated away/)
+})
+
+
+test('public Lighthouse request flags accept only explicit booleans and omitted means no extra work', () => {
+  assert.equal(publicScanLighthouseOption(undefined), false)
+  assert.equal(publicScanLighthouseOption(false), false)
+  assert.equal(publicScanLighthouseOption(true), true)
+  for (const value of [null, 0, 1, 'true', 'false', {}, []]) assert.throws(() => publicScanLighthouseOption(value), /include Lighthouse/)
+})
+
+test('full scanner can explicitly omit Lighthouse and invalid flags make no request', async () => {
+  const calls: RequestInit[] = []
+  const fetcher: typeof fetch = async (_url, init) => { calls.push(init!); return response({ jobId: access.jobId, token: access.token }, 202) }
+  await startPublicScan(access.url, 'desktop', { fetcher, includeLighthouse: false })
+  assert.equal(JSON.parse(String(calls[0].body)).includeLighthouse, false)
+  for (const value of [null, 'true', 1]) await assert.rejects(startPublicScan(access.url, 'desktop', { fetcher, includeLighthouse: value as unknown as boolean }), /include Lighthouse/)
+  assert.equal(calls.length, 1)
 })

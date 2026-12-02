@@ -2,7 +2,20 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 // A URL keeps this runnable with Node's native TypeScript support and no test dependency.
-const { validateScanUrl, ScanInputError } = await import(new URL('./scanner.ts', import.meta.url).href) as typeof import('./scanner')
+const { validateScanUrl, ScanInputError, scanFailureReason } = await import(new URL('./scanner.ts', import.meta.url).href) as typeof import('./scanner')
+
+test('public failure reasons distinguish HTTP, time, resource and safety limits without exposing raw internals', () => {
+  for (const [message, status, expected] of [
+    ['The page returned HTTP 403.', 'blocked', 'The page returned HTTP 403.'],
+    ['The page returned HTTP 503.', 'failed', 'The page returned HTTP 503.'],
+    ['Navigation timeout of 25000ms exceeded', 'timeout', 'The page exceeded the scan time limit.'],
+    ['The page exceeded the scan resource budget.', 'blocked', 'The page exceeded the scan resource budget.'],
+    ['Navigation outside the selected site was blocked.', 'blocked', 'The page was blocked by the public-network safety policy.'],
+    ['Resource unavailable or blocked by the fetch gateway.', 'blocked', 'The page could not be loaded through the isolated fetch gateway.'],
+    ['The current document does not match the successfully loaded public page.', 'failed', 'The page did not finish loading a testable document.'],
+  ]) assert.deepEqual(scanFailureReason(new Error(message)), { status, error: expected })
+  assert.ok(!scanFailureReason(new Error('Internal secret https://user:password@internal/')).error.includes('password'))
+})
 
 test('rejects malformed and non-web URLs before launching a browser', async () => {
   for (const url of ['', 'not a url', 'file:///etc/passwd', 'ftp://example.com', 'javascript:alert(1)', 'data:text/html,test']) {

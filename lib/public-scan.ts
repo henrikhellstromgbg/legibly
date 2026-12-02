@@ -6,6 +6,13 @@ type Fetcher = typeof fetch
 const validJob = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value)
 const validToken = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9_-]{16,128}$/.test(value)
 
+/** Absent flags preserve the existing inventory-only request contract. */
+export function publicScanLighthouseOption(value: unknown): boolean {
+  if (value === undefined) return false
+  if (typeof value !== 'boolean') throw new Error('Choose whether to include Lighthouse.')
+  return value
+}
+
 export function normaliseScanUrl(value: string): string {
   const input = value.trim()
   if (!input || input.length > 2048) throw new Error('Enter a valid public website URL.')
@@ -52,10 +59,11 @@ async function responseData(response: Response) {
 }
 
 /** Called only from explicit submission. Polling and refresh never call this function. */
-export async function startPublicScan(url: string, viewport: ViewportName, options: { signal?: AbortSignal; fetcher?: Fetcher } = {}): Promise<PublicScanAccess> {
+export async function startPublicScan(url: string, viewport: ViewportName, options: { signal?: AbortSignal; fetcher?: Fetcher; includeLighthouse?: boolean } = {}): Promise<PublicScanAccess> {
   const target = normaliseScanUrl(url)
   if (viewport !== 'desktop' && viewport !== 'mobile') throw new Error('Choose desktop or mobile.')
-  const response = await (options.fetcher || fetch)('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target, viewport }), signal: options.signal, cache: 'no-store', credentials: 'same-origin', referrerPolicy: 'no-referrer' })
+  const includeLighthouse = options.includeLighthouse === undefined ? true : publicScanLighthouseOption(options.includeLighthouse)
+  const response = await (options.fetcher || fetch)('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target, viewport, includeLighthouse }), signal: options.signal, cache: 'no-store', credentials: 'same-origin', referrerPolicy: 'no-referrer' })
   const data = await responseData(response)
   if (response.status !== 202 || !validJob(data?.jobId) || !validToken(data?.token)) throw new Error('The scan returned an unreadable access link.')
   return { jobId: data.jobId, token: data.token, url: target, viewport }

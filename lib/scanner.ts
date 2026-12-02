@@ -6,6 +6,8 @@ import { RULE_TAGS, VIEWPORTS, type Finding, type PageScan, type ScanOptions } f
 import { guidanceFor, reviewGuidance } from './report.ts'
 import { NetworkPolicyError, validatePublicUrl } from './network.ts'
 import { inspectPage, type PageInspection } from './page-inspection.ts'
+import { runLighthouseNavigation, unavailableLighthouse, assertLoadedPageState, type CapturedMainDocument, type LighthouseNavigationOutcome } from './lighthouse.ts'
+import type { LighthouseResult } from './lighthouse-types.ts'
 
 const supportedTags = new Set(axe.getRules().flatMap(rule => rule.tags))
 export const SUPPORTED_RULE_TAGS = RULE_TAGS.filter(tag => supportedTags.has(tag))
@@ -20,11 +22,24 @@ export const UNTESTED_SCOPE = [
 export class ScanInputError extends Error {}
 class ResourceBudgetError extends NetworkPolicyError {}
 
+/** Public reports retain useful failure reasons without copying browser internals or URLs. */
+export function scanFailureReason(error: unknown): { status: 'failed' | 'blocked' | 'timeout'; error: string } {
+  const message = error instanceof Error ? error.message : ''
+  const http = message.match(/\bHTTP ([45]\d{2})\b/)
+  if (http) return { status: ['401', '403', '429'].includes(http[1]) ? 'blocked' : 'failed', error: `The page returned HTTP ${http[1]}.` }
+  if (/timeout|timed out|time limit/i.test(message)) return { status: 'timeout', error: 'The page exceeded the scan time limit.' }
+  if (/resource budget|byte budget|request budget|response size limit/i.test(message)) return { status: 'blocked', error: 'The page exceeded the scan resource budget.' }
+  if (/public-network safety policy|outside the selected site/i.test(message)) return { status: 'blocked', error: 'The page was blocked by the public-network safety policy.' }
+  if (/fetch gateway/i.test(message)) return { status: 'blocked', error: 'The page could not be loaded through the isolated fetch gateway.' }
+  if (/current document|usable loaded document|failed to load successfully/i.test(message)) return { status: 'failed', error: 'The page did not finish loading a testable document.' }
+  return { status: 'failed', error: 'The page could not be tested. It was unavailable, blocked or exceeded the bounded scan limits.' }
+}
+
 // Browser startup has its own bounded budget; it must not borrow from page execution.
 // Local dev compilation or other browser work can exceed Puppeteer's former 8s limit.
 export const RESOURCE_LIMIT_SCOPE_NOTE = 'Further network requests were blocked at the resource limit. Findings and passed checks describe only the already loaded page state; omitted resources and later content were not tested.'
 export const SCAN_BROWSER_STARTUP_TIMEOUT_MS = 20000
-export const SCAN_REQUEST_LIMIT = 200
+export const SCAN_REQUEST_LIMIT = 300
 export const SCAN_BYTE_LIMIT = 15 * 1024 * 1024
 
 function egressProxy(): string | undefined {
@@ -136,6 +151,11 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
   let page: Page | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let inspection: PageInspection | undefined
+  let lighthouse: LighthouseResult | undefined
+  let lighthousePromise: Promise<LighthouseNavigationOutcome> | undefined
+  const executionAbort = new AbortController(), lighthouseAbort = new AbortController()
+  let mainResponseStatus: number | undefined
+  let mainDocument: CapturedMainDocument | undefined
   let network: CDPSession | undefined
   let mainLoaded = false, budgetAfterMainLoad = false
   let checksPromise: Promise<AxeResults> | undefined
@@ -151,12 +171,14 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
   const stopForPolicy = (message: string) => {
     if (policyError && !(policyError instanceof ResourceBudgetError)) return
     policyError = new NetworkPolicyError(message)
+    lighthouseAbort.abort(policyError)
     rejectPolicy(policyError)
   }
   const stopForBudget = (message: string) => {
     if (policyError) return
     budgetAfterMainLoad = mainLoaded
     policyError = new ResourceBudgetError(message)
+    lighthouseAbort.abort(policyError)
     blockedResources.add(message)
     rejectPolicy(policyError)
     void network?.send('Page.stopLoading').catch(() => {})
@@ -189,9 +211,15 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       page.on('popup', popup => { void popup?.close().catch(() => {}) })
       page.on('dialog', dialog => { void dialog.dismiss().catch(() => {}) })
       page.on('requestfailed', () => { blockedResources.add('Some page resources failed to load; affected content was not fully tested.') })
-      page.on('response', response => { if (response.status() >= 400) blockedResources.add('Some page resources returned an error; affected content was not fully tested.') })
+      page.on('response', response => {
+        if (response.request().isNavigationRequest() && response.frame() === page?.mainFrame()) mainResponseStatus = response.status()
+        if (response.status() >= 400) blockedResources.add('Some page resources returned an error; affected content was not fully tested.')
+      })
+      page.on('domcontentloaded', () => { if (mainResponseStatus !== undefined && mainResponseStatus < 400) mainLoaded = true })
       network = await page.createCDPSession()
       await network.send('Network.enable')
+      const mainFrameId = (await network.send('Page.getFrameTree')).frameTree.frame.id
+      page.on('framenavigated', frame => { if (frame === page?.mainFrame() && !/^https?:/.test(frame.url())) mainLoaded = false })
       const received = new Map<string, number>()
       const countBytes = (requestId: string, bytes: number, final = false) => {
         const previous = received.get(requestId) ?? 0
@@ -205,6 +233,7 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       network.on('Network.dataReceived', event => countBytes(event.requestId, Math.max(event.dataLength, event.encodedDataLength)))
       network.on('Network.loadingFinished', event => countBytes(event.requestId, event.encodedDataLength, true))
       network.on('Network.responseReceived', event => {
+        if (event.type === 'Document' && event.frameId === mainFrameId) mainDocument = { loaderId: event.loaderId, url: event.response.url, status: event.response.status }
         const length = Object.entries(event.response.headers).find(([name]) => name.toLowerCase() === 'content-length')?.[1]
         if (Number(length) > SCAN_BYTE_LIMIT) stopForBudget('The page exceeded the 15 MiB scan byte budget.')
       })
@@ -212,9 +241,9 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       const origins = new Map<string, Promise<URL>>()
       page.on('request', request => {
         metrics.requests++
-        if (request.isNavigationRequest() && request.frame() === page?.mainFrame()) mainLoaded = false
+        if (request.isNavigationRequest() && request.frame() === page?.mainFrame()) { mainLoaded = false; mainResponseStatus = undefined; mainDocument = undefined }
         void (async () => {
-          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForBudget('The page exceeded the 200 request scan budget.')
+          if (metrics.requests > SCAN_REQUEST_LIMIT) stopForBudget(`The page exceeded the ${SCAN_REQUEST_LIMIT} request scan budget.`)
           if (policyError || !['GET', 'HEAD'].includes(request.method()) || request.resourceType() === 'media') {
             blockedResources.add('Requests using mutation methods, media resources or exhausted budgets were blocked.')
             await request.abort(); return
@@ -238,12 +267,26 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
           if (!request.isInterceptResolutionHandled()) void request.abort().catch(() => {})
         })
       })
-      const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 25000 })
-      if (!response || response.status() >= 400) throw new Error(`The page could not be loaded${response ? ` (HTTP ${response.status()})` : ''}.`)
-      mainLoaded = true
+      let navigatedByLighthouse = false
+      if (options.includeLighthouse) {
+        lighthousePromise = runLighthouseNavigation(page, url.href, viewport.name, { signal: AbortSignal.any([executionAbort.signal, lighthouseAbort.signal]) })
+        const outcome = await lighthousePromise
+        lighthouse = outcome.result
+        navigatedByLighthouse = outcome.started
+        if (lighthouse.status === 'unavailable') inventoryNotes.add('Lighthouse did not complete; its category scores and lab metrics are unavailable.')
+      }
+      if (!navigatedByLighthouse) {
+        const response = await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: 25000 })
+        if (!response || response.status() >= 400) throw new Error(`The page could not be loaded${response ? ` (HTTP ${response.status()})` : ''}.`)
+        mainLoaded = true
+      } else {
+        if (mainResponseStatus === undefined || mainResponseStatus >= 400 || !mainLoaded) throw new Error('The page could not be loaded successfully during Lighthouse navigation.')
+        if (lighthouse?.status === 'unavailable' && !await page.evaluate(() => !!document.body?.innerText?.trim() && document.body.childElementCount > 0)) throw new Error('The page did not expose a usable loaded document.')
+      }
       if (policyError) throw policyError
       await page.waitForNetworkIdle({ idleTime: 500, timeout: 3000 }).catch(() => { blockedResources.add('Some page requests had not settled before testing; affected content may not have been tested.') })
       if (policyError) throw policyError
+      if (options.includeLighthouse) await assertLoadedPageState(page, network, mainDocument, allowedOrigin)
       checksPromise = runPageChecks(page)
       const checks = await checksPromise
       if (policyError) throw policyError
@@ -254,11 +297,12 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
     }
     executionDeadlineAt = Date.now() + 30000
     executionDeadline = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('The scan timed out.')), 30000)
+      timer = setTimeout(() => { executionAbort.abort(new Error('The scan timed out.')); reject(new Error('The scan timed out.')) }, 30000)
     })
     const result: AxeResults = await Promise.race([run(), policyViolation, executionDeadline])
     const summary = summarizeResults(result, { url: url.href, finalUrl: page?.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
     summary.inspection = inspection
+    if (lighthouse) summary.lighthouse = lighthouse
     summary.coverage = blockedResources.size ? 'partial' : 'complete'
     summary.notTested.push(...blockedResources, ...inventoryNotes)
     return summary
@@ -270,9 +314,11 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       const capturedPage = page
       try {
         return await Promise.race([(async () => {
+          if (lighthousePromise) lighthouse = (await lighthousePromise).result
           await network?.send('Page.stopLoading')
           const usable = await capturedPage.evaluate(() => document.readyState !== 'loading' && !!document.body?.innerText?.trim() && document.body.childElementCount > 0)
           if (!usable || !mainLoaded || !(policyError instanceof ResourceBudgetError)) throw policyError || error
+          if (options.includeLighthouse && network) await assertLoadedPageState(capturedPage, network, mainDocument, allowedOrigin)
           const checks = await (checksPromise || runPageChecks(capturedPage))
           if (options.includeInspection !== false) {
             try { inspection = await (inspectionPromise || inspectPage(capturedPage)) } catch { inventoryNotes.add('Page inventories could not be captured; they are not covered by this report.') }
@@ -280,6 +326,7 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
           if (!mainLoaded || !(policyError instanceof ResourceBudgetError)) throw policyError || error
           const summary = summarizeResults(checks, { url: url.href, finalUrl: capturedPage.url(), viewport: viewport.name, durationMs: Date.now() - started, metrics })
           summary.inspection = inspection
+          if (lighthouse) summary.lighthouse = lighthouse
           summary.coverage = 'partial'
           summary.notTested.push(...blockedResources, ...inventoryNotes, RESOURCE_LIMIT_SCOPE_NOTE)
           return summary
@@ -289,6 +336,7 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
     const message = failure instanceof Error ? failure.message : 'The scan could not be completed.'
     const status = /timeout|timed out/i.test(message) ? 'timeout' : /blocked|budget|ERR_BLOCKED|ERR_FAILED/i.test(message) ? 'blocked' : 'failed'
     return {
+      ...(options.includeLighthouse ? { lighthouse: unavailableLighthouse(url.href, viewport.name, 'The page did not complete scanning; no Lighthouse result is available.', lighthouse?.version) } : {}),
       schemaVersion: 1, url: url.href, finalUrl: page?.url() && page.url() !== 'about:blank' ? page.url() : null,
       scannedAt: new Date().toISOString(), status, error: message,
       viewport, state: 'initial page state',
@@ -298,6 +346,7 @@ export async function scanAccessibility(value: string, options: ScanOptions = {}
       durationMs: Date.now() - started, metrics,
     }
   } finally {
+    executionAbort.abort(new Error('The scan is closing.'))
     clearTimeout(timer)
     if (browser) {
       let closeTimer: ReturnType<typeof setTimeout> | undefined
