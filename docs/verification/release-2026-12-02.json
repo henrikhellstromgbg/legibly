@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-02",
+  "sourceCommit": "f47cec051482501f1b4722c1ec073f5e8d2692c5",
+  "mainMergeCommit": "d8e555ff27e0821fe52f3454a1862e3ca6d87d76",
+  "deployment": "dpl_3qhcpmCMTuLcAXRr8zCNcmNbft1r",
+  "deploymentUrl": "https://legibly-ebvc8n5fx-henrikhellstromgbgs-projects.vercel.app",
+  "qualityRun": "https://github.com/henrikhellstromgbg/legibly/actions/runs/46849311719",
+  "browserChecks": [
+    {
+      "origin": "https://legibly.se",
+      "path": "/",
+      "width": 390,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/tools/contrast",
+      "width": 390,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/tools/lix",
+      "width": 390,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/guider",
+      "width": 390,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/",
+      "width": 1280,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/tools/contrast",
+      "width": 1280,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/tools/lix",
+      "width": 1280,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.se",
+      "path": "/guider",
+      "width": 1280,
+      "status": 200,
+      "lang": "sv"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/",
+      "width": 390,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/tools/contrast",
+      "width": 390,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/tools/readability",
+      "width": 390,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/guides",
+      "width": 390,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/",
+      "width": 1280,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/tools/contrast",
+      "width": 1280,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/tools/readability",
+      "width": 1280,
+      "status": 200,
+      "lang": "en"
+    },
+    {
+      "origin": "https://legibly.eu",
+      "path": "/guides",
+      "width": 1280,
+      "status": 200,
+      "lang": "en"
+    }
+  ],
+  "httpChecks": [
+    {
+      "url": "https://legibly.se/tools/contrast?release=1",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "http://legibly.se/tools/contrast?release=1",
+      "status": 308,
+      "location": "https://legibly.se/tools/contrast?release=1"
+    },
+    {
+      "url": "https://legibly.eu/tools/contrast?release=1",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "http://legibly.eu/tools/contrast?release=1",
+      "status": 308,
+      "location": "https://legibly.eu/tools/contrast?release=1"
+    },
+    {
+      "url": "https://www.legibly.se/tools/contrast?release=1",
+      "status": 308,
+      "location": "https://legibly.se/tools/contrast?release=1"
+    },
+    {
+      "url": "http://www.legibly.se/tools/contrast?release=1",
+      "status": 308,
+      "location": "https://www.legibly.se/tools/contrast?release=1"
+    },
+    {
+      "url": "https://www.legibly.eu/tools/contrast?release=1",
+      "status": 308,
+      "location": "https://legibly.eu/tools/contrast?release=1"
+    },
+    {
+      "url": "http://www.legibly.eu/tools/contrast?release=1",
+      "status": 308,
+      "location": "https://www.legibly.eu/tools/contrast?release=1"
+    }
+  ],
+  "publicScan": {
+    "url": "https://legibly.se/exempel/demosida",
+    "status": "completed",
+    "durationMs": 22306,
+    "failedRules": 2,
+    "affectedElements": 2,
+    "lighthouse": [
+      {
+        "id": "performance",
+        "score": 97
+      },
+      {
+        "id": "accessibility",
+        "score": 87
+      },
+      {
+        "id": "best-practices",
+        "score": 100
+      },
+      {
+        "id": "seo",
+        "score": 57
+      }
+    ],
+    "cacheControl": "private, no-store",
+    "robots": "noindex, nofollow"
+  },
+  "privateTargetRejection": 400,
+  "rollbackDeployment": "dpl_Hv8wy2Ae3c6wEBpY5gZSwakLQbyK"
+}
